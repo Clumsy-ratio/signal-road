@@ -26,7 +26,7 @@ const movies=[
  ['omc','小满','八万人同时发视频，主载波快满了。备用层还有空位，可上行也有杂音。'],
  ['scan','陆工','今晚你指挥。看两边的负荷，给散场的人留点余地。']],
 ['名字写在第一行','联创项目部 · 周一早会',
- ['meeting','许工 · 客户代表','恭喜，林经理。你现在负责这片区域所有站点。周五之前，能交多少？'],
+ ['meeting','许工 · 客户代表','恭喜，项目经理。你现在负责这片区域所有站点。周五之前，能交多少？'],
  ['paper','林川','我翻到最后一页。验收人签名下面，回款日期那一栏还是空的。'],
  ['meeting','小满','两支队在等你排班。交得快当然好，别让兄弟们垫着油钱跑。']],
 ['雨越下越大','临时项目部 · 暴雨',
@@ -58,8 +58,7 @@ function art(k,css=''){
 }
 function story(i){
  if(i<12)return movies[i]
- const e=ends[i-12]
- return [e[2],e[1]+' · 数年后',[['omc','board','office','globe','drive'][i-12],e[0],e[3]],['sun','林川',e[4]],['sun','尾声','城市醒了。成千上万的人按下拨号键，又是普通的一天。']]
+ return futureStory(i-12)
 }
 function play(id,replay=false){
  closeBox();scrollTopNow();mode='film';film={id,replay,i:0,t:0,seq:story(id),paused:!pref.auto,mul:pref.speed};hold=false
@@ -76,7 +75,7 @@ function shot(){
  fxType=k;f.t=0;f.duration=clamp(3350+txt.length*89,4850,8600)
  const base={scan:'omc',clock:'omc',globe:'board',paper:'meeting',rain:'meeting',drive:'sun'}[k]||k
  $('#stage').innerHTML=art(base,'zoom')+(!['sun',...artNames].includes(k)?`<div class="night ${k}"></div>`:'')
- $('#dub').innerHTML=`<div class="speaker">${who}</div><p class="speak">${txt}</p>`
+ $('#dub').innerHTML=`<div class="speaker">${who==="林川"?displayName():who}</div><p class="speak">${txt}</p>`
  $('.strips').innerHTML=f.seq.slice(2).map((_,i)=>`<i><u style="width:${i<f.i?100:0}%" ${i===f.i?'id="playing"':''}></u></i>`).join('')
  $('.sceneCaption').classList.toggle('tiny',f.i!==0)
  $('.dialogue [data-act=next]').innerHTML=(f.i===f.seq.length-3?(f.replay?'结束回放':f.id>=12?'查看履历':'进入工单'):'继续')+I('next')
@@ -122,7 +121,8 @@ function tick(now){
  if(pref.reduce&&['sun',...artNames].includes(fxType))return
  const t=pref.reduce?3.5:localT,w=fw,h=fh
  cx.save()
- if(['drive','rain'].includes(fxType))drive(t,w,h,fxType==='rain')
+ if(['truck','rift','kingdom'].includes(fxType))realmFX(fxType,t,w,h)
+ else if(['drive','rain'].includes(fxType))drive(t,w,h,fxType==='rain')
  else if(['scan','paper','clock','globe'].includes(fxType)){cx.translate(w*(w>820?.595:.5),h*(h>600?.43:.415));let s=Math.min(w/570,h/580,1.6);cx.scale(s,s);insertFX(fxType,t)}
  else if(fxType==='sun')sky(pref.reduce?0:fxT,w,h)
  else interior(fxType,t,w,h)

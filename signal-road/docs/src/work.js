@@ -33,18 +33,18 @@ function sim(v=g.w.v,k=g.task){
  minutes=8+x/5+y*6+z*8
  alert='体育馆 5G · 高负荷 / 上行干扰';brief='主层需要分流，备用层也有上限。按需开载波，同时检查干扰源。'
  }
- head='OMC 预演';cost=minutes*16+(k===4?Math.abs(z)*430:0);extra='变更成本'
+ minutes=Math.max(1,minutes-level(0));head='OMC 预演';cost=minutes*16+(k===4?Math.abs(z)*430:0);extra='变更成本'
  test('维护窗口',minutes,30,' 分',true)
  if(minutes>30){hp+=5;days++}
  }else if(chapter===2){
  const [n,limit,quality]=plans[k-6],field=Math.ceil(n/(2*(x+y))),audit=z>=70?2:1
  days=field+audit
- const rate=clamp(Math.round(77+z*.26-y*2.2+Math.min(5,g.s.pm/10)))
+ const rate=clamp(Math.round(77+z*.26-y*2.2+Math.min(5,g.s.pm/10)+level(1)))
  const contract=contracts[g.contract];income=Math.round(income*contract[1])
  cost=field*(x*480+y*355)+z*20+450+x*150
  test('交付工期',days,limit,' 天',true);test('验收质量',rate,quality,' 分');test('预计毛利率',100*(income-cost)/income,18,'%')
  head='项目排期';brief='每队每日 2 站。抽检低于 70% 用 1 天，其余用 2 天。分包便宜，但会增加返工风险。';extra='垫付成本'
- vals=[n,field,audit,contract[2]-(g.s.rel>=50?1:0)];alert=contract[0]+'　·　'+n+' 站　·　签字 '+vals[3]+' 天后到账'
+ vals=[n,field,audit,Math.max(1,contract[2]-(g.s.rel>=50?1:0)-(level(1)>=2?1:0)+(life().hard?2:0))];alert=contract[0]+'　·　'+n+' 站　·　签字 '+vals[3]+' 天后到账'
  if(days>limit)hp+=4
  }else{
  let [a,b1,c,d,limit]=targets[k-9],capex=3*x+4*y+2*z+u*2
@@ -52,8 +52,9 @@ function sim(v=g.w.v,k=g.task){
  head='投标沙盘';brief='每组低频、中频、室分分别投入 3、4、2 百万元。每期培训再投入 2 百万元，培养一个本地班组。';extra='投标差旅'
  let revenue=round(((goal[0].n-41)*.21+(goal[1].n-28)*.29+(goal[2].n-34)*.24+u*.7)*1.43)
  vals=[capex,revenue,capex?round(100*(revenue-capex)/capex):0]
- cost=600+u*180+(x+y+z)*85;alert='投资上限 '+limit+' 百万元　·　'+['公路优先','室内优先','综合评审'][k-9]
+ cost=600-level(2)*100+u*180+(x+y+z)*85;alert='投资上限 '+limit+' 百万元　·　'+['公路优先','室内优先','综合评审'][k-9]
  }
+ hp=Math.max(3,hp+(life().hard?4:0)+(life().stress>=70?4:0)-level(3)*2)
  score=goal.filter(q=>q.pass).length
  return {goal,score,perfect:score===goal.length,cost,minutes,income,days,hp,head,brief,extra,alert,vals}
 }
@@ -171,7 +172,7 @@ Object.assign(A,{point:i=>{i=+i;let w=g.w,j=w.route.indexOf(i);if(j>=0)w.route.s
  resetRoute:()=>{g.w.route=[];g.w.scanned=false;refreshWork()},
  period:i=>{if(+i!==g.w.period){g.w.period=+i;g.w.scanned=false;refreshWork()}},drive:startDrive,
  switch:i=>{g.w.v[i]=1-g.w.v[i];refreshWork()},resetParams:()=>{g.w.v=configs().map(x=>x[4]);refreshWork()},
- tip:()=>box('师傅提示',`<p>${['选早高峰，路线可以按街口、水塔、东巷的顺序跑。留意信号最弱的位置。','午间从水塔经东巷去站台，记下水塔和站台的 PCI，跟图纸对比。','晚高峰依次经过东巷、桥头和体育馆，检查强邻区是否接管。','补双向邻区，A3 试 2 dB，触发时长试 160 ms。','电下倾调到 4°，功率加 2 dB，保持机械角不变。','先开备用载波，处理干扰，再把分流比例调到 30%。','调 3 支自有队，不需要分包，抽检 50%。','4 支自有队与 1 支分包队协作，抽检 70%。','试试 4 支自有队与 1 支分包队，抽检 90%。','低频 3 组，中频 2 组，室内 1 组，培训 1 期。','低频 2 组，中频 3 组，室内 3 组，培训 3 期。','低频 3 组，中频 3 组，室内 3 组，培训 3 期。'][g.task]}</p><p class="hint">本单答题要点　${job()[7]}</p>${b('close','回到现场','hot')}`)})
+ tip:()=>life().hard?box('师傅提示',`<p>硬核难度不直接提供参数。${sim().brief}</p><p>你还需要检查　${sim().goal.filter(x=>!x.pass).map(x=>x.name).join('、')||'目标全部达标，准备复核。'}</p>${b('manual','工程手册','hot')}`):box('师傅提示',`<p>${['选早高峰，路线可以按街口、水塔、东巷的顺序跑。留意信号最弱的位置。','午间从水塔经东巷去站台，记下水塔和站台的 PCI，跟图纸对比。','晚高峰依次经过东巷、桥头和体育馆，检查强邻区是否接管。','补双向邻区，A3 试 2 dB，触发时长试 160 ms。','电下倾调到 4°，功率加 2 dB，保持机械角不变。','先开备用载波，处理干扰，再把分流比例调到 30%。','调 3 支自有队，不需要分包，抽检 50%。','4 支自有队与 1 支分包队协作，抽检 70%。','试试 4 支自有队与 1 支分包队，抽检 90%。','低频 3 组，中频 2 组，室内 1 组，培训 1 期。','低频 2 组，中频 3 组，室内 3 组，培训 3 期。','低频 3 组，中频 3 组，室内 3 组，培训 3 期。'][g.task]}</p><p class="hint">本单答题要点　${job()[7]}</p>${b('close','回到现场','hot')}`)})
 document.addEventListener('input',e=>{
  const i=e.target.dataset.slide;if(i==null||mode!=='desk')return
  g.w.v[i]=Number(e.target.value);$('#val'+i).textContent=g.w.v[i]+configs()[i][1];const S=sim()

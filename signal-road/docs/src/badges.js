@@ -1,6 +1,6 @@
 // Shared, deterministic achievement rules. Keep IDs stable across versions.
 const BadgeBook=(()=>{
- const categories=['生涯','技术','交付','挑战','结局']
+ const categories=['生涯','技术','交付','挑战','结局','新篇']
  const titles=['技术专家','交付领军','创业者','标准推动者','独立顾问']
  const collection=[
   ['first','老街来电','完成第一张路测工单。','file',1],
@@ -28,9 +28,13 @@ const BadgeBook=(()=>{
   ['event','见多识广','跨生涯处理全部 12 种随机事件。','clock',12],
   ['deal','三本生意经','分别用三种合同策略完成第 7 单，可跨生涯累计。','case',3],
   ...titles.map((title,i)=>['end'+i,title,'走到「'+title+'」结局，完成尾声。',['mast','team','case','globe','pin'][i],1]),
-  ['allends','五封回信','跨生涯收集全部 5 种职业结局。','trophy',5]
+  ['allends','五封回信','收集最初的 5 种职业结局。','trophy',5],
+  ...['行业巅峰','失业','返乡建网','金牌讲师','独立稽核员','休整一年','异世界网优师'].map((t,i)=>['end'+(5+i),t,'解锁「'+t+'」结局并完成尾声。',['trophy','case','pin','book','file','moon','globe'][i],1]),
+  ['veteran','逆风满格','硬核模式中获得全部 36 颗星。','star',36],
+  ['peer','复核专家','在一轮生涯中答对全部 12 道技术复核题。','book',12],
+  ['magic','水晶塔亮了','在异世界序章中接通第零号小区。','bolt',1]
  ]
- const items=collection.map(([id,name,desc,icon,max],index)=>({id,name,desc,icon,max,index,group:Math.floor(index/6)}))
+ const items=collection.map(([id,name,desc,icon,max],index)=>({id,name,desc,icon,max,index,group:Math.min(5,Math.floor(index/6))}))
  const ids=new Set(items.map(x=>x.id))
  function empty(){return {earned:{},events:[],deals:[],labs:[],title:'',pin:''}}
  function validState(s){
@@ -63,7 +67,7 @@ const BadgeBook=(()=>{
   }
   const endings=titles.map((_,i)=>gallery.includes(i+12)||(game.phase==='end'&&game.ending===i))
   const payments=r.filter(x=>x.due>0).length-game.recv.length
-  const done=game.phase==='end'||endings.some(Boolean)
+  const done=game.phase==='end'||gallery.some(i=>i>=12)
   const trainings=game.lessons||['写一份复盘','带新人跑站','跨项目支援','拜访客户'].map(logged)
   const out={
    first:r.length>0||done,field:done?3:r.length,noc:done?3:r.length-3,
@@ -78,9 +82,12 @@ const BadgeBook=(()=>{
    rescue:r.some(x=>x.stars===3&&(x.retries>0||x.id===game.task&&game.w.tries>0)),
    streak:best,exam:game.cert===true&&game.retakes===0,
    stars:r.reduce((sum,x)=>sum+x.stars,0),event:s.events.length,deal:s.deals.length,
-   allends:endings.filter(Boolean).length
+   allends:endings.filter(Boolean).length,
+   veteran:game.life?.hard?r.reduce((n,x)=>n+x.stars,0):0,
+   peer:r.filter(x=>x.review===true).length,magic:game.life?.otherworld===true
   }
   endings.forEach((yes,i)=>out['end'+i]=yes)
+  for(let i=5;i<12;i++)out['end'+i]=gallery.includes(i+12)||game.phase==='end'&&game.ending===i
   return out
  }
  function progress(game,gallery=[]){

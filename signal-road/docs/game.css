@@ -380,3 +380,45 @@ button.go:disabled{opacity:.64}
  .labView>svg{max-height:21vh;max-height:21dvh}.labNote{margin:4px 0 9px;padding:7px 9px}
 }
 
+
+/* Career, decision and second-world screens */
+.tint5,.medallion.tint5{--metal:#e7b2ff}
+.joinCard,.realmHeader{padding:17px 19px;background:radial-gradient(circle 95px at 86% 34%,#58c2ce27,transparent),linear-gradient(140deg,#213f54,#101e36);border:1px solid #66869d77;border-radius:9px;margin-bottom:15px}
+.joinCard>div{font:700 13px var(--mono);color:#8fe6d7;letter-spacing:2px}
+.joinCard h3{font-size:21px;color:var(--paper);margin:9px 0}
+.joinCard label{font-size:13px;color:#d2e3eb;font-weight:bold}
+.joinCard input{display:block;width:100%;margin:5px 0 8px;background:#0a1929;border:1px solid #618191;border-radius:6px;padding:10px 12px;font-size:17px;color:white}
+.hardPick,.skills,.realmControls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hardPick label,.skills>div,.realmControls>div{padding:13px;border-radius:9px;border:1px solid #374e66;background:#0a1d32}
+.hardPick label{cursor:pointer}.hardPick input{accent-color:var(--gold);margin-right:9px}.hardPick label:has(input:checked){border-color:#ffae62;background:#3a302a}
+.hardPick strong{font-size:16px}.hardPick small,.skills small,.realmControls small{display:block;margin-top:5px;font-size:13px;color:#c1d3e2;line-height:1.6}
+.box .hardPick+p{font-size:13px;margin:14px 0;color:var(--sub)}
+.lifeBar,.skillDots,.realmControls>div>div{display:flex;align-items:center;gap:10px}
+.lifeBar{font-size:13px;color:#bfd2e0;margin:-4px 0 10px;gap:14px}
+.lifeBar b{color:#fff;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:14em}
+.lifeBar span{white-space:nowrap}.lifeBar button{margin-left:auto;font-size:13px;color:#ffce8e;white-space:nowrap;padding:5px 9px;gap:5px;border:1px solid #eeb26e55}
+.cultivate{margin-bottom:16px}.skills{margin-top:15px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.skills>div{display:flex;flex-direction:column}.skills b{color:var(--teal);font-size:14px}.skills .mono{font-size:12px}.skills small{margin-top:0;margin-bottom:10px}.skills button{margin-top:auto}
+.skillDots{gap:4px;margin:11px 0}.skillDots i{height:4px;flex:1;background:#394758;border-radius:5px}.skillDots .full{background:var(--gold)}
+.reviewNote{padding:10px 13px;margin:10px 0;border-radius:6px;background:#07192b99;font-size:14px}.reviewNote summary{cursor:pointer;font-weight:bold}
+.reviewNote summary+p{margin-top:8px}.reviewNote p{margin-bottom:6px}.reviewNote p:last-child{color:#a5e0d5}
+.pathStep{padding:9px 8px 9px 12px;border-left:2px solid #ffc677;margin:11px 0;background:#fff1;border-radius:3px;font-size:14px}
+.pathStep small{display:block;margin-top:6px}.endings .unlockedEnd{border-color:#81dfbd83;background:#153937}
+.endings .rift{grid-column:1/-1;border-color:#d394ff99;background:linear-gradient(110deg,#322648,#233453);color:#ecd0ff}
+.endings .option:disabled{opacity:.72}.endings .previewEnd.unlockedEnd:disabled{opacity:1}
+.realmHeader{background:linear-gradient(165deg,#241f48,#644680 93%)}.realmHeader svg{display:block;width:100%;max-height:145px}
+.realmControls{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.realmControls>div{text-align:center;padding:12px 6px}
+.realmControls>div>div{justify-content:center;margin-top:10px}
+.realmControls button{padding:7px 10px}.realmControls>div>button{margin-top:9px}
+@media(max-width:920px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){
+ .lifeBar{gap:8px;font-size:12px}.lifeBar b{max-width:6em}.lifeBar button{font-size:12px;padding-inline:6px}
+ .hardPick small,.skills small{font-size:12px}.skills>div,.hardPick label{padding:10px}
+ .skillDots{margin:9px 0}.skills .spread{flex-wrap:wrap;gap:0 6px}.skills .spread b{font-size:13px}.skills .mono{font-size:11px}
+ .realmHeader{padding:12px;font-size:14px}.realmControls button{padding:7px 8px;min-width:28px}.realmControls>div>div{gap:6px}.realmControls>div{padding:10px 2px}
+ .honorNav button{font-size:12px;padding:11px 2px}.honorTotal span{white-space:nowrap}
+ .honorData .label,.menu .resume{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+@media(max-width:370px){.lifeBar{gap:5px;font-size:11px}.lifeBar b{max-width:4em}.realmControls>div>div{gap:3px}.realmControls button{padding-inline:5px;min-width:24px}.lifeBar button .ic{display:none}}
+

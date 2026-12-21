@@ -65,7 +65,7 @@ function showBook(reset=false){
  if(reset)Object.assign(badgeUI,{group:-1,filter:0,scroll:0,focus:''})
  const all=medalList(),earned=medalCount(),t=shownTitle(),p=g?.honors?.pin&&medalById(g.honors.pin)
  const filtered=all.filter(m=>(badgeUI.group===-1||m.group===badgeUI.group)&&(!badgeUI.filter||m.open===(badgeUI.filter===1)))
- const label=t?'称号 · '+t.name:p?'追踪 · '+p.name:'林川的职业履历'
+ const label=t?'称号 · '+t.name:p?'追踪 · '+p.name:displayName()+'的职业履历'
  const tabs=['全部',...BadgeBook.categories].map((name,k)=>b('medalGroup:'+(k-1),name,'clean '+(k-1===badgeUI.group?'chosen':''))).join('')
  const filter=['全部状态','已解锁','未解锁'].map((t,k)=>b('medalFilter:'+k,t,'clean '+(k===badgeUI.filter?'on':''))).join('')
  honorDialog(`<div class="honorHead">${honorArt()}<div class="honorData">
@@ -86,10 +86,11 @@ function collectionHint(m){
  const s=g?.honors||BadgeBook.empty()
  if(m.id==='deal')return contracts.map((x,i)=>(s.deals.includes(i)?'✓ ':'○ ')+x[0]).join('　')
  if(m.id==='lab')return labCases.map((x,i)=>(s.labs.includes(i)?'✓ ':'○ ')+x.name).join('　')
- if(m.id==='allends')return ends.map((x,i)=>(gallery.includes(12+i)?'✓ ':'○ ')+x[0]).join('　')
+ if(m.id==='allends')return ends.slice(0,5).map((x,i)=>(gallery.includes(12+i)?'✓ ':'○ ')+x[0]).join('　')
  if(m.id==='event')return events.flat().map((x,i)=>`<span class="${s.events.includes(i)?'G':''}">${s.events.includes(i)?'✓':'○'} ${x[0]}</span>`).join('')
  if(m.id==='learn')return perk.map(([t],i)=>(g?.lessons?.[i]?'✓ ':'○ ')+t).join('　')
- if(m.id.startsWith('end'))return '去向条件　'+(g?requirements()[Number(m.id.at(-1))][1]:['技术 65 · 后台 28','项目 34 · 团队 45','净资产 3 万 · 客户 58 · 无欠款','影响 39 · 声望 66','可自由选择'][+m.id.at(-1)])
+ if(m.id.startsWith('end')&&!g)return '入职后可在成长页查看每种结局的具体条件。'
+ if(m.id.startsWith('end'))return '去向条件　'+(g?requirements()[Number(m.id.slice(3))][1]:['技术 65 · 后台 28','项目 34 · 团队 45','净资产 3 万 · 客户 58 · 无欠款','影响 39 · 声望 66','可自由选择'][+m.id.slice(3)])
  return ({
   first:'在早高峰测试街口和东巷，第三站可以自己选。',field:'沿江多跑几趟，别漏掉规定的采样点和时段。',noc:'完成切换、覆盖和场馆保障三张工单。',cert:'第三幕末会有一次三题认证，答错也可以补考。',
   abroad:'分配覆盖、容量、室内和培训预算，回答海岛客户的提问。',finish:'完成终审答辩后，选择最想走的一条路。',

@@ -33,7 +33,7 @@ const KEY='signal-road/career/v1'+(scopeId?'/'+scopeId:'')
 function get(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch(e){canSave=false;return d}}
 function put(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){canSave=false;return false}}
 let pref={sound:false,auto:true,speed:1,reduce:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...get('-config',{})}
-let gallery=get('-movies',[]);if(!Array.isArray(gallery))gallery=[];else gallery=gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16)
+let gallery=get('-movies',[]);if(!Array.isArray(gallery))gallery=[];else gallery=gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<24)
 let newMedals=[]
 function persist(){if(g)put('',g);put('-movies',gallery);if(g)window.queueRoadSave?.()}
 function save(){
@@ -50,7 +50,7 @@ function restoreHonors(){
 }
 function loadCareer(data){
  const earlier=g?.honors
- gallery=BadgeBook.union(gallery,data.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16))
+ gallery=BadgeBook.union(gallery,data.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<24))
  g=data.game
  g.honors=BadgeBook.merge(g.honors,earlier)
  const added=BadgeBook.update(g,gallery,true)
@@ -65,9 +65,9 @@ function boot(initial){
  if(old&&!g)toast('旧进度无法识别，可在设置中导入备份。')
 }
 const act=()=>Math.floor(g.task/3),job=()=>jobs[g.task]
-function newGame(){
+function newGame(name='林川',hard=false){
  locationIndex=2;beforeView=false
- g={version:1,honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
+ g={version:1,life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
  g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一把车钥匙。')
  save();route()
 }
@@ -90,9 +90,9 @@ function home(){
  ${b(current?'resume':'new',I('play')+(current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
  ${honorEntry()}
- ${current?`<div class="resume">第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
+ ${current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">v1.1.0</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">v1.2.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -137,15 +137,17 @@ function settings(){
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.1.0</div><h3>${g?'第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.2.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
- <div class="row" style="margin-top:10px">${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
+ <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
 `)
 }
 function manual(){
- box('工程手册',`<p>你是刚入行的林川。跟着橙色按钮推进，完成 4 幕共 12 份工单。每单最多获 3 星，实操目标全部达标且报告判断正确即可满星。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
- <h3>成就与称号</h3><p>标题页和工作台可查看 30 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p><h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
+ box('工程手册',`<p>你是刚入行的${displayName()}。跟着橙色按钮推进，完成 4 幕共 12 份工单。每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ <h3>成就与称号</h3><p>标题页和工作台可查看 40 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p> <h3>成长与压力</h3><p>在成长页分配专长点，查看各个去向的条件。压力满 70 会增加健康消耗，休整可以降低压力。每幕末的选择会留下长期记录，三次高风险选择可能丢掉岗位。上岗时可以选择硬核难度，起始资金更少，项目账期增加两天，第二次整改后才允许团队收尾。</p>
+ <h3>技术复核速查</h3><p>同频 A3 简化判定中，邻区领先量应严格大于偏置与迟滞之和，并持续满足触发时长。LTE 的 RSRQ（dB）等于 10 log₁₀(N) + RSRP（dBm）− RSSI（dBm）。汇总资源利用率要按可用资源加权，最低抽检站数向上取整。复核题会在结算页给出解释，历史工单也可以回看。</p>
+ <h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
  <h3>Ⅱ　后台优化</h3><p>对照红色指标调整参数，绿色表示达到本单目标。A3 偏置和触发时长影响切换时机。PRB 利用率反映资源占用。电调可以远程操作，机械调整需要现场配合。改动超出窗口会增加成本。</p>
  <h3>Ⅲ　带队交付</h3><p>调配自有队、分包队和抽检比例。覆盖工期、质量和利润三个目标。支出先垫付，验收后产生应收款，账期到了才入账。现金不足时自动申请周转，后续来款优先偿还。第三幕末完成认证考试即可晋升。</p>
  <h3>Ⅳ　规划与答辩</h3><p>为覆盖、容量、室内与本地团队分配投资，平衡预算与需求。职业履历会开启不同去向。每份工单前可做一次专项训练。休整会消耗天数与经费。</p>

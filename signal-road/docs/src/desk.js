@@ -34,7 +34,7 @@ function desk(tab='work'){
  <div class="wrap">
  <nav class="tabs">${tabNames.map(([v,k,t])=>b('tab:'+v,I(k)+t,'clean '+(v===sub?'active':''))).join('')}<div class="grow"></div>
  ${b('badges',I('trophy')+'成就','clean medalsNav')}${b('manual',I('book')+' 工程手册','clean btnS deskHelp')}</nav>
- ${honorTrack()}<div id="inner">
+ ${lifeBar()}${honorTrack()}<div id="inner">
  ${tab==='work'?`<section class="briefing"><div class="thumb">${art(artNames[a])}</div>
  <div class="mission"><div class="row"><span class="label">ACT ${pad(a+1)}　/　${acts[a]}</span><span class="chip">${J[2]}</span></div>
  <h2>${J[0]}</h2><p>${J[3]}</p></div>
@@ -53,9 +53,9 @@ function filesPage(){
 }
 function statBars(){return `<div class="statBars">${Object.entries(stats).map(([k,t])=>`<div><div class="spread"><span>${t}</span><b class="mono">${g.s[k]}</b></div><div class="bar"><i style="width:${g.s[k]}%"></i></div></div>`).join('')}</div>`}
 function profilePage(){
- return `<div class="playgrid">${block('林川 · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}${profileHonors()}
+ return skillPanel()+`<div class="playgrid">${block(displayName()+' · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}${profileHonors()}${lifeNote()}
  <div class="notice">技术与口碑决定去向。项目能力能提高验收分，客户关系达到 50 可缩短一天账期。团队口碑达到 45 时，每单少消耗 2 点健康。</div>
- <h3>生涯选择</h3>${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
+ <h3>生涯选择</h3>${forkTrail()}${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
  <div class="row space">${b('tab:work','回到工单','hot')+' '+b('rest',I('moon')+' 休整','',g.s.hp===100)}</div>`)}
  ${block('专项成长','TRAINING',`<p class="hint">每份工单可选一项，消耗 1 天及 4 点健康。</p>
  <div class="stack">${perk.map(([t,k,v,p],i)=>b('train:'+i,t+`<small>${stats[k]} +${v}　−${cash(p)}</small>`,'practice',g.w.trained||g.s.hp<5||g.cash<p)).join('')}</div>
@@ -68,9 +68,9 @@ function finPage(){
  <div class="row space">${b('collect','催收最近一笔','',!g.recv.length)}${b('tab:work','回到工单','hot')}</div>`)}
  ${block('工作日志','LOG',`<div class="log">${g.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`)}</div>`
 }
-function rest(){ask('休整一天',(g.s.hp<sim().hp?'健康不足，本单还需要 '+(sim().hp-g.s.hp)+' 点健康。':'')+'花费 ¥180 休息一天，最多恢复 42 点健康。账期和回款日期也会推进。','restYes','休整一天')}
+function rest(){ask('休整一天',(g.s.hp<sim().hp?'健康不足，本单还需要 '+(sim().hp-g.s.hp)+' 点健康。':'')+'花费 ¥180 休息一天，最多恢复 '+(42+level(3)*4)+' 点健康，压力下降 '+(22+level(3)*3)+'。账期和回款日期也会推进。','restYes','休整一天')}
 function resting(){
- let c=Math.min(42,100-g.s.hp);apply({hp:c,day:1,cash:-180});log('休整一天，健康 +'+c+'，支出 ¥180。');closeBox();save();desk(sub);toast('休整完毕，健康 +'+c)
+ let c=Math.min(42+level(3)*4,100-g.s.hp);pressure(-22-level(3)*3);apply({hp:c,day:1,cash:-180});log('休整一天，健康 +'+c+'，支出 ¥180。');closeBox();save();desk(sub);toast('休整完毕，健康 +'+c)
 }
 function question(){
  const s=sim()
@@ -79,27 +79,30 @@ function question(){
  box(['问题点报告','变更与回退记录','交付签字','技术答辩'][act()],`<p>${job()[4]}</p>
  ${job()[5].map((t,i)=>b('answer:'+i,`<span class="label">${'ABC'[i]}</span>　${t}`,'option answer')).join('')}
  <div class="notice">${s.perfect?'全部现场目标已达标。':'未达标　'+s.goal.filter(q=>!q.pass).map(q=>q.name).join('、')+'。可返回调整，也可提交并承担返工风险。'}${act()===1?' 变更前已留存基线与回退预案。':''}</div>
- <div class="row">${b('close','返回调整','grow')}${b('submit','确认提交 '+I('next'),'grow hot',true)}</div>`)
+ <div class="row">${b('close','返回调整','grow')}${b('submit','技术复核 '+I('next'),'grow hot',true)}</div>`)
 }
 function answer(i){
  g.w.quiz=+i
  document.querySelectorAll('.answer').forEach((v,j)=>v.classList.toggle('on',+i===j));$('[data-act=submit]').disabled=false
 }
-function submit(){
- if(g.phase!=='work'||g.w.quiz<0||act()===0&&!g.w.scanned)return
+function submit(pick){
+ if(!Number.isInteger(pick)||pick<0||pick>2||g.phase!=='work'||g.w.quiz<0||act()===0&&!g.w.scanned)return
  const S=sim(),correct=g.w.quiz===job()[6],w=g.w
- if(!S.perfect&&w.tries===0){
+ const hard=life().hard,review=pick===reviewData(g.task)[2]
+ if(!S.perfect&&w.tries<(hard?2:1)){
  w.tries++
- const fee=act()===0?90:act()===1?260:act()===2?540:450
+ const fee=(act()===0?90:act()===1?260:act()===2?540:450)*(hard?2:1);pressure(9)
  apply({hp:-4,day:1,cash:-fee,rel:-1});log('工单退回整改，额外支出 '+cash(fee)+'。')
  save();desk()
- box('退回整改',`<p>未达到目标的项目包括 ${S.goal.filter(q=>!q.pass).map(q=>q.name).join('、')}。</p><p>${['补齐指定点位和时段，尽量少绕路。','已回退到基线，保留草案。请修改预测为红色的参数。','工期、验收分和毛利率都要达标。','检查投资上限，再分配各类建设资源。'][act()]}</p><div class="notice">返工消耗 1 天、4 点健康与 ${cash(fee)}。再次提交时可以由团队协助收尾，降低报酬。</div><div class="row">${b('tip','查看提示')+b('close','继续调整','hot')}</div>`);return
+ box('退回整改',`<p>未达到目标的项目包括 ${S.goal.filter(q=>!q.pass).map(q=>q.name).join('、')}。</p><p>${['补齐指定点位和时段，尽量少绕路。','已回退到基线，保留草案。请修改预测为红色的参数。','工期、验收分和毛利率都要达标。','检查投资上限，再分配各类建设资源。'][act()]}</p><div class="notice">返工消耗 1 天、4 点健康与 ${cash(fee)}。${hard&&w.tries<2?'硬核模式还需再整改一次才能请团队收尾。':'再次提交时可由团队协助收尾，降低报酬。'}</div><div class="row">${b('tip','查看提示')+b('close','继续调整','hot')}</div>`);return
  }
  let a=act(),stars=1+(S.perfect?1:0)+(correct?1:0)
  if(!S.perfect)stars=1
- let earned=Math.round(S.income*[0,.62,.84,1][stars])
+ if(!review&&hard)stars=Math.max(1,stars-1)
+ pressure((hard?8:5)+(review?0:8)+(S.perfect?0:5))
+ let earned=Math.round(S.income*[0,.62,.84,1][stars]*(review?1:.9))
  const use=S.hp,days=S.days+(S.perfect?0:1)
- let benefit={tech:correct?5:2,hp:-use,rep:[0,1,4,6][stars],rel:[0,-2,3,5][stars],team:stars}
+ let benefit={tech:(correct?5:2)+(review?1:0),hp:-use,rep:[0,1,4,6][stars],rel:[0,-2,3,5][stars],team:stars}
  const key=['field','ops','pm','inf'][a]
  benefit[key]=stars*3+3
  if(a===3){benefit.pm=2;benefit.team+=g.w.v[3]}
@@ -111,7 +114,7 @@ function submit(){
  if(a===2){due=g.day+S.vals[3]+(correct?0:2);g.recv.push({day:due,value:earned});g.recv.sort((x,y)=>x.day-y.day)}
  else g.cash+=earned
  apply(benefit)
- const r={id:g.task,stars,correct,earned,days,due,retries:w.tries,...(a===0?{route:w.route.slice()}:{params:w.v.slice()}),benefit,cost:S.cost,quiz:w.quiz,net:g.cash-before,fit:S.perfect,values:S.goal.map(q=>q.n),metrics:S.goal.map(q=>q.name+' '+(q.name==='测试时段'?periods[w.period]:q.n+q.unit))}
+ const r={id:g.task,stars,correct,review,pick,earned,days,due,retries:w.tries,...(a===0?{route:w.route.slice()}:{params:w.v.slice()}),benefit,cost:S.cost,quiz:w.quiz,net:g.cash-before,fit:S.perfect,values:S.goal.map(q=>q.n),metrics:S.goal.map(q=>q.name+' '+(q.name==='测试时段'?periods[w.period]:q.n+q.unit))}
  g.record.push(r);log('完成「'+job()[0]+'」 '+rating(stars)+'，支出 '+cash(S.cost)+(a===2?'，应收 ':'，收入 ')+cash(earned))
  g.phase='result';route();chord(stars===3?[60,64,67,72,76]:[55,60,64])
 }
@@ -119,7 +122,7 @@ function report(r,past=false){
  const J=jobs[r.id],a=Math.floor(r.id/3)
  return `<div class="grade"><b>${rating(r.stars)}</b><h3>${J[0]}</h3></div>
  <div class="notice">${r.correct?'判断正确':'复盘修正'}　·　${J[5][J[6]]}</div>
- <p>${J[7]}</p>
+ <p>${J[7]}</p>${professionalReport(r)}
  <div class="summary">${(r.metrics||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
  <p class="hint">${r.fit?'目标全部达成。':'团队协助整改，延后 1 天交付，按折扣结算。'} ${a===1?'回退预案与参数记录已归档。':''}</p>
  <div class="pay"><div><small>工期 / 支出</small><b>${r.days} 天 · ${cash(r.cost)}</b></div><div><small>${r.due?'第 '+r.due+' 天应收':'报酬已到账'}</small><b class="G">${cash(r.earned)}</b></div></div>
@@ -127,6 +130,7 @@ function report(r,past=false){
  ${!past?earnedLine():''}${past?b('close','关闭','hot'):b('after','继续 '+I('next'),'go hot')}`
 }
 function phaseBox(){
+ if(g.phase===`crossroad`){dilemma();return}
  if(g.phase==='result'){box('工单结算',report(g.record.at(-1)),true);return}
  if(['event','gate'].includes(g.phase)){
  const a=act(),ev=g.phase==='event',data=ev?events[a][g.event]:choices[a]
@@ -141,7 +145,8 @@ function after(){
  const a=act(),pool=[0,1,2].filter(i=>!g.past.includes(i+3*a))
  g.event=pool[Math.floor(Math.random()*pool.length)]??0
  g.past.push(g.event+3*a);g.phase='event'
- }else if(g.task===11)g.phase='select'
+ }else if(life().forks[act()]===-1)g.phase='crossroad'
+ else if(g.task===11)g.phase='select'
  else if(g.task===8){g.phase='exam';g.quizStep=0}
  else g.phase='gate'
  route()
@@ -176,18 +181,11 @@ function sit(i){
  if(g.quizStep===3){g.cert=true;apply({tech:6,rep:4});log('取得无线优化认证。');g.phase='gate';route()}
  else{save();examPage()}
 }
-function requirements(){
- const s=g.s,net=g.cash+money()-g.debt
- return [[s.tech>=65&&s.ops>=28,'技术 65 · 后台 28'],[s.pm>=34&&s.team>=45,'项目 34 · 团队 45'],[net>=30000&&s.rel>=58&&g.debt===0,'净资产 3 万 · 客户 58 · 无周转欠款'],[s.inf>=39&&s.rep>=66,'影响 39 · 声望 66'],[true,'随时可选，自主安排工作与生活']]
-}
-function chooseEnding(){
- box('最后的选择',`<p>第 ${g.day} 天，终审结束。五封邀约摆在桌上，亮起的去向由你的履历决定。</p>${statBars()}<p class="hint">现金与应收减去周转欠款，净资产 ${cash(g.cash+money()-g.debt)}。</p><div class="endings">${requirements().map(([ok,t],i)=>b('end:'+i,(ok?I('flag'):I('lock'))+' '+ends[i][0]+'<small>'+t+'</small>','option',!ok)).join('')}</div>`,true,true)
-}
 function endingPage(){
- mode='end';film=null;fxType='sun';const e=ends[g.ending]
+ mode='end';film=null;fxType=g.ending===PORTAL?'kingdom':'sun';const e=ends[g.ending]
  root.innerHTML=`<section class="final"><div class="art"></div><div class="shade"></div>
  <div class="wrap"><div class="epilogue"><div class="label">CAREER COMPLETE　/　${pad(g.ending+1)}</div>
- <h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p>
+ <div class="row"><span class="chip">${displayName()} · ${difficulty()}</span></div><h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p><div class="notice">${endingReason()}</div>${g.ending===PORTAL?b("realm","信号之路 Ⅱ · 试玩第零号小区 "+I("next"),"hot go"):""}
  <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成工单</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
  ${statBars()}
  <div class="row">${b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
@@ -199,7 +197,7 @@ Object.assign(A,{
  view:i=>box('工单复盘',report(g.record[+i],true)),
  collect:()=>ask('催收应收款','花 1 天跟进结算，消耗 2 点客户关系，最近一笔应收的到账日期提前 2 天。','collected','联系财务'),
  collected:()=>{if(!g.recv.length)return;g.recv[0].day-=2;apply({rel:-2,day:1});log('联系财务核对发票，跟进回款。');save();closeBox();desk('fin')},
- end:i=>{if(!requirements()[i][0])return;g.ending=+i;play(12+Number(i))},
+
  rethink:()=>{g.phase='select';route()},
- endingFiles:()=>box('生涯记录',`<h3>职业选择</h3>${g.decisions.map(x=>'<p>'+esc(x)+'</p>').join('')}<h3>工单履历</h3>${g.record.map(r=>`<div class="spread"><span>${jobs[r.id][0]}</span><b class="O">${rating(r.stars)}</b></div>`).join('')}<div class="notice">净资产 ${cash(g.cash+money()-g.debt)}　·　已获无线优化认证</div><h3>工作日志</h3><div class="log">${g.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`)
+ endingFiles:()=>box('生涯记录',`<h3>职业选择</h3>${forkTrail()}${g.decisions.map(x=>'<p>'+esc(x)+'</p>').join('')}<h3>工单履历</h3>${g.record.map(r=>`<div class="spread"><span>${jobs[r.id][0]}</span><b class="O">${rating(r.stars)}</b></div>`).join('')}<div class="notice">净资产 ${cash(g.cash+money()-g.debt)}　·　已获无线优化认证</div><h3>工作日志</h3><div class="log">${g.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`)
 })
