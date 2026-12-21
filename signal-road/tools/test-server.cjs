@@ -51,8 +51,13 @@ async function test(mode){
    await client('/api/save',a,{uid,rev:1,data:{}},400);
    const upgraded=structuredClone(snapshot);
    assert.deepEqual(badges.update(upgraded.game,upgraded.gallery,true).map(m=>m.id),['first']);
+   upgraded.game.trail={marks:Array(200).fill(0),certs:[-1,-1,-1],paper:null,office:Array(10).fill(-1),evenings:Array(10).fill(-1),all:false};
+   upgraded.game.trail.marks[1]=3;upgraded.game.trail.office[0]=0;upgraded.game.trail.evenings[0]=1;
    upgraded.game.honors.title='first';upgraded.game.honors.pin='streak';
    const bad=structuredClone(upgraded);
+   bad.game.trail.marks.pop();
+   await client('/api/save',a,{uid,rev:1,data:bad},400);
+   bad.game.trail=structuredClone(upgraded.game.trail);
    bad.game.honors.earned.unknown=42;
    await client('/api/save',a,{uid,rev:1,data:bad},400);
    bad.game.honors=structuredClone(upgraded.game.honors);bad.game.honors.labs=[0,0];

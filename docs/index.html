@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="game-version" content="1.2.0">
+<meta name="game-version" content="1.3.0">
 <meta name="theme-color" content="#101c2c">
 <title>信号之路：网优工程师</title>
 <meta name="description" content="从江城路测员到无线架构师，规划测试路线、排查切换故障、带队验收。可在手机或电脑上游玩的中文单机游戏。">
@@ -433,6 +433,62 @@ button.go:disabled{opacity:.64}
 @media(max-width:370px){.lifeBar{gap:5px;font-size:11px}.lifeBar b{max-width:4em}.realmControls>div>div{gap:3px}.realmControls button{padding-inline:5px;min-width:24px}.lifeBar button .ic{display:none}}
 
 
+/* Chapter navigation, dispatch list and handover */
+.edition{font:600 12px var(--mono);color:#ffd392}
+.allTasks,.chapterBar,.chapterBtns,.dispatchTop,.downloadFull{display:flex;align-items:center;gap:10px}
+.allTasks{padding:12px 14px;border:1px solid #40576b;border-radius:8px;margin:12px 0;cursor:pointer;background:#101d2f}
+.allTasks:has(input:checked){background:#393025;border-color:var(--gold)}
+.allTasks input{width:18px;height:18px;flex:none;accent-color:var(--gold);margin:0 3px 0 0}
+.allTasks small,.caseList small{display:block;font-weight:400;line-height:1.6}
+.chapterBar,.dispatchTop{justify-content:space-between}
+.chapterBar{border-left:3px solid var(--teal);background:linear-gradient(105deg,#163744,#102335);padding:10px 15px;margin-bottom:15px;border-radius:3px 9px 9px 3px;flex-wrap:wrap}
+.chapterBar>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px}
+.chapterBar .label{color:#8be5d5;letter-spacing:1px;font-size:13px}
+.chapterBar strong{font-weight:600;font-size:14px}
+.chapterBtns button{min-height:39px}
+.dispatchLink{background:#215059;border-color:#65cbb67a;color:#baf3e9}
+.chapterNav,.caseList{display:grid;gap:8px}
+.chapterNav{grid-template-columns:repeat(5,minmax(0,1fr));margin:15px 0}
+.chapterNav .btnS{padding:7px 3px;min-height:39px;font-size:12px}
+.chapterNav button:disabled{opacity:.55}
+.caseScore{background:#09192b;border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.caseScore .spread{font-size:14px;flex-wrap:wrap;margin-bottom:8px}
+.caseScore .spread span{font-size:13px;color:var(--sub)}
+.caseScore .honorMeter{--metal:var(--teal);background:#223b4c}
+.caseActions{margin:14px 0 16px;border-bottom:1px solid var(--stroke);padding-bottom:16px;gap:8px}
+.caseActions button{min-height:41px;flex:auto}
+.caseList{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.caseList button{display:grid;grid-template-columns:30px minmax(0,1fr) 34px;text-align:left;align-items:center;padding:11px;gap:9px;overflow-wrap:anywhere;font-weight:500}
+.caseList button .mono{color:#85c0ce;font-size:13px}
+.caseList button b{font-size:13px;text-align:center}
+.caseList small{font-size:12px;margin-top:3px}
+.numeric{display:block;margin:15px 0;font-size:14px;color:var(--teal)}
+.numeric input{display:block;margin-top:6px;width:100%;font:18px var(--mono);border:1px solid #566d85;background:#0a1929;padding:14px;border-radius:6px;color:white}
+.downloadFull{color:#f1f8ff;font-weight:600;background:#142b43;border:1px solid #6283a4;text-decoration:none;border-radius:6px;padding:9px 15px}
+.downloadFull:hover{border-color:var(--gold)}
+.pathStep small+small{color:#88d6c8}
+@media(max-width:680px){
+ .chapterNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .chapterNav .btnS{font-size:12px;min-height:42px;line-height:1.3}
+ .caseList{grid-template-columns:1fr}
+ .chapterBar{padding:10px 11px;margin-bottom:10px;gap:8px}
+ .chapterBar>div:first-child,.chapterBtns{width:100%;justify-content:space-between;gap:5px}
+ .chapterBar .label,.chapterBar strong{font-size:12px;letter-spacing:0}
+ .chapterBtns button{flex:1}
+ .dispatchTop{flex-wrap:wrap;gap:6px}
+ .dispatchTop .label{font-size:12px;letter-spacing:.5px}
+ .caseScore{padding:10px}
+ .caseActions{gap:7px}
+ .box .allTasks{font-size:13px;padding:10px;align-items:start}
+ .box .allTasks small{font-size:12px}
+ .edition{font-size:11px}
+}
+@media(max-width:365px){
+ .chapterNav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .foot .right{gap:5px}
+ .foot .ic{display:none}
+}
+
 </style>
 
 </head>
@@ -588,6 +644,12 @@ function validName(name){
 function valid(d){
  const int=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
  if(!d||!int(d.task,0,11)||!Array.isArray(d.record)||!Array.isArray(d.w?.v))return false
+ if(d.trail!==undefined){
+  const t=d.trail,series=(a,length,max)=>Array.isArray(a)&&a.length===length&&a.every(x=>int(x,-1,max))
+  if(!t||typeof t.all!=='boolean'||!series(t.marks,200,3)||!series(t.certs,3,8)||!series(t.office,10,2)||!series(t.evenings,10,2))return false
+  const p=t.paper
+  if(p!==null&&(!p||!int(p.id,0,2)||!int(p.n,0,7)||!int(p.score,0,p.n)))return false
+ }
  if(d.life!==undefined){
   const l=d.life
   if(!l||!validName(l.name)||typeof l.hard!=='boolean'||typeof l.legacy!=='boolean'||!int(l.stress,0,100)||typeof l.otherworld!=='boolean')return false
@@ -679,6 +741,7 @@ const ends=[
 </script>
 <script>
 'use strict';
+const DEMO=true
 const $=s=>document.querySelector(s),root=$('#root'),dialog=$('#dialogs')
 const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),fmt=n=>Math.round(n).toLocaleString('zh-CN'),cash=n=>'¥'+fmt(n),pad=n=>String(n).padStart(2,'0')
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -746,16 +809,17 @@ function boot(initial){
  if(old&&!g)toast('旧进度无法识别，可在设置中导入备份。')
 }
 const act=()=>Math.floor(g.task/3),job=()=>jobs[g.task]
-function newGame(name='林川',hard=false){
+function newGame(name='林川',hard=false,all=false){
  locationIndex=2;beforeView=false
- g={version:1,life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
+ g={version:1,trail:freshTrail(all),life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
  g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一把车钥匙。')
  save();route()
 }
 function log(t){g.log.unshift('D'+pad(g.day)+'　'+t);if(g.log.length>120)g.log.length=120}
 function home(){
  closeBox();mode='home';fxType='sun';film=null;clearInterval(runId);hold=false
- const current=g&&g.phase!=='end'
+ const transfer=DEMO&&g&&g.task>=3
+ const current=g&&(transfer||g.phase!=='end')
  root.innerHTML=`<section class="home">
  <div class="art"></div><div class="shade"></div>
  <header class="heading">${brand()}${tools()}</header>
@@ -768,17 +832,18 @@ function home(){
  <path d="M44 285h108v160H44zM200 171h108v274H200zM356 34h108v411H356z"/></g></svg>
  <div class="titleText">网优工程师</div></h1>
  <div class="stack menu">
- ${b(current?'resume':'new',I('play')+(current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
+ ${b(current?'resume':'new',I('play')+(transfer?'转入完整版':current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
  ${honorEntry()}
- ${current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
+ ${transfer?`<div class="resume">已保存进度　·　可导出后在十章本体继续</div>`:current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">v1.2.0</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.3.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
 function route(){
  closeBox();clearInterval(runId);hold=false;save()
+ if(DEMO&&g.task>=3)return demoFinish()
  if(g.phase==='show')play(g.task)
  else if(g.phase==='end')endingPage()
  else{desk();if(g.phase!=='work')phaseBox()}
@@ -818,14 +883,15 @@ function settings(){
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.2.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.3.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
 `)
 }
 function manual(){
- box('工程手册',`<p>你是刚入行的${displayName()}。跟着橙色按钮推进，完成 4 幕共 12 份工单。每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ box('工程手册',`<p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}在「任务中心」完成规定数量的专项、团队事件与本章考试，回到工作台处理主线。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ <h3>任务中心与下班</h3><p>每章有 20 项专项，标准从 4 项起，硬核从 11 项起，以后每章多 1 项。全勤挑战每章需做完 20 项。做错可重试，已通过的项目只能复习。每章可安排一次下班活动。团队事件中每两次选择个人私利，增加 1 次职业风险。${DEMO?'第三章有网络安全考试。':'第三、六、九章分别考网络安全、仿真规划、外派交付。'}</p>
  <h3>成就与称号</h3><p>标题页和工作台可查看 40 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p> <h3>成长与压力</h3><p>在成长页分配专长点，查看各个去向的条件。压力满 70 会增加健康消耗，休整可以降低压力。每幕末的选择会留下长期记录，三次高风险选择可能丢掉岗位。上岗时可以选择硬核难度，起始资金更少，项目账期增加两天，第二次整改后才允许团队收尾。</p>
  <h3>技术复核速查</h3><p>同频 A3 简化判定中，邻区领先量应严格大于偏置与迟滞之和，并持续满足触发时长。LTE 的 RSRQ（dB）等于 10 log₁₀(N) + RSRP（dBm）− RSSI（dBm）。汇总资源利用率要按可用资源加权，最低抽检站数向上取整。复核题会在结算页给出解释，历史工单也可以回看。</p>
  <h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
@@ -835,7 +901,7 @@ function manual(){
  <div class="notice">点过场画面或按空格继续，Esc 关闭弹窗。游戏采用虚构城市和简化数值，仅供娱乐。支持本地存档，跨设备可在设置中导出和导入。</div>${b('close','明白了 '+I('done'),'hot')}`,false,true)
 }
 function galleryPage(){
- box('剧情回放',`<p>每完成一段剧情就能在这里重看。回放不会改变当前生涯。</p><div class="reels">${[...jobs,...ends].map((x,i)=>{
+ box('剧情回放',`<p>每完成一段剧情就能在这里重看。回放不会改变当前生涯。</p><div class="reels">${(DEMO?jobs.slice(0,3):[...jobs,...ends]).map((x,i)=>{
  const open=gallery.includes(i)||i===0
  return b('replay:'+i,`<span class="chip">${open?I('play'):I('lock')} ${pad(i+1)}</span> ${open?(i<12?movies[i][0]:x[0]):(i<12?'第 '+marks[Math.floor(i/3)]+' 幕':'未解锁结局')}`,'reel',!open)
  }).join('')}</div>`,false,true)
@@ -855,7 +921,7 @@ const A={close:closeBox,home,settings,manual,gallery:galleryPage,resume:route,ne
  speed:()=>{pref.speed=pref.speed===1?2:1;put('-config',pref);settings()},
  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:g,gallery})],{type:'application/json'}));a.download='信号之路-第'+g.day+'天.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('已请求下载存档，请在下载列表中确认')},
  import:()=>$('#restore').click(),load:()=>{if(!staged)return;loadCareer(staged);staged=null},
- replay:i=>play(+i,true)}
+ replay:i=>{if(!DEMO||+i<3)play(+i,true)}}
 document.addEventListener('click',e=>{
  const element=e.target.closest('button[data-act]')
  if(!element){if(e.target.matches('.backdrop[data-stay="0"]'))closeBox();else if(mode==='film'&&e.target.closest('.film')&&!dialog.innerHTML)advance();return}
@@ -940,7 +1006,7 @@ function story(i){
 function play(id,replay=false){
  closeBox();scrollTopNow();mode='film';film={id,replay,i:0,t:0,seq:story(id),paused:!pref.auto,mul:pref.speed};hold=false
  root.innerHTML=`<section class="film"><div class="frame" id="stage"></div>
- <div class="filmShade"></div><div class="heading"><span class="filmTag"><i></i>${id<12?'第 '+marks[Math.floor(id/3)]+' 幕　/　'+pad(id+1):'尾声　/　'+ends[id-12][0]}</span>
+ <div class="filmShade"></div><div class="heading"><span class="filmTag"><i></i>${id<12?'第 '+(jobChapter[id]+1)+' 章　/　'+chapterNames[jobChapter[id]]:'尾声　/　'+ends[id-12][0]}</span>
  <div class="tools">${icon('audio',pref.sound?'audio':'mute','声音')}${b('fast',film.mul+'×','glass btnS')}${b('pause',I(film.paused?'play':'pause'),'glass btnS',false,film.paused?'自动播放':'暂停自动播放')}${b('skip','跳过 '+I('more'),'glass btnS')}</div></div>
  <div class="sceneCaption"><div class="label">${film.seq[1]}</div><h2>${film.seq[0]}</h2></div>
  <div class="dialogue"><div id="dub"></div><div class="spread"><div class="strips"></div>${b('next','继续 '+I('next'),'clean')}</div></div>
@@ -1145,16 +1211,17 @@ function desk(tab='work'){
  ${tab==='work'?`<section class="briefing"><div class="thumb">${art(artNames[a])}</div>
  <div class="mission"><div class="row"><span class="label">ACT ${pad(a+1)}　/　${acts[a]}</span><span class="chip">${J[2]}</span></div>
  <h2>${J[0]}</h2><p>${J[3]}</p></div>
- <div class="taskid"><span class="mono">${pad(g.task+1)}<small> / 12</small></span>
- <div class="taskmarks">${Array.from({length:12},(_,i)=>`<i class="${i<g.task?'past':i===g.task?'now':''}"></i>`).join('')}</div><small>${I('pin')} ${J[1]}</small></div>
+ <div class="taskid"><span class="mono">${pad(g.task+1)}<small> / ${DEMO?3:12}</small></span>
+ <div class="taskmarks">${Array.from({length:DEMO?3:12},(_,i)=>`<i class="${i<g.task?'past':i===g.task?'now':''}"></i>`).join('')}</div><small>${I('pin')} ${J[1]}</small></div>
  </section>
+ ${dispatchEntry()}
  <div id="work">${working()}</div>
  <section class="deskFoot spread"><small>${canSave?'● 本地已保存':'请导出存档'}　·　${g.log.length?esc(g.log[0]):''}</small><div class="row">${b('rest',I('moon')+' 休整','btnS',s.hp===100)}${b('tab:profile',I('person')+' 成长','btnS')}</div></section>`:tab==='net'?networkPage():tab==='files'?filesPage():tab==='profile'?profilePage():finPage()}
  </div></div></main>`
  scrollTopNow()
 }
 function filesPage(){
- return block('工单簿',total()+' / 36 ★',`<div class="files">${acts.map((t,i)=>`<section><h3><span class="O">${marks[i]}</span>　${t}</h3><div class="stack">${jobs.slice(i*3,i*3+3).map((j,k)=>{
+ return block('主线工单簿',total()+' / '+(DEMO?9:36)+' ★',`<div class="files">${acts.slice(0,DEMO?1:4).map((t,i)=>`<section><h3><span class="O">${marks[i]}</span>　${t}</h3><div class="stack">${jobs.slice(i*3,i*3+3).map((j,k)=>{
  let id=i*3+k,r=g.record[id];return b(id===g.task?'tab:work':'view:'+id,`<span>${pad(id+1)}　${j[0]}</span><span class="O">${r?rating(r.stars):id===g.task?'进行中':I('lock')}</span>`,id===g.task?'selected':'',id>g.task)
  }).join('')}</div></section>`).join('')}</div><div class="notice">点已完成的工单可以查阅复盘。过场可从标题页的「剧情回放」重新观看。</div>`)
 }
@@ -1162,7 +1229,7 @@ function statBars(){return `<div class="statBars">${Object.entries(stats).map(([
 function profilePage(){
  return skillPanel()+`<div class="playgrid">${block(displayName()+' · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}${profileHonors()}${lifeNote()}
  <div class="notice">技术与口碑决定去向。项目能力能提高验收分，客户关系达到 50 可缩短一天账期。团队口碑达到 45 时，每单少消耗 2 点健康。</div>
- <h3>生涯选择</h3>${forkTrail()}${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
+ <h3>团队事件与下班</h3>${officeHistory()}<h3>生涯选择</h3>${forkTrail()}${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
  <div class="row space">${b('tab:work','回到工单','hot')+' '+b('rest',I('moon')+' 休整','',g.s.hp===100)}</div>`)}
  ${block('专项成长','TRAINING',`<p class="hint">每份工单可选一项，消耗 1 天及 4 点健康。</p>
  <div class="stack">${perk.map(([t,k,v,p],i)=>b('train:'+i,t+`<small>${stats[k]} +${v}　−${cash(p)}</small>`,'practice',g.w.trained||g.s.hp<5||g.cash<p)).join('')}</div>
@@ -1180,6 +1247,7 @@ function resting(){
  let c=Math.min(42+level(3)*4,100-g.s.hp);pressure(-22-level(3)*3);apply({hp:c,day:1,cash:-180});log('休整一天，健康 +'+c+'，支出 ¥180。');closeBox();save();desk(sub);toast('休整完毕，健康 +'+c)
 }
 function question(){
+ if(pendingChapter())return hub()
  const s=sim()
  if(g.s.hp<s.hp)return rest()
  g.w.quiz=-1
@@ -1193,7 +1261,7 @@ function answer(i){
  document.querySelectorAll('.answer').forEach((v,j)=>v.classList.toggle('on',+i===j));$('[data-act=submit]').disabled=false
 }
 function submit(pick){
- if(!Number.isInteger(pick)||pick<0||pick>2||g.phase!=='work'||g.w.quiz<0||act()===0&&!g.w.scanned)return
+ if(pendingChapter()||!Number.isInteger(pick)||pick<0||pick>2||g.phase!=='work'||g.w.quiz<0||act()===0&&!g.w.scanned)return
  const S=sim(),correct=g.w.quiz===job()[6],w=g.w
  const hard=life().hard,review=pick===reviewData(g.task)[2]
  if(!S.perfect&&w.tries<(hard?2:1)){
@@ -1293,9 +1361,9 @@ function endingPage(){
  root.innerHTML=`<section class="final"><div class="art"></div><div class="shade"></div>
  <div class="wrap"><div class="epilogue"><div class="label">CAREER COMPLETE　/　${pad(g.ending+1)}</div>
  <div class="row"><span class="chip">${displayName()} · ${difficulty()}</span></div><h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p><div class="notice">${endingReason()}</div>${g.ending===PORTAL?b("realm","信号之路 Ⅱ · 试玩第零号小区 "+I("next"),"hot go"):""}
- <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成工单</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
+ <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成主线</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
  ${statBars()}
- <div class="row">${b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
+ <div class="row">${b('dispatch',I('file')+'补完专项 '+totalCases()+' / 200')+b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
  scrollTopNow()
 }
 Object.assign(A,{
@@ -1306,7 +1374,7 @@ Object.assign(A,{
  collected:()=>{if(!g.recv.length)return;g.recv[0].day-=2;apply({rel:-2,day:1});log('联系财务核对发票，跟进回款。');save();closeBox();desk('fin')},
 
  rethink:()=>{g.phase='select';route()},
- endingFiles:()=>box('生涯记录',`<h3>职业选择</h3>${forkTrail()}${g.decisions.map(x=>'<p>'+esc(x)+'</p>').join('')}<h3>工单履历</h3>${g.record.map(r=>`<div class="spread"><span>${jobs[r.id][0]}</span><b class="O">${rating(r.stars)}</b></div>`).join('')}<div class="notice">净资产 ${cash(g.cash+money()-g.debt)}　·　已获无线优化认证</div><h3>工作日志</h3><div class="log">${g.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`)
+ endingFiles:()=>box('生涯记录',`<h3>团队事件与下班</h3>${officeHistory()}<h3>职业选择</h3>${forkTrail()}${g.decisions.map(x=>'<p>'+esc(x)+'</p>').join('')}<h3>工单履历</h3>${g.record.map(r=>`<div class="spread"><span>${jobs[r.id][0]}</span><b class="O">${rating(r.stars)}</b></div>`).join('')}<div class="notice">净资产 ${cash(g.cash+money()-g.debt)}　·　已获无线优化认证</div><h3>工作日志</h3><div class="log">${g.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`)
 })
 
 </script>
@@ -1455,7 +1523,7 @@ function settlement(S){
 }
 function actionPanel(S){
  const w=g.w,field=act()===0
- const btn=field&&!w.scanned?b('drive',I('play')+'开始测试　'+w.route.length+' / 3','hot go',w.route.length<3):b('question',['填写问题报告','提交变更','提交验收','参加答辩'][act()]+I('next'),'hot go')
+ const btn=field&&!w.scanned?b('drive',I('play')+'开始测试　'+w.route.length+' / 3','hot go',w.route.length<3):pendingChapter()?b('dispatch',pendingChapter()+'　'+I('next'),'hot go'):b('question',['填写问题报告','提交变更','提交验收','参加答辩'][act()]+I('next'),'hot go')
  return block(field?'测试计划':'目标核对',act()===0?'PLAN':act()===1?'KPI':act()===2?'DELIVERY':'ROI',`${field?`<div class="row periods">${periods.map((p,i)=>b('period:'+i,p,'grow btnS '+(i===w.period?'selected':''))).join('')}</div><p class="hint">${S.brief}</p>`:''}
  <div id="meters">${meter(S)}</div>
  <div id="fees">${settlement(S)}</div>
@@ -1659,6 +1727,7 @@ function showMedal(id){
 function refreshCareerUI(){
  const y=window.scrollY||0
  if(mode==='home')home()
+ else if(mode==='demo')demoFinish()
  else if(mode==='end')endingPage()
  else if(mode==='desk')desk(sub)
  window.scrollTo(0,y)
@@ -1782,7 +1851,7 @@ document.addEventListener('input',e=>{
 </script>
 <script>
 'use strict';
-// Career v1.2.0. A run owns its studies, decisions and setbacks.
+// Career v1.3.0. A run owns its studies, decisions and setbacks.
 const skillTree=[
  ['无线研判','signal','技术 +4、后台 +2。每级缩短后台变更准备时间 1 分钟。'],
  ['交付统筹','case','项目 +3、客户 +2。每级增加 1 点验收质量，二级起账期缩短 1 天。'],
@@ -1802,10 +1871,10 @@ const difficulty=()=>life()?.hard?'硬核':'标准'
 const level=i=>life()?.skills[i]||0
 const rightReviews=()=>g.record.filter(r=>r.review===true).length
 const wrongReviews=()=>g.record.filter(r=>r.review===false).length
-const credits=()=>1+Math.floor(g.record.length/2)+Number(!!g.cert)+Number(rightReviews()>=8)+Number(g.honors?.labs.length===3)
+const credits=()=>1+Math.floor(g.record.length/2)+Number(!!g.cert)+Number(rightReviews()>=8)+Number(g.honors?.labs.length===3)+trail().certs.filter(v=>v>=examCut()).length+Number(totalCases()>=50)
 const available=()=>credits()-life().skills.reduce((a,x)=>a+x,0)
 const pressure=n=>{life().stress=clamp(life().stress+n)}
-const riskCount=()=>life().forks.filter(x=>x===2).length
+const riskCount=()=>life().forks.filter(x=>x===2).length+Math.floor(trail().office.filter(x=>x===2).length/2)
 function registration(rename=false){
  const label=rename?'修改姓名':'入职登记'
  const current=heroName()
@@ -1814,7 +1883,8 @@ function registration(rename=false){
  <small>1 至 12 个汉字、字母、数字、间隔号、短横线或下划线。姓名只用于游戏。</small></div>
  ${rename?'':`<div class="hardPick"><label><input type="radio" name="difficulty" value="0" checked><strong>标准</strong><small>起步 ¥2,600。技术复核答错会减少报酬，仍可靠实操争取三星。</small></label>
  <label><input type="radio" name="difficulty" value="1"><strong>硬核</strong><small>起步 ¥1,500。更高体力成本、更长账期、加重返工。复核答错不能满星，累计错 6 次会失业。</small></label></div>
- <p class="hint">开局后难度固定。成长页有 1 点可分配，角色姓名随时可改。${g?'确认报到后替换原生涯，保留图鉴及剧情。':''}</p>`}
+ <label class="allTasks"><input type="checkbox" id="allTasks"><span>全勤挑战 · 每章完成全部 20 项专项<small>不勾选时，标准从 4 项起，硬核从 11 项起，逐章增加。</small></span></label>
+ <p class="hint">${DEMO?'前三章试玩，共 60 项专项。可导出存档转入本体。':'十章生涯，共 200 项专项。'}入职后难度固定，姓名可改。${g?'确认报到后替换原生涯，保留图鉴及剧情。':''}</p>`}
  <div class="row">${b('close','取消','grow')}${b(rename?'rename':'join',rename?'保存姓名':'领取工牌 '+I('next'),'hot grow')}</div>`)
 }
 function confirmIdentity(rename){
@@ -1822,13 +1892,13 @@ function confirmIdentity(rename){
  if(!validName(name))return toast('请填写 1 至 12 个符合要求的字符')
  if(rename){
   life().name=name;save();closeBox();refreshCareerUI();toast('角色姓名已更新')
- }else newGame(name,$('input[name=difficulty]:checked')?.value==='1')
+ }else newGame(name,$('input[name=difficulty]:checked')?.value==='1',!!$('#allTasks')?.checked)
 }
 function skillPanel(){
  const l=life()
  return `<section class="panel cultivate">
  <div class="ph"><h3>${I('star')} 职业专长</h3><span class="chip O">可用 ${available()} / ${credits()} 点</span></div>
- <p class="hint">每完成两单获得 1 点。通过认证、复核答对 8 次、完成全部调优训练各得 1 点。每级消耗 1 点，本局生效。</p>
+ <p class="hint">每两张主线工单得 1 点。专项满 50 项、每门考试通过、无线认证、复核答对 8 次、完成全部调优训练各得 1 点。每级消耗 1 点。</p>
  <div class="skills">${skillTree.map(([label,icon,desc],i)=>`<div>
  <div class="spread"><b>${I(icon)} ${label}</b><span class="mono O">Lv.${level(i)} / 3</span></div>
  <div class="skillDots">${[1,2,3].map(n=>'<i class="'+(n<=level(i)?'full':'')+'"></i>').join('')}</div>
@@ -1851,7 +1921,7 @@ function lifeBar(){
 }
 function lifeNote(){
  const l=life()
- return `<div class="notice">压力达到 70，每单多消耗 4 点健康，休整可缓解压力。累积 3 次高风险选择、周转欠款达 ¥15,000${l.hard?'、硬核复核错 6 次或最终少于 24 星':''}，终审后可能失去岗位。</div>
+ return `<div class="notice">压力达到 70，每单多消耗 4 点健康，休整可缓解压力。团队事件每两次谋私计一次风险。累计 3 次风险、周转欠款达 ¥15,000${l.hard?'、硬核复核错 6 次或最终少于 24 星':''}，终审后可能失去岗位。</div>
  <div class="spread"><small>当前压力 ${l.stress} · 风险 ${riskCount()} · 错题 ${wrongReviews()}</small>${b('renameForm','修改姓名','btnS')}</div>`
 }
 // Each choice changes the current ledger and becomes evidence for a later ending.
@@ -2145,6 +2215,381 @@ Object.assign(A,{
   <div class="notice">信号之路 Ⅱ · 试玩序章完。异世界的第一张问题单，也来自一家早餐摊。</div>${b('close','回到结局','hot go')}`)
  }
 })
+
+</script>
+<script>
+'use strict';
+// One authored dispatch per row. Prefixes designate a numeric answer (#),
+// ordered operations (>), or the two required checks (+). IDs never shift.
+const caseSheets=[]
+caseSheets.push(`
+开工清点|测试车只有一台终端和空电池，今天要同时记录语音和数据。|补齐终端并验证供电|只带充电线|让司机记录语音|同一时段的并行测试需符合任务书的设备配置。
+路线落图|客户发来街道清单，导航却默认绕过老城区的小路。|把必测街道标成途经点|只看里程是否达标|沿导航最快路线|按任务范围检查道路覆盖，不能只报里程。
+天空被挡|高架下轨迹跳到河心，信号日志连续。|标记定位漂移并补采|将河心判成弱覆盖|把漂移点手移回路上|坐标质量与无线质量应分开检查。
+测试卡限速|两台同型终端轮换测试，低速总跟着同一张卡。|核对测试卡套餐和限速状态|直接扩建基站|更换车顶天线|先排除账号侧的速率策略。
+蓝牙抢音|接通记录正常，耳机没声音，车机刚弹出通话界面。|检查音频输出设备|登记网络掉话|申请修改邻区|先明确语音实际送到了哪里。
+打点楼层|投诉住户位于 18 层，地图上的楼栋轮廓与一楼完全重合。|为样本补上楼层和房间标签|只保留二维坐标|楼下替代入户|高层与底层的服务小区可能不同。
+#采样间距|车辆以 36 km/h 匀速行驶，采样间隔 2 秒，相邻样本相距多少米？|20|米|36 除以 3.6 得 10 米每秒，再乘 2。
+仪表时钟|扫频日志比手机日志固定早 8 小时。|先对齐时区与时间基准|直接按行号拼接|认为传播延迟过大|对齐时间轴后才可关联事件。
+基准机发热|连续压测后手机提示过热，旁边参考机速率正常。|暂停降温并做同点复测|删除警告继续统计|把降速写成全网拥塞|终端热限制会干扰吞吐比较。
+弱覆盖证据|便利店门外正常，进冷库后电平骤降。|固定同一终端做门内外对照|只测店门外|仅比较不同运营商的峰值|单一变量对照有助于定位穿透损耗。
+#样本有效率|采回 250 条记录，其中 15 条没有时间戳且不满足验收要求。有效率是多少？|94|%|有效 235 条，除以总样本数。
+测试服务器|同一地点访问本地测试服务器正常，远端下载很慢。|交叉验证端到端路径|判定本地天线反接|只换 GPS 接收机|远端链路和服务器也会限制下载。
+夜间门禁|物业要求出示作业预约，班组只有口头通知。|联系授权人补办手续|尾随住户上楼|虚报完成入户|按获准范围采样，无法进入时留待测项。
+手持方向|两名测试员在同一点握机方向不同，电平相差明显。|统一持握与高度后复测|取两人中高值|以测试员姓名分区|先消除人体遮挡差异。
+#路测预算|租车基础费 180 元，每公里 2 元，外加 35 元停车费。跑 48 公里总费用多少？|311|元|180 加 96 再加 35。
+漏测支路|轨迹图有一条断开的支路，原始列表也没有样本。|补跑缺失路段|用直线插值交付|复制主路样本|没有观测不能当作测量结果。
+驻点时段|写字楼午休空闲，投诉都发生在上班打卡时。|按打卡高峰复现|深夜再测一次|取全天平均代替|忙时投诉要在同类负荷下验证。
+测试模式|客户要看用户自动选网体验，终端仍锁在昨日频点。|恢复约定的自动模式|维持锁频跑全线|只保留该频点强点|锁频专项和自然选网结果需分开。
+日志快满|手机提示仅剩 200 MB，下一段预计产生 500 MB 日志。|先完整归档并核对已有文件|覆盖第一段日志|只保存截图|先验证备份再释放测试空间。
+>首日交班|按依赖关系整理第一天的归档流程。|结束采集并关闭文件|核对轨迹和日志是否完整|登记缺口与次日补测计划|先保证文件写完，再做质检与排程。
+`)
+caseSheets.push(`
+方位基准|图纸给真北方位，现场读数使用磁北。|统一方位参考再对比|直接相减判错|只比较扇区编号|方位基准不一致会制造假偏差。
+#方位过零|计划方位 355°，实测为 5°。按最短圆弧计算偏差绝对值。|10|°|跨过北向的最短弧是 5 加 5。
+经纬颠倒|江城工参导入后纬度出现 112°。|核对经纬列顺序和坐标系|把纬度截成 90°|直接移动整座城市|纬度绝对值不能超过 90°。
+接收支路差异|同一扇区在相同条件下，一路接收功率长期明显偏低。|对照各支路读数和维护记录|只看小区平均值|只调整切换延时|先按支路缩小异常范围。
+电调不跟随|下发目标后设备读回来还是原角度。|核对电调单元映射和执行结果|在报表填目标角|再改同站其他扇区|设置请求成功不代表执行机构已到位。
+#总下倾|本题用角度相加近似，同向机械下倾 3°，电下倾 5°，合计多少？|8|°|简化同向模型相加，真实方向图另看天线资料。
+长馈线|同型号室分两条支路，远端多出长馈线，末端偏弱。|复核馈线与无源器件损耗|只提高全站功率|把强支路当作远端|分支预算要逐段核实。
+#两级分配|输入 20 dBm，经过两级器件各损失 3.5 dB，再经过 2 dB 馈线。输出多少？|11|dBm|20 减 7 再减 2。
+同名站址|两个区都有人民路站，验收表只有站名。|增加唯一站号和扇区标识|按同名合并|选择路测点更多的记录|同名站不能作为唯一关联键。
+电梯门合上|轿厢停靠时正常，运行中多层连续无服务。|按楼层和运行方向连续采集|只测电梯厅|长时间停在首层|要覆盖轿厢移动和门状态变化。
+>新站通电|站点刚交维，按验收流程排序。|确认维护许可与上电状态|核查小区可用及基础告警|执行业务拨测并存档|业务验证依赖小区已可用。
++室外泄漏|商场室分在马路对面仍是主服务。选择两项直接证据。|室外沿街服务小区轨迹|出入口内外信号变化|展厅顾客年龄|地下机房门禁品牌|把室内信号越界范围和真实驻留结合起来。
+盲区分界|地下车库只有转弯后失联，直线通道良好。|按转角前后复核天线覆盖|只改地面宏站频点|合并车库和室外平均值|拐角局部遮挡需要分段检查。
+#开通比例|计划 8 站，每站 3 扇区，仍有 3 个扇区闭塞。按扇区统计开通率。|87.5|%|21 个开通扇区除以 24。
+单向业务|下行下载正常，上行发送持续失败。|分开检查上行功率余量和干扰|用下载通过代替验收|改手机屏幕分辨率|上下行的受限因素不同。
+天线挂高|同一栋楼，施工表写楼顶以上 6 米，规划表写离地 36 米。|补齐楼高并统一高度原点|认定相差 30 米|一律按海拔录入|不同高度参考面不能直接比较。
++验收口径|客户要求 SA 语音业务，选两项需要核对的现场信息。|网络和终端支持的语音方案|呼叫期间实际驻留制式|手机外壳颜色|本月考勤表|要识别实际语音路径，单看 5G 图标不足。
+#驻波读数|本项目要求三路驻波比均不高于 1.5，实测 1.23、1.58、1.62。超限几路？|2|路|按项目规定逐路判定。
+>扇区验向|新开站主瓣指向和工参不符，按复核顺序排列。|取最新设计与施工记录|在各主瓣方向核对小区身份|按偏差生成整改单|先确认使用的图纸版本，再做空间验证。
+试开留痕|施工单位提供一张满格截图，缺少终端型号、时间和站点标识。|退回补齐可追溯的实测记录|凭格数签字|将邻站报告附上|验收记录需可定位、可复核。
+`)
+caseSheets.push(`
+桥梁两侧|正向过桥掉话，反向正常。|按方向分组检查切换链|合并两方向平均|只测桥下步道|定向邻区与路线时序会影响单侧表现。
+#短窗车程|车辆速度 90 km/h，重叠区只有 75 米，穿过重叠区约多少秒？|3|秒|速度 25 米每秒，可用时间约 3 秒。
+同频强干扰|四个同频小区电平接近，SINR 很低。|检查是否缺少稳定主覆盖|把所有扇区同时加功率|按无信号登记|关注同频竞争，不凭强电平判断质量。
+楼顶越区|远端高站沿河谷一路占优，附近站已开通。|对照地形剖面与覆盖边界|认定是终端不支持 5G|只增大远站覆盖|地形通视会改变远端覆盖范围。
++高速掉线|切换命令刚到便发生链路失败，选两项关键时间证据。|测量报告到命令的延迟|源小区质量恶化时间|车内座位数量|下载文件名称|需要对齐无线变化和信令时序。
+#短时回切|800 次成功切换中，按项目定义有 28 次在 5 秒内切回。回切占比多少？|3.5|%|28 除以 800。
+服务中断|跨站后业务短暂停顿，日志显示无线切换完成。|关联应用中断和用户面恢复时间|只盯切换成功计数|直接推断源站掉电|信令完成与应用恢复不是同一时刻。
+>跨频漏测|终端能支持目标频段，但日志始终没有目标频点测量。|确认频段能力和测试模式|核对测量配置及所需间隙|在相同路线复测目标报告|先排除能力与配置限制。
+#弱区长度|相邻 7 个等长栅格中有 4 个连续弱覆盖，每格沿路线长 20 米，弱区长多少米？|80|米|这里按完整栅格长度累计。
+边界驻留|空闲态驻留在较弱低频，进入连接态后快速转到中频。|区分重选优先级与连接态切换|把空闲驻留算成切换失败|只统计语音接通|空闲态和连接态使用不同机制。
++地铁出站|站台到地面出现反复重选。选两个对照维度。|隧道口两层覆盖的交叠梯度|各频层重选优先级与门限|车票价格|站厅售货机数量|出入口交叠与策略都可能导致驻留不稳定。
+#覆盖分母|600 个点中 40 个无效，剩余有 28 个弱点。按有效点计弱覆盖比例。|5|%|28 除以 560。
+测试中断点|GPS 连续，所有制式的仪表记录同时断一小段，测试软件有重启标志。|先归类为采集缺口|按所有运营商同时退服|补写零速率样本|先区分采集故障与真实无线问题。
+相邻站同号|两近站同频同 PCI，交叠区同步识别不稳。|核对 PCI 冲突和实际覆盖交叠|只按同站不同扇区处理|认为同 PCI 一定是同小区|需结合频点和真实邻接关系判断。
+>投诉复验|客户要求解释修复后桥头通话是否连续。|标出原始失败位置与方向|控制终端和时段重跑|对照业务中断与切换结果|同场景前后对比才能说明改善。
+#忙时话务|同一小时内共有 120 次呼叫，平均占用 90 秒，平均话务量多少 Erlang？|3|Erlang|总占用 10800 秒除以 3600 秒。
++码头异常|船靠岸时才出现异常强远站。应采集哪两类关联数据？|靠离港时刻与具体泊位|远端服务小区标识和电平|全市年度平均吞吐|营业厅排班|只收集可定位变化的时间和空间证据。
+隧道断带|隧道中段每到同一里程就瞬间无服务，两端正常。|检查对应漏缆段和分段接续记录|扩大入口重选范围替代排查|要求所有车辆减速|按里程与室分支路关系定位。
+#重叠余量|本题两小区电平分别 −87 和 −90 dBm，要求差距至少 6 dB，当前还缺多少？|3|dB|当前差距 3 dB，距目标还有 3。
+>成片拉网交付|对全市多辆车的轨迹进行合并交付。|统一坐标与时间格式|排除重复轨迹并标注无效段|按道路等级统计覆盖缺口|清洗在前，避免重复行程放大结果。
+`)
+
+</script>
+<script>
+'use strict';
+// Eight independent questions per certificate. These are game qualifications only.
+const exams=[
+ ['网络安全',2,[
+ ['新同事临时支援网管，如何分权？','按工单开通个人最小权限并设到期时间','借用项目经理账号','长期开放全部权限','个人身份、期限和范围都要可追溯。'],
+ ['客户报告要附带用户级样本。','按授权脱敏，删除不必要的标识和精确位置','直接发送原始明细','保留号码只改文件名','控制收集、访问和交付范围。'],
+ ['收到冒充项目经理的登录确认请求。','拒绝确认并通过已知渠道复核上报','点击消息自带的链接验证','用截图转发验证码','不要批准自己未发起的登录。'],
+ ['外派队伍离场，如何关闭残留权限？','撤销离场账号和会话，核对授权清单','只移出工作群','等本人提出申请','人员离场也是权限生命周期的终点。'],
+ ['变更日志里出现本人未执行的操作。','保留时间线并联系安全值班团队处置','直接清空日志','先在工作群发布所有日志','保留证据，按授权路径响应。'],
+ ['上报外部工单前发现附件有凭据。','停止发送、移除敏感信息并按流程处置暴露风险','改成图片再发送','把凭据写进邮件正文','凭据不可混入交付资料。'],
+ ['值班备份显示成功，如何确认恢复能力？','在批准的隔离环境做恢复演练并核验结果','只看文件大小','直接覆盖生产环境试一次','备份必须能恢复且符合目标。'],
+ ['共享站开展联合故障会诊，如何开会？','仅展示各方获准查阅的指标与脱敏证据','投屏全部用户数据','向所有人分发管理员账号','因工作需要授权并限制资料范围。']
+ ]],
+ ['仿真规划',5,[
+ ['实测与预测散点图沿街整体平移，先查什么？','坐标参考和偏移转换','全站增益','平均用户数','空间配准应先于模型校准。'],
+ ['20 米格子改成 10 米，等面积下格数约为几倍？','4 倍','2 倍','不变','二维平面上两个方向都翻倍。'],
+ ['dBm 表示什么？','相对 1 毫瓦的功率电平','天线机械角度','绝对距离','链路中两个电平之差用 dB。'],
+ ['传播模型已含阴影项，叠加新裕量前应做什么？','核对各损耗项是否重复','统一加两遍','忽略所有余量','预算口径应避免双计。'],
+ ['规划地图的最佳服务小区和实测不同，先做什么？','对齐制式频点及实际选择策略','删除不同点','只对齐底图颜色','最强信号与实际驻留可能不一致。'],
+ ['站址不能进场且施工许可未办，需要怎么处理？','标记建设约束，评估可落地替代点','视作已开站','按满功率投入验收','仿真方案还要满足建设条件。'],
+ ['小区预测平均误差为零，能否判定所有点都准？','不能，查看离散程度和独立验证结果','能，直接签字','只取最佳点','正负误差可能互相抵消。'],
+ ['估算高铁覆盖时，应重点补充什么？','沿线速度、连续覆盖和可用切换区间','全年平均居住人口','商铺租金','高速场景有连续移动约束。']
+ ]],
+ ['外派交付',8,[
+ ['海外站点许可未确认，机票已订。','联系当地负责人核准作业范围并调整行程','先入场补手续','请他人代签','差旅安排要与现场许可一致。'],
+ ['合同中“工作日”的两地节假日不同。','写明适用日历及时区并共同确认','按总部休息日单方计算','只看手机日期','日历会影响验收和响应时限。'],
+ ['合作团队对回退责任理解不同。','双语确认触发条件、决策人和执行人','默认由最晚加入的人负责','只留口头指令','确认谁决定、谁执行，避免交接真空。'],
+ ['用户数据只能在客户机房内处理。','按批准范围在当地完成分析','带原始文件出境','借私人邮箱传送','遵守具体项目的数据边界。'],
+ ['当地合作方缺少独立值班经验。','先做影子值班和独立演练再交接','发完文档马上撤场','让对方一直依赖总部登录','能力移交要能验证。'],
+ ['站点遇到极端天气且道路封闭。','服从当地安全安排，远程确认可替代方案','要求班组绕行抢时限','隐瞒道路封闭','按现场安全条件调整排程。'],
+ ['物资交付中序列号和装箱单不一致。','隔离差异并组织双方清点','手改编号补齐','把差异写成消耗','资产流转需双方留痕。'],
+ ['项目即将撤场，仍有两项客户遗留问题。','约定责任人、日期、服务渠道和验收证据','退出所有联系渠道','直接删掉异常单','遗留项需有明确的履约安排。']
+ ]]
+]
+function examCut(){return life().hard?7:6}
+function examPassed(i){return trail().certs[i]>=examCut()}
+function examHome(){
+ const t=trail()
+ box('专项考试',`<p>每科 8 题，${difficulty()}模式至少答对 ${examCut()} 题。保存最高分。补考消耗 1 天，可中途退出并继续。证书仅用于游戏。</p>
+ ${exams.map(([name,c],i)=>!DEMO||c<3?b('paper:'+i,name+'　'+(examPassed(i)?'✓ 已通过':t.paper?.id===i?'继续作答':t.certs[i]<0?'开始考试':'补考')+'<small>第 '+(c+1)+' 章交单前通过 · '+(t.certs[i]<0?'未考试':'最高 '+t.certs[i]+'/8')+'</small>','option',chapter()<c||g.phase!=='work'||mode==='demo'||examPassed(i)):'').join('')}
+ ${b('dispatch','返回任务中心','go')}`)
+}
+function paper(i){
+ const t=trail(),[name,c,items]=exams[i]
+ if(c>chapter()||c>=chapterCap||examPassed(i)||g.phase!=='work'||mode==='demo')return
+ if(t.paper&&t.paper.id!==i)return toast('请先完成在考科目')
+ if(!t.paper){
+  if(t.certs[i]>=0)apply({day:1})
+  t.paper={id:i,n:0,score:0};save()
+ }
+ const p=t.paper,q=items[p.n]
+ box(name+'考试',`<div class="label">第 ${p.n+1} / 8 题　·　已答对 ${p.score} 题</div>
+ <h3>${q[0]}</h3>${shuffleCase([0,1,2],31+i*9+p.n*5).map(k=>b('gradePaper:'+k,q[k+1],'option')).join('')}`)
+}
+function gradePaper(k){
+ const t=trail(),p=t.paper
+ if(!p)return
+ const i=p.id,[name,,items]=exams[i],q=items[p.n]
+ p.n++;if(k===0)p.score++
+ const done=p.n===8
+ if(done){
+  t.certs[i]=Math.max(t.certs[i],p.score);t.paper=null
+  if(examPassed(i)){apply({tech:3,rep:2});log('通过'+name+'考试，技术 +3、声望 +2。')}
+ }
+ save();if(done)refreshCareerUI()
+ box(k===0?'回答正确':'复核答案',`<p>${q[1]}</p><div class="notice">${q[4]}</div>
+ <p>累计 ${p.score} / 8　${done?(examPassed(i)?'证书已发放':'未通过，可补考'):''}</p>
+ ${b(done?'papers':'paper:'+i,done?'查看证书':'下一题','go hot')}`)
+}
+Object.assign(A,{papers:examHome,paper:i=>paper(+i),gradePaper:i=>gradePaper(+i)})
+
+</script>
+<script>
+'use strict';
+// Chapter console. Persistent IDs group twenty authored assignments per chapter.
+const chapterNames=['初入江城','单站开通','跨江拉网','区域优化','重大保障','仿真规划','MOCN 共享','版本割接','外派交付','联合终验']
+const jobChapter=[0,1,2,3,3,4,5,6,7,8,8,9]
+const chapter=()=>jobChapter[g.task]
+const chapterCap=DEMO?3:10
+const dispatches=caseSheets.flatMap((raw,ch)=>raw.trim().split('\n').map((line,k)=>{
+ const parts=line.split('|'),prefix=parts[0][0],type='#+>'.includes(prefix)?prefix:'?'
+ const title=parts.shift().slice(Number(type!=='?')),text=parts.shift(),why=parts.pop()
+ return {id:ch*20+k,ch,title,text,type,why,opts:parts}
+}))
+const typeLabels={'?':'现场判断','#':'计算填空','+':'双项核查','>':'操作排序'}
+function freshTrail(all=false){
+ return {marks:Array(200).fill(0),certs:[-1,-1,-1],paper:null,office:Array(10).fill(-1),evenings:Array(10).fill(-1),all}
+}
+function trail(){return g.trail??=freshTrail()}
+const completeCount=c=>trail().marks.slice(20*c,20*c+20).filter(v=>v>0).length
+const totalCases=()=>trail().marks.filter(v=>v>0).length
+const quota=c=>trail().all?20:(life().hard?11:4)+c
+const chapterExam=c=>exams.findIndex(x=>x[1]===c)
+function pendingChapter(){
+ const c=chapter(),i=chapterExam(c)
+ if(completeCount(c)<quota(c))return '本章专项 '+completeCount(c)+' / '+quota(c)
+ if(trail().office[c]===-1)return '待处理团队事件'
+ if(i!==-1&&!examPassed(i))return '待通过'+exams[i][0]+'考试'
+ return ''
+}
+function dispatchEntry(){
+ const c=chapter(),t=trail()
+ return `<div class="chapterBar">
+ <div><span class="label">CH. ${pad(c+1)} / ${pad(chapterCap)}　${chapterNames[c]}</span>
+ <strong>${pendingChapter()||'已满足交单条件'}</strong></div>
+ <div class="chapterBtns">${b('dispatch',I('file')+'任务中心','btnS dispatchLink')+b('social',I('moon')+'下班','btnS',t.evenings[c]!==-1)}</div></div>`
+}
+let dispatchUI={chapter:0,filter:0,active:-1,picks:[],seed:0,scroll:0}
+function shuffleCase(arr,seed){
+ const a=arr.slice()
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(rand(seed+i*13)*(i+1));[a[i],a[j]]=[a[j],a[i]]
+ }
+ return a
+}
+function hub(c=Math.min(chapter(),chapterCap-1),filter=0,restore=false){
+ const t=trail(),curr=chapter()
+ if(c>curr||c>=chapterCap||c<0)return
+ Object.assign(dispatchUI,{chapter:c,filter,active:-1})
+ if(!restore)dispatchUI.scroll=0
+ const count=completeCount(c),needed=quota(c),pending=dispatches.find(x=>x.ch===c&&t.marks[x.id]<=0)
+ const list=dispatches.filter(x=>x.ch===c&&(filter===0||filter===1&&t.marks[x.id]<=0||filter===2&&t.marks[x.id]<0))
+ const ex=chapterExam(c),canWork=g.phase==='work'&&mode!=='demo'
+ const cond=c===curr&&canWork
+ box('任务中心',`<div class="dispatchTop"><span class="label">${DEMO?'三章试玩':'完整生涯'}　/　${t.marks.slice(0,chapterCap*20).filter(v=>v>0).length} / ${chapterCap*20} 单</span>${b('papers','专项考试','btnS')}</div>
+ <div class="chapterNav">${chapterNames.slice(0,chapterCap).map((n,i)=>b('ch:'+i,pad(i+1)+' '+n,'btnS '+(i===c?'selected':''),i>curr)).join('')}</div>
+ <div class="caseScore"><div class="spread"><b>${chapterNames[c]}</b><span>${count} / 20　·　交单要求 ${needed}</span></div>${meterLine(count,20)}</div>
+ <small>首次达标可获得报酬。每完成 4 项推进一天。做错可复盘再试，不重复计数。${cond?'达到要求后回到工作台，完成主线工单。':'可补做和复习，生涯结束或试玩完成后不再结算资源。'}</small>
+ <div class="row caseActions">
+ ${cond&&t.office[c]<0?b('office','团队事件','btnS'):''}
+ ${cond&&ex>=0&&!examPassed(ex)?b('paper:'+ex,exams[ex][0]+'考试','btnS'):''}
+ ${pending?b('case:'+pending.id,'下一张工单 '+I('next'),'hot btnS'):''}
+ ${b('returnDesk',canWork?'返回工作台':mode==='demo'?'返回转存页':'返回结局','btnS')}</div>
+ <div class="row">${['全部','未完成','待重试'].map((n,i)=>b('filterCase:'+i,n,'btnS '+(i===filter?'selected':'clean'))).join('')}</div>
+ <div class="caseList">${list.map(x=>{
+  const score=t.marks[x.id]
+  return b('case:'+x.id,`<span class="mono">${String(x.id+1).padStart(3,'0')}</span><span>${x.title}<small>${typeLabels[x.type]}</small></span><b class="${score<0?'R':score?'G':''}">${score>0?'★'+score:score<0?'复盘':I('next')}</b>`)
+ }).join('')||'<p class="hint">此分类没有待处理项目。</p>'}</div>`,false,true)
+ const body=dialog.querySelector('.boxBody');if(body)body.scrollTop=dispatchUI.scroll
+}
+function openCase(id){
+ const x=dispatches[id]
+ if(!x||x.ch>chapter()||x.ch>=chapterCap)return
+ const body=dialog.querySelector('.boxBody')
+ if(dispatchUI.active===-1)dispatchUI.scroll=body?.scrollTop||0
+ Object.assign(dispatchUI,{active:id,picks:[],seed:17+id*19+g.day})
+ renderCase()
+}
+function renderCase(){
+ const {active,picks,seed}=dispatchUI,x=dispatches[active]
+ const n=x.type==='>'?3:x.type==='+'?2:1
+ const form=x.type==='#'?`<label class="numeric">填入数值（${x.opts[1]}）<input inputmode="decimal" type="number" step="any" id="answerNumber" placeholder="只填数字"></label>`:
+ shuffleCase(x.opts.map((_,k)=>k),seed).map(j=>{
+  const rank=picks.indexOf(j)
+  return b('pickCase:'+j,(rank<0?'○　':x.type==='>'?rank+1+'　':'✓　')+x.opts[j],'option '+(rank>=0?'on':''))
+ }).join('')
+ box(x.title,`<div class="label">WORK ORDER ${String(x.id+1).padStart(3,'0')}　·　${typeLabels[x.type]}</div>
+ <p>${x.text}</p><small>${x.type==='>'?'按执行顺序点击三步，再次点击可撤销。':x.type==='+'?'请选择两个核查项。':x.type==='#'?'支持小数和负数。':'选择最合适的处理方式。'}</small>
+ ${form}<div class="row space">${b('backHub','返回列表','grow')+b('caseDone','确认处理','hot grow',x.type!=='#'&&picks.length!==n)}</div>`)
+}
+function pickCase(k){
+ const x=dispatches[dispatchUI.active],a=dispatchUI.picks,i=a.indexOf(k)
+ if(i>=0)a.splice(i,1)
+ else if(x.type==='?')a.splice(0,a.length,k)
+ else if(x.type!=='+'||a.length<2)a.push(k)
+ renderCase()
+}
+function matches(x,picks){
+ if(x.type==='#')return typeof picks==='number'&&Number.isFinite(picks)&&Math.abs(picks-Number(x.opts[0]))<.0001
+ if(x.type==='+')return picks.length===2&&picks.includes(0)&&picks.includes(1)
+ return picks.join(',')===(x.type==='>'?'0,1,2':'0')
+}
+function settleCase(value){
+ const id=dispatchUI.active,x=dispatches[id]
+ if(!x)return
+ const t=trail(),old=t.marks[id],ok=matches(x,value)
+ const answer=x.type==='#'?x.opts.join(' '):x.opts.slice(0,x.type==='>'?3:x.type==='+'?2:1).join(x.type==='>'?' → ':'、')
+ let effect='已结算过的工单可以反复练习。'
+ if(old<=0){
+  t.marks[id]=ok?(old===0?3:2):-1
+  if(g.phase==='work'&&mode!=='demo'){
+   if(ok){
+    const add=90+x.ch*20+(old===0?40:0),day=totalCases()%4===0?1:0
+    apply({cash:add,day});if(day)pressure(2)
+    effect='专项报酬 '+cash(add)+(day?' · 推进 1 天，压力 +2':'')
+   }else{
+    if(old===0)pressure(life().hard?6:3)
+    effect=old===0?'首次退回 · 压力 +'+(life().hard?6:3):'可再次尝试，不重复扣分。'
+   }
+  }else effect='本次只记录专项进度。'
+  if(ok)log('专项通过 · '+x.title)
+  save();refreshCareerUI()
+ }
+ const pending=dispatches.find(y=>y.ch===x.ch&&t.marks[y.id]<=0&&y.id!==id)
+ box(ok?'工单通过':'退回复核',`<div class="label">${x.title}</div>
+ <p>${answer}</p><div class="notice">${x.why}</div><p class="hint">${effect}</p>
+ <div class="row">${b('backHub','返回列表','grow')+(!ok?b('case:'+id,'重新处理','hot grow'):pending?b('case:'+pending.id,'下一单','hot grow'):b('returnDesk','完成','hot grow'))}</div>`)
+ dispatchUI.active=-2
+ return ok
+}
+function submitCase(){
+ if(dispatchUI.active<0)return
+ const x=dispatches[dispatchUI.active]
+ if(x.type==='#'){
+  const n=$('#answerNumber').value.trim()
+  if(!n||!Number.isFinite(Number(n)))return toast('请先填写数值')
+  return settleCase(Number(n))
+ }
+ return settleCase(dispatchUI.picks)
+}
+Object.assign(A,{dispatch:()=>hub(),ch:k=>hub(+k),case:i=>openCase(+i),
+ backHub:()=>hub(dispatchUI.chapter,dispatchUI.filter,true),filterCase:k=>hub(dispatchUI.chapter,+k),
+ pickCase:k=>pickCase(+k),caseDone:submitCase,returnDesk:()=>{closeBox();if(mode==='demo')demoFinish();else if(g.phase==='work')desk();else endingPage()}
+})
+function demoFinish(){
+ mode='demo';film=null;fxType='sun'
+ const past=g.task>3||g.phase!=='show'
+ root.innerHTML=`<section class="final"><div class="art"></div><div class="shade"></div>
+ <div class="wrap"><div class="epilogue"><div class="label">SIGNAL ROAD　/　03　·　三章试玩</div>
+ <h1>${past?'进度已保留':'江桥，再见'}</h1>
+ <h3>${displayName()}　·　第 ${g.day} 天</h3>
+ <p>${past?'这份存档已超过网页试玩范围。后续章节的进度完整保留，可以转入十章本体。':'第三章完成。你交出测试车的钥匙。桥那头的网管中心，留了一张工位给你。'}</p>
+ <div class="notice">先导出 JSON 存档，再下载十章本体。用浏览器打开下载的 HTML，在右上角「设置与存档」中选择「导入存档」，即可从第 ${chapter()+1} 章继续。</div>
+ <div class="row">${b('export',I('save')+'导出存档','hot')}<a class="downloadFull" href="https://github.com/Clumsy-ratio/signal-road/raw/refs/heads/main/signal-road/单机版/信号之路_网优工程师.html" target="_blank" rel="noopener">下载十章本体 ${I('next')}</a></div>
+ <div class="row">${b('dispatch','补完前三章 · '+[0,1,2].reduce((n,i)=>n+completeCount(i),0)+' / 60','btnS')+b('home','回到标题','btnS')}</div></div></div></section>`
+ scrollTopNow()
+}
+
+</script>
+<script>
+'use strict';
+// A workplace conflict and one optional evening per chapter.
+const disputes=[
+ ['日报上没有你的名字','你在雨里跑完 46 公里，领队却把采集人改成亲戚。小满愿意证明，但怕下周被撤班。','拿原始工单私下核对署名','让小满一起向老板说明分工','接受挂名，换优先派车'],
+ ['谁弄反了馈线','安装队说图纸过时，设计组说现场偷懒。两个组长都想把原因写成测试失误。','组织三方按版本和照片核查','陪安装队再上站，补联合记录','签下模糊结论，先拿验收奖'],
+ ['测试车争夺战','同事把车钥匙藏进抽屉，想让自己的路段先完工。另一队已经在公交站等了一小时。','公开按路段和工期重新排车','两组共乘，帮对方补一段轨迹','找熟人直接把车调给自己'],
+ ['夜班背锅','白班改了参数没写交接，夜间指标下滑，群里已经有人点名让你写检讨。','按变更时间线澄清责任','先协同恢复，再与白班联合复盘','替值班长扛下责任换绩效'],
+ ['保障补贴去哪了','名单里有三位没到现场的人，真正值了一夜的新人却没有补贴。','按签到和现场记录复核','发起团队联名申请重算','保住自己的份额，不再追问'],
+ ['规划成果被抢','投标会上，同事把你的校准结果写成自己的方案，转头要你通宵改图。','出示版本记录协商共同署名','请评审让两个人分别讲方法','单独找客户，抢回汇报机会'],
+ ['两家运营商，两套说法','甲方经理想让你把公共故障全部推给乙方，许诺明年续签。','拿同一份根因记录联合确认','和乙方一起列明各自影响','接受口头许诺先按甲方结案'],
+ ['升级名额','骨干不愿教新人，担心脚本移交后自己被替代。经理要你偷偷拿走他的资料。','明确署名与授权后交接','给骨干争取导师工时再带教','顺着经理，把对方踢出评审'],
+ ['外派日补争执','两份差旅单里只有一份计入转机夜。驻场队和总部互指对方虚报。','按实际行程共同核对天数','暂缓自己的结算帮驻场队补材料','先给自己走特殊审批'],
+ ['晋升只有一个名额','你的搭档也进入最后名单。有人暗示只要递交一封匿名抱怨，就能把他挤下去。','拒绝传言，用交付档案竞聘','提议两人分别答辩，互写贡献说明','让流言发酵，争取短期支持']
+]
+const eveningStories=[
+ ['吧台的油票','小满点了杯无酒精饮料，把发票一张张摊在桌上。你们终于算清这周谁垫了多少钱。','肩颈放松','按摩师问你为什么右肩总比左肩紧。你想起背着测试包走过的六条街，第一次把工作群静音。'],
+ ['同一个队的两桌人','安装队和设计组坐在酒吧两头。你端着气泡水过去，把一张画反的图纸翻了个面。','二楼等候区','小满在 SPA 二楼等位，教你怎么和施工队核对挂高。两个人约定以后一起签现场记录。'],
+ ['江桥的灯','酒吧有一扇临江的窗。司机老许说，桥头最难受的其实是忙时不敢接家里电话。','腿脚休整','按摩放松后，老许递来热茶。你们重新规划长途测试的换班时间。'],
+ ['凌晨不谈指标','同事把手机反扣在吧台上。十分钟后，大家第一次聊起值夜班错过的生日。','同事的辞职信','二楼休息区里，同事说想离职。你没有劝他熬一熬，只帮他把最近的项目经历梳理了一遍。'],
+ ['散场以后','酒吧正在重播演唱会。你们在场外站了六小时，这才第一次听到歌。','保障后的热茶','做完肩背按摩，新人把被退回的补贴单给你看，你教他把排班记录附上。'],
+ ['老工程师的笔记','吧台边的老工程师拿杯垫画了条山脊，讲起第一次仿真和实测差了十几分贝。','打个盹','在二楼躺椅上睡了半小时。醒来发现搭档把你的电脑收好了，还替你挡了一次无效会议。'],
+ ['两网一桌','甲乙两组下班后坐到一起。大家约好明天用同一张测试矩阵，不在公共场所谈用户数据。','二楼的默契','隔壁工位的同事也来放松。你们聊起两边都被客户催单的日子，决定轮流主持例会。'],
+ ['回退之后','一杯柠檬苏打下肚，版本工程师承认自己也怕按那个确认键。你们约好下次互相复核。','把闹钟关掉','做完按摩才发现，你还设着十几个割接提醒。搭档接走值班机，让你睡一个整觉。'],
+ ['异国街角','当地伙伴教你用他的语言说“辛苦了”。第二天的交班会，气氛松了许多。','给家里回电话','在二楼窗边等候时，家里打来视频。你跟同事商量，把两个人的休息日都排进表里。'],
+ ['最后一轮','小满举起一杯果汁。十年前你们为一辆测试车争过，今天终于能笑着讲出来。','旧同事重逢','做完按摩，你在茶水台遇到老周。他掏出一张泛黄的油票，说当年那笔钱终于有了着落。']
+]
+const officeCosts=[{day:1,rep:4,pm:2},{team:6,rel:2,hp:-4},{cash:550,team:-7,rep:-4}]
+function officeEvent(){
+ const c=chapter(),q=disputes[c]
+ if(g.phase!=='work'||trail().office[c]>=0)return
+ box(q[0],`<div class="label">团队事件　/　${chapterNames[c]}</div><p>${q[1]}</p>
+ ${q.slice(2).map((t,i)=>b('officePick:'+i,t+'<small>'+delta(officeCosts[i])+'　压力 '+signed([3,-2,9][i])+(i===2?'　·　每两次私利选择增加 1 次风险':'')+'</small>','option')).join('')}`)
+}
+function officePick(i){
+ const c=chapter(),t=trail()
+ if(g.phase!=='work'||t.office[c]>=0)return
+ t.office[c]=i;pressure([3,-2,9][i]);apply(officeCosts[i])
+ const outcome=['公开依据换来了清楚的责任边界，也多花了一天。','有人愿意在下一班替你接电话了。','这次得了实惠，搭档却不再主动分享现场消息。'][i]
+ log(disputes[c][0]+' · '+disputes[c][i+2]);save();desk()
+ box('事件结果',`<p>${outcome}</p><div class="notice">团队 ${g.s.team}　·　声望 ${g.s.rep}　·　压力 ${life().stress}　·　累计风险 ${riskCount()}</div>
+ <div class="row">${b('dispatch','任务中心','grow hot')+b('close','回工作台','grow')}</div>`)
+}
+const relaxCost=[{cash:-160,hp:10,rel:3,team:4},{cash:-320,hp:24,team:3},{hp:13}]
+function evening(){
+ const t=trail(),c=chapter()
+ if(g.phase!=='work'||t.evenings[c]!==-1)return
+ const names=['街角酒吧 · 和搭档聊天','SPA 二楼 · 按摩与茶歇','回家早点睡']
+ box('下班以后',`<div class="sceneSlice">${art('sun')}<span class="chip">江城 · 21:40</span></div><p>本章有一次自己的晚上。现金 ${cash(g.cash)}，压力 ${life().stress}。休闲不推进工期，也不用为应酬喝酒。</p>
+ ${names.map((t,i)=>b('relax:'+i,t+'<small>'+delta(relaxCost[i])+'　压力 −'+[16,28,10][i]+'</small>','option',g.cash<-(relaxCost[i].cash||0))).join('')}`)
+}
+function relax(i){
+ const c=chapter(),t=trail(),cost=relaxCost[i]
+ if(g.phase!=='work'||t.evenings[c]!==-1||g.cash<-(cost.cash||0))return
+ const [title,story]=i===2?['安静的一晚','你把手机放到书桌上。醒来时，窗帘边透进清晨的第一束光。']:eveningStories[c].slice(i*2,i*2+2)
+ t.evenings[c]=i;apply(cost);pressure(-[16,28,10][i]);log('下班以后 · '+title);save();desk()
+ box(title,`<p>${story}</p><div class="notice">健康 ${g.s.hp}　·　压力 ${life().stress}　·　团队 ${g.s.team}</div>${b('close','回到工作台','go hot')}`)
+}
+Object.assign(A,{office:officeEvent,officePick:i=>officePick(+i),social:evening,relax:i=>relax(+i)})
+function officeHistory(){
+ const {office,evenings}=trail()
+ return office.map((i,c)=>{
+  const r=evenings[c]
+  if(i<0&&r<0)return ''
+  const note=r===2?'回家休息':r===-1?'':(r?'SPA 二楼 · ':'酒吧 · ')+eveningStories[c][r*2]
+  return `<div class="pathStep"><b>${pad(c+1)}　${chapterNames[c]}</b>
+  ${i<0?'':`<small class="${i===2?'R':''}">${disputes[c][0]} · ${disputes[c][2+i]}</small>`}
+  ${note?`<small>${note}</small>`:''}</div>`
+ }).join('')||'<p class="hint">从任务中心处理同事间的分歧，或在工作台安排下班活动。</p>'
+}
 
 </script>
 <script>boot()</script>

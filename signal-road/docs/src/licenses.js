@@ -36,12 +36,12 @@ function examPassed(i){return trail().certs[i]>=examCut()}
 function examHome(){
  const t=trail()
  box('专项考试',`<p>每科 8 题，${difficulty()}模式至少答对 ${examCut()} 题。保存最高分。补考消耗 1 天，可中途退出并继续。证书仅用于游戏。</p>
- ${exams.map(([name,c],i)=>!DEMO||c<3?b('paper:'+i,name+'　'+(examPassed(i)?'✓ 已通过':t.paper?.id===i?'继续作答':t.certs[i]<0?'开始考试':'补考')+'<small>第 '+(c+1)+' 章交单前通过 · '+(t.certs[i]<0?'未考试':'最高 '+t.certs[i]+'/8')+'</small>','option',chapter()<c):'').join('')}
+ ${exams.map(([name,c],i)=>!DEMO||c<3?b('paper:'+i,name+'　'+(examPassed(i)?'✓ 已通过':t.paper?.id===i?'继续作答':t.certs[i]<0?'开始考试':'补考')+'<small>第 '+(c+1)+' 章交单前通过 · '+(t.certs[i]<0?'未考试':'最高 '+t.certs[i]+'/8')+'</small>','option',chapter()<c||g.phase!=='work'||mode==='demo'||examPassed(i)):'').join('')}
  ${b('dispatch','返回任务中心','go')}`)
 }
 function paper(i){
  const t=trail(),[name,c,items]=exams[i]
- if(c>chapter()||examPassed(i))return
+ if(c>chapter()||c>=chapterCap||examPassed(i)||g.phase!=='work'||mode==='demo')return
  if(t.paper&&t.paper.id!==i)return toast('请先完成在考科目')
  if(!t.paper){
   if(t.certs[i]>=0)apply({day:1})
@@ -61,7 +61,7 @@ function gradePaper(k){
   t.certs[i]=Math.max(t.certs[i],p.score);t.paper=null
   if(examPassed(i)){apply({tech:3,rep:2});log('通过'+name+'考试，技术 +3、声望 +2。')}
  }
- save()
+ save();if(done)refreshCareerUI()
  box(k===0?'回答正确':'复核答案',`<p>${q[1]}</p><div class="notice">${q[4]}</div>
  <p>累计 ${p.score} / 8　${done?(examPassed(i)?'证书已发放':'未通过，可补考'):''}</p>
  ${b(done?'papers':'paper:'+i,done?'查看证书':'下一题','go hot')}`)

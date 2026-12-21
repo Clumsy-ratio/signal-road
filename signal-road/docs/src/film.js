@@ -63,7 +63,7 @@ function story(i){
 function play(id,replay=false){
  closeBox();scrollTopNow();mode='film';film={id,replay,i:0,t:0,seq:story(id),paused:!pref.auto,mul:pref.speed};hold=false
  root.innerHTML=`<section class="film"><div class="frame" id="stage"></div>
- <div class="filmShade"></div><div class="heading"><span class="filmTag"><i></i>${id<12?'第 '+marks[Math.floor(id/3)]+' 幕　/　'+pad(id+1):'尾声　/　'+ends[id-12][0]}</span>
+ <div class="filmShade"></div><div class="heading"><span class="filmTag"><i></i>${id<12?'第 '+(jobChapter[id]+1)+' 章　/　'+chapterNames[jobChapter[id]]:'尾声　/　'+ends[id-12][0]}</span>
  <div class="tools">${icon('audio',pref.sound?'audio':'mute','声音')}${b('fast',film.mul+'×','glass btnS')}${b('pause',I(film.paused?'play':'pause'),'glass btnS',false,film.paused?'自动播放':'暂停自动播放')}${b('skip','跳过 '+I('more'),'glass btnS')}</div></div>
  <div class="sceneCaption"><div class="label">${film.seq[1]}</div><h2>${film.seq[0]}</h2></div>
  <div class="dialogue"><div id="dub"></div><div class="spread"><div class="strips"></div>${b('next','继续 '+I('next'),'clean')}</div></div>

@@ -1,3 +1,4 @@
+const DEMO=false
 const $=s=>document.querySelector(s),root=$('#root'),dialog=$('#dialogs')
 const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),fmt=n=>Math.round(n).toLocaleString('zh-CN'),cash=n=>'¥'+fmt(n),pad=n=>String(n).padStart(2,'0')
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -65,16 +66,17 @@ function boot(initial){
  if(old&&!g)toast('旧进度无法识别，可在设置中导入备份。')
 }
 const act=()=>Math.floor(g.task/3),job=()=>jobs[g.task]
-function newGame(name='林川',hard=false){
+function newGame(name='林川',hard=false,all=false){
  locationIndex=2;beforeView=false
- g={version:1,life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
+ g={version:1,trail:freshTrail(all),life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
  g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一把车钥匙。')
  save();route()
 }
 function log(t){g.log.unshift('D'+pad(g.day)+'　'+t);if(g.log.length>120)g.log.length=120}
 function home(){
  closeBox();mode='home';fxType='sun';film=null;clearInterval(runId);hold=false
- const current=g&&g.phase!=='end'
+ const transfer=DEMO&&g&&g.task>=3
+ const current=g&&(transfer||g.phase!=='end')
  root.innerHTML=`<section class="home">
  <div class="art"></div><div class="shade"></div>
  <header class="heading">${brand()}${tools()}</header>
@@ -87,17 +89,18 @@ function home(){
  <path d="M44 285h108v160H44zM200 171h108v274H200zM356 34h108v411H356z"/></g></svg>
  <div class="titleText">网优工程师</div></h1>
  <div class="stack menu">
- ${b(current?'resume':'new',I('play')+(current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
+ ${b(current?'resume':'new',I('play')+(transfer?'转入完整版':current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
  ${honorEntry()}
- ${current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
+ ${transfer?`<div class="resume">已保存进度　·　可导出后在十章本体继续</div>`:current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">v1.2.0</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.3.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
 function route(){
  closeBox();clearInterval(runId);hold=false;save()
+ if(DEMO&&g.task>=3)return demoFinish()
  if(g.phase==='show')play(g.task)
  else if(g.phase==='end')endingPage()
  else{desk();if(g.phase!=='work')phaseBox()}
@@ -137,14 +140,15 @@ function settings(){
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.2.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.3.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
 `)
 }
 function manual(){
- box('工程手册',`<p>你是刚入行的${displayName()}。跟着橙色按钮推进，完成 4 幕共 12 份工单。每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ box('工程手册',`<p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}在「任务中心」完成规定数量的专项、团队事件与本章考试，回到工作台处理主线。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ <h3>任务中心与下班</h3><p>每章有 20 项专项，标准从 4 项起，硬核从 11 项起，以后每章多 1 项。全勤挑战每章需做完 20 项。做错可重试，已通过的项目只能复习。每章可安排一次下班活动。团队事件中每两次选择个人私利，增加 1 次职业风险。${DEMO?'第三章有网络安全考试。':'第三、六、九章分别考网络安全、仿真规划、外派交付。'}</p>
  <h3>成就与称号</h3><p>标题页和工作台可查看 40 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p> <h3>成长与压力</h3><p>在成长页分配专长点，查看各个去向的条件。压力满 70 会增加健康消耗，休整可以降低压力。每幕末的选择会留下长期记录，三次高风险选择可能丢掉岗位。上岗时可以选择硬核难度，起始资金更少，项目账期增加两天，第二次整改后才允许团队收尾。</p>
  <h3>技术复核速查</h3><p>同频 A3 简化判定中，邻区领先量应严格大于偏置与迟滞之和，并持续满足触发时长。LTE 的 RSRQ（dB）等于 10 log₁₀(N) + RSRP（dBm）− RSSI（dBm）。汇总资源利用率要按可用资源加权，最低抽检站数向上取整。复核题会在结算页给出解释，历史工单也可以回看。</p>
  <h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
@@ -154,7 +158,7 @@ function manual(){
  <div class="notice">点过场画面或按空格继续，Esc 关闭弹窗。游戏采用虚构城市和简化数值，仅供娱乐。支持本地存档，跨设备可在设置中导出和导入。</div>${b('close','明白了 '+I('done'),'hot')}`,false,true)
 }
 function galleryPage(){
- box('剧情回放',`<p>每完成一段剧情就能在这里重看。回放不会改变当前生涯。</p><div class="reels">${[...jobs,...ends].map((x,i)=>{
+ box('剧情回放',`<p>每完成一段剧情就能在这里重看。回放不会改变当前生涯。</p><div class="reels">${(DEMO?jobs.slice(0,3):[...jobs,...ends]).map((x,i)=>{
  const open=gallery.includes(i)||i===0
  return b('replay:'+i,`<span class="chip">${open?I('play'):I('lock')} ${pad(i+1)}</span> ${open?(i<12?movies[i][0]:x[0]):(i<12?'第 '+marks[Math.floor(i/3)]+' 幕':'未解锁结局')}`,'reel',!open)
  }).join('')}</div>`,false,true)
@@ -174,7 +178,7 @@ const A={close:closeBox,home,settings,manual,gallery:galleryPage,resume:route,ne
  speed:()=>{pref.speed=pref.speed===1?2:1;put('-config',pref);settings()},
  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:g,gallery})],{type:'application/json'}));a.download='信号之路-第'+g.day+'天.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('已请求下载存档，请在下载列表中确认')},
  import:()=>$('#restore').click(),load:()=>{if(!staged)return;loadCareer(staged);staged=null},
- replay:i=>play(+i,true)}
+ replay:i=>{if(!DEMO||+i<3)play(+i,true)}}
 document.addEventListener('click',e=>{
  const element=e.target.closest('button[data-act]')
  if(!element){if(e.target.matches('.backdrop[data-stay="0"]'))closeBox();else if(mode==='film'&&e.target.closest('.film')&&!dialog.innerHTML)advance();return}

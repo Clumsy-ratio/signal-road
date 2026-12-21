@@ -125,6 +125,7 @@ function showMedal(id){
 function refreshCareerUI(){
  const y=window.scrollY||0
  if(mode==='home')home()
+ else if(mode==='demo')demoFinish()
  else if(mode==='end')endingPage()
  else if(mode==='desk')desk(sub)
  window.scrollTo(0,y)

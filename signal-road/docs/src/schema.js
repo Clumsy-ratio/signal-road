@@ -13,6 +13,12 @@ function validName(name){
 function valid(d){
  const int=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
  if(!d||!int(d.task,0,11)||!Array.isArray(d.record)||!Array.isArray(d.w?.v))return false
+ if(d.trail!==undefined){
+  const t=d.trail,series=(a,length,max)=>Array.isArray(a)&&a.length===length&&a.every(x=>int(x,-1,max))
+  if(!t||typeof t.all!=='boolean'||!series(t.marks,200,3)||!series(t.certs,3,8)||!series(t.office,10,2)||!series(t.evenings,10,2))return false
+  const p=t.paper
+  if(p!==null&&(!p||!int(p.id,0,2)||!int(p.n,0,7)||!int(p.score,0,p.n)))return false
+ }
  if(d.life!==undefined){
   const l=d.life
   if(!l||!validName(l.name)||typeof l.hard!=='boolean'||typeof l.legacy!=='boolean'||!int(l.stress,0,100)||typeof l.otherworld!=='boolean')return false

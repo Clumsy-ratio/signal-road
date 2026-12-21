@@ -85,7 +85,7 @@ function openGame({mode,dir,origin}){
    run('INSERT INTO sessions VALUES (?,?,?)',digest(token),user.id,Date.now()+7*86400000);
    return token;
  }
- const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/signal.svg',...['badges','schema','data','main','film','desk','work','net','honors','lab','career','reviews','futures','realm'].map(x=>'src/'+x+'.js')]);
+ const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/signal.svg',...['badges','schema','data','main','film','desk','work','net','honors','lab','career','reviews','futures','realm','cases','licenses','dispatch','social'].map(x=>'src/'+x+'.js')]);
  const server=http.createServer(async(req,res)=>{
    res.setHeader('Cache-Control','no-store');
    res.setHeader('X-Content-Type-Options','nosniff');

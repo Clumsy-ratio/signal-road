@@ -141,7 +141,7 @@ function settlement(S){
 }
 function actionPanel(S){
  const w=g.w,field=act()===0
- const btn=field&&!w.scanned?b('drive',I('play')+'开始测试　'+w.route.length+' / 3','hot go',w.route.length<3):b('question',['填写问题报告','提交变更','提交验收','参加答辩'][act()]+I('next'),'hot go')
+ const btn=field&&!w.scanned?b('drive',I('play')+'开始测试　'+w.route.length+' / 3','hot go',w.route.length<3):pendingChapter()?b('dispatch',pendingChapter()+'　'+I('next'),'hot go'):b('question',['填写问题报告','提交变更','提交验收','参加答辩'][act()]+I('next'),'hot go')
  return block(field?'测试计划':'目标核对',act()===0?'PLAN':act()===1?'KPI':act()===2?'DELIVERY':'ROI',`${field?`<div class="row periods">${periods.map((p,i)=>b('period:'+i,p,'grow btnS '+(i===w.period?'selected':''))).join('')}</div><p class="hint">${S.brief}</p>`:''}
  <div id="meters">${meter(S)}</div>
  <div id="fees">${settlement(S)}</div>

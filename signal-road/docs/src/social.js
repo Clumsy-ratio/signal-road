@@ -55,3 +55,14 @@ function relax(i){
  box(title,`<p>${story}</p><div class="notice">健康 ${g.s.hp}　·　压力 ${life().stress}　·　团队 ${g.s.team}</div>${b('close','回到工作台','go hot')}`)
 }
 Object.assign(A,{office:officeEvent,officePick:i=>officePick(+i),social:evening,relax:i=>relax(+i)})
+function officeHistory(){
+ const {office,evenings}=trail()
+ return office.map((i,c)=>{
+  const r=evenings[c]
+  if(i<0&&r<0)return ''
+  const note=r===2?'回家休息':r===-1?'':(r?'SPA 二楼 · ':'酒吧 · ')+eveningStories[c][r*2]
+  return `<div class="pathStep"><b>${pad(c+1)}　${chapterNames[c]}</b>
+  ${i<0?'':`<small class="${i===2?'R':''}">${disputes[c][0]} · ${disputes[c][2+i]}</small>`}
+  ${note?`<small>${note}</small>`:''}</div>`
+ }).join('')||'<p class="hint">从任务中心处理同事间的分歧，或在工作台安排下班活动。</p>'
+}

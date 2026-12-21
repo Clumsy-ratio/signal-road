@@ -39,24 +39,24 @@ function shuffleCase(arr,seed){
  }
  return a
 }
-function hub(c=chapter(),filter=0,restore=false){
+function hub(c=Math.min(chapter(),chapterCap-1),filter=0,restore=false){
  const t=trail(),curr=chapter()
- if(c>curr||c>=chapterCap)return
+ if(c>curr||c>=chapterCap||c<0)return
  Object.assign(dispatchUI,{chapter:c,filter,active:-1})
  if(!restore)dispatchUI.scroll=0
  const count=completeCount(c),needed=quota(c),pending=dispatches.find(x=>x.ch===c&&t.marks[x.id]<=0)
  const list=dispatches.filter(x=>x.ch===c&&(filter===0||filter===1&&t.marks[x.id]<=0||filter===2&&t.marks[x.id]<0))
- const ex=chapterExam(c),canWork=g.phase==='work'
+ const ex=chapterExam(c),canWork=g.phase==='work'&&mode!=='demo'
  const cond=c===curr&&canWork
- box('任务中心',`<div class="dispatchTop"><span class="label">${DEMO?'三章试玩':'完整生涯'}　/　${totalCases()} / ${chapterCap*20} 单</span>${b('papers','专项考试','btnS')}</div>
+ box('任务中心',`<div class="dispatchTop"><span class="label">${DEMO?'三章试玩':'完整生涯'}　/　${t.marks.slice(0,chapterCap*20).filter(v=>v>0).length} / ${chapterCap*20} 单</span>${b('papers','专项考试','btnS')}</div>
  <div class="chapterNav">${chapterNames.slice(0,chapterCap).map((n,i)=>b('ch:'+i,pad(i+1)+' '+n,'btnS '+(i===c?'selected':''),i>curr)).join('')}</div>
  <div class="caseScore"><div class="spread"><b>${chapterNames[c]}</b><span>${count} / 20　·　交单要求 ${needed}</span></div>${meterLine(count,20)}</div>
- <small>首次达标可获得报酬。每完成 4 项推进一天。做错可复盘再试，不重复计数。${cond?'达到要求后回到工作台，完成主线工单。':'可补做和复习，已完成的生涯不再结算资源。'}</small>
+ <small>首次达标可获得报酬。每完成 4 项推进一天。做错可复盘再试，不重复计数。${cond?'达到要求后回到工作台，完成主线工单。':'可补做和复习，生涯结束或试玩完成后不再结算资源。'}</small>
  <div class="row caseActions">
  ${cond&&t.office[c]<0?b('office','团队事件','btnS'):''}
  ${cond&&ex>=0&&!examPassed(ex)?b('paper:'+ex,exams[ex][0]+'考试','btnS'):''}
  ${pending?b('case:'+pending.id,'下一张工单 '+I('next'),'hot btnS'):''}
- ${b('returnDesk',canWork?'返回工作台':'返回结局','btnS')}</div>
+ ${b('returnDesk',canWork?'返回工作台':mode==='demo'?'返回转存页':'返回结局','btnS')}</div>
  <div class="row">${['全部','未完成','待重试'].map((n,i)=>b('filterCase:'+i,n,'btnS '+(i===filter?'selected':'clean'))).join('')}</div>
  <div class="caseList">${list.map(x=>{
   const score=t.marks[x.id]
@@ -66,7 +66,7 @@ function hub(c=chapter(),filter=0,restore=false){
 }
 function openCase(id){
  const x=dispatches[id]
- if(!x||x.ch>chapter())return
+ if(!x||x.ch>chapter()||x.ch>=chapterCap)return
  const body=dialog.querySelector('.boxBody')
  if(dispatchUI.active===-1)dispatchUI.scroll=body?.scrollTop||0
  Object.assign(dispatchUI,{active:id,picks:[],seed:17+id*19+g.day})
@@ -104,7 +104,7 @@ function settleCase(value){
  let effect='已结算过的工单可以反复练习。'
  if(old<=0){
   t.marks[id]=ok?(old===0?3:2):-1
-  if(g.phase==='work'){
+  if(g.phase==='work'&&mode!=='demo'){
    if(ok){
     const add=90+x.ch*20+(old===0?40:0),day=totalCases()%4===0?1:0
     apply({cash:add,day});if(day)pressure(2)
@@ -113,7 +113,7 @@ function settleCase(value){
     if(old===0)pressure(life().hard?6:3)
     effect=old===0?'首次退回 · 压力 +'+(life().hard?6:3):'可再次尝试，不重复扣分。'
    }
-  }else effect='生涯已结束，本次只记录专项进度。'
+  }else effect='本次只记录专项进度。'
   if(ok)log('专项通过 · '+x.title)
   save();refreshCareerUI()
  }
@@ -136,5 +136,18 @@ function submitCase(){
 }
 Object.assign(A,{dispatch:()=>hub(),ch:k=>hub(+k),case:i=>openCase(+i),
  backHub:()=>hub(dispatchUI.chapter,dispatchUI.filter,true),filterCase:k=>hub(dispatchUI.chapter,+k),
- pickCase:k=>pickCase(+k),caseDone:submitCase,returnDesk:()=>{closeBox();if(g.phase==='work')desk();else endingPage()}
+ pickCase:k=>pickCase(+k),caseDone:submitCase,returnDesk:()=>{closeBox();if(mode==='demo')demoFinish();else if(g.phase==='work')desk();else endingPage()}
 })
+function demoFinish(){
+ mode='demo';film=null;fxType='sun'
+ const past=g.task>3||g.phase!=='show'
+ root.innerHTML=`<section class="final"><div class="art"></div><div class="shade"></div>
+ <div class="wrap"><div class="epilogue"><div class="label">SIGNAL ROAD　/　03　·　三章试玩</div>
+ <h1>${past?'进度已保留':'江桥，再见'}</h1>
+ <h3>${displayName()}　·　第 ${g.day} 天</h3>
+ <p>${past?'这份存档已超过网页试玩范围。后续章节的进度完整保留，可以转入十章本体。':'第三章完成。你交出测试车的钥匙。桥那头的网管中心，留了一张工位给你。'}</p>
+ <div class="notice">先导出 JSON 存档，再下载十章本体。用浏览器打开下载的 HTML，在右上角「设置与存档」中选择「导入存档」，即可从第 ${chapter()+1} 章继续。</div>
+ <div class="row">${b('export',I('save')+'导出存档','hot')}<a class="downloadFull" href="https://github.com/Clumsy-ratio/signal-road/raw/refs/heads/main/signal-road/单机版/信号之路_网优工程师.html" target="_blank" rel="noopener">下载十章本体 ${I('next')}</a></div>
+ <div class="row">${b('dispatch','补完前三章 · '+[0,1,2].reduce((n,i)=>n+completeCount(i),0)+' / 60','btnS')+b('home','回到标题','btnS')}</div></div></div></section>`
+ scrollTopNow()
+}

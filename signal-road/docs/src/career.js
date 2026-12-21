@@ -1,4 +1,4 @@
-// Career v1.2.0. A run owns its studies, decisions and setbacks.
+// Career v1.3.0. A run owns its studies, decisions and setbacks.
 const skillTree=[
  ['无线研判','signal','技术 +4、后台 +2。每级缩短后台变更准备时间 1 分钟。'],
  ['交付统筹','case','项目 +3、客户 +2。每级增加 1 点验收质量，二级起账期缩短 1 天。'],
@@ -18,10 +18,10 @@ const difficulty=()=>life()?.hard?'硬核':'标准'
 const level=i=>life()?.skills[i]||0
 const rightReviews=()=>g.record.filter(r=>r.review===true).length
 const wrongReviews=()=>g.record.filter(r=>r.review===false).length
-const credits=()=>1+Math.floor(g.record.length/2)+Number(!!g.cert)+Number(rightReviews()>=8)+Number(g.honors?.labs.length===3)
+const credits=()=>1+Math.floor(g.record.length/2)+Number(!!g.cert)+Number(rightReviews()>=8)+Number(g.honors?.labs.length===3)+trail().certs.filter(v=>v>=examCut()).length+Number(totalCases()>=50)
 const available=()=>credits()-life().skills.reduce((a,x)=>a+x,0)
 const pressure=n=>{life().stress=clamp(life().stress+n)}
-const riskCount=()=>life().forks.filter(x=>x===2).length
+const riskCount=()=>life().forks.filter(x=>x===2).length+Math.floor(trail().office.filter(x=>x===2).length/2)
 function registration(rename=false){
  const label=rename?'修改姓名':'入职登记'
  const current=heroName()
@@ -30,7 +30,8 @@ function registration(rename=false){
  <small>1 至 12 个汉字、字母、数字、间隔号、短横线或下划线。姓名只用于游戏。</small></div>
  ${rename?'':`<div class="hardPick"><label><input type="radio" name="difficulty" value="0" checked><strong>标准</strong><small>起步 ¥2,600。技术复核答错会减少报酬，仍可靠实操争取三星。</small></label>
  <label><input type="radio" name="difficulty" value="1"><strong>硬核</strong><small>起步 ¥1,500。更高体力成本、更长账期、加重返工。复核答错不能满星，累计错 6 次会失业。</small></label></div>
- <p class="hint">开局后难度固定。成长页有 1 点可分配，角色姓名随时可改。${g?'确认报到后替换原生涯，保留图鉴及剧情。':''}</p>`}
+ <label class="allTasks"><input type="checkbox" id="allTasks"><span>全勤挑战 · 每章完成全部 20 项专项<small>不勾选时，标准从 4 项起，硬核从 11 项起，逐章增加。</small></span></label>
+ <p class="hint">${DEMO?'前三章试玩，共 60 项专项。可导出存档转入本体。':'十章生涯，共 200 项专项。'}入职后难度固定，姓名可改。${g?'确认报到后替换原生涯，保留图鉴及剧情。':''}</p>`}
  <div class="row">${b('close','取消','grow')}${b(rename?'rename':'join',rename?'保存姓名':'领取工牌 '+I('next'),'hot grow')}</div>`)
 }
 function confirmIdentity(rename){
@@ -38,13 +39,13 @@ function confirmIdentity(rename){
  if(!validName(name))return toast('请填写 1 至 12 个符合要求的字符')
  if(rename){
   life().name=name;save();closeBox();refreshCareerUI();toast('角色姓名已更新')
- }else newGame(name,$('input[name=difficulty]:checked')?.value==='1')
+ }else newGame(name,$('input[name=difficulty]:checked')?.value==='1',!!$('#allTasks')?.checked)
 }
 function skillPanel(){
  const l=life()
  return `<section class="panel cultivate">
  <div class="ph"><h3>${I('star')} 职业专长</h3><span class="chip O">可用 ${available()} / ${credits()} 点</span></div>
- <p class="hint">每完成两单获得 1 点。通过认证、复核答对 8 次、完成全部调优训练各得 1 点。每级消耗 1 点，本局生效。</p>
+ <p class="hint">每两张主线工单得 1 点。专项满 50 项、每门考试通过、无线认证、复核答对 8 次、完成全部调优训练各得 1 点。每级消耗 1 点。</p>
  <div class="skills">${skillTree.map(([label,icon,desc],i)=>`<div>
  <div class="spread"><b>${I(icon)} ${label}</b><span class="mono O">Lv.${level(i)} / 3</span></div>
  <div class="skillDots">${[1,2,3].map(n=>'<i class="'+(n<=level(i)?'full':'')+'"></i>').join('')}</div>
@@ -67,7 +68,7 @@ function lifeBar(){
 }
 function lifeNote(){
  const l=life()
- return `<div class="notice">压力达到 70，每单多消耗 4 点健康，休整可缓解压力。累积 3 次高风险选择、周转欠款达 ¥15,000${l.hard?'、硬核复核错 6 次或最终少于 24 星':''}，终审后可能失去岗位。</div>
+ return `<div class="notice">压力达到 70，每单多消耗 4 点健康，休整可缓解压力。团队事件每两次谋私计一次风险。累计 3 次风险、周转欠款达 ¥15,000${l.hard?'、硬核复核错 6 次或最终少于 24 星':''}，终审后可能失去岗位。</div>
  <div class="spread"><small>当前压力 ${l.stress} · 风险 ${riskCount()} · 错题 ${wrongReviews()}</small>${b('renameForm','修改姓名','btnS')}</div>`
 }
 // Each choice changes the current ledger and becomes evidence for a later ending.

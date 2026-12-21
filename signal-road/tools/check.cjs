@@ -7,7 +7,7 @@ const files=[...original.matchAll(/<script src="\.\/(src\/\w+\.js)"><\/script>/g
 const originals=files.map(file=>read(file));
 const inlines=[...packaged.matchAll(/<script>\n'use strict';\n([\s\S]*?)\n<\/script>/g)].map(m=>m[1]);
 require('node:assert').deepEqual(inlines,originals);
-require('node:assert').equal(files.length,14);
+require('node:assert').equal(files.length,18);
 require('node:assert')(!packaged.includes('./art/')&&!packaged.includes('./src/'));
 const setup=`const assert=require('node:assert')
 const store=new Map()
@@ -36,6 +36,11 @@ assert(validName('阿澄-17'));assert(!validName('<script>'))
 registration()
 const branches=[[0,0,0,0],[1,1,1,1],[0,2,0,1],[2,2,2,2],[0,1,1,0],[0,0,0,0]]
 
+function clearPrerequisites(){
+ const c=chapter(),t=trail(),ex=chapterExam(c);t.office[c]=0
+ t.marks.fill(3,c*20,c*20+quota(c));if(ex!==-1)t.certs[ex]=8
+}
+
 function testPlay(fail=false,contract=1,number=0){
  newGame('江海'+number,number%2===1)
  assert.equal(heroName(),'江海'+number)
@@ -61,6 +66,7 @@ function testPlay(fail=false,contract=1,number=0){
  snapshot()
  if(g.s.hp<sim().hp)resting()
  const pick=(reviewData(id)[2]+Number(fail))%3
+ clearPrerequisites()
  checkQuestion();submit(pick)
  while(g.phase==='work'){
   assert(fail);assert(g.w.tries<=2);snapshot()
@@ -118,11 +124,12 @@ for(const [i,v] of [[0,[4,2,0]],[1,[9,0,0]],[2,[2,1,-2]]]){
 }
 assert.equal(g.honors.pin,'')
 assert.deepEqual(beforeTraining,[g.day,g.cash,g.s.hp,g.record.length])
+clearPrerequisites()
 g.w.route=[1,3,5];g.w.scanned=true;g.w.quiz=job()[6];submit(reviewData(0)[2])
 assert.equal(g.w.tries,1)
 g.w.route=[0,1,2];submit(reviewData(0)[2]);assert(medalById('rescue').open)
 assert.equal(medalCount(),40);assert(valid(g));assert(!BadgeBook.update(g,gallery).length)
-const legacy=JSON.parse(JSON.stringify(g));delete legacy.honors;delete legacy.life;delete legacy.retakes;delete legacy.lessons
+const legacy=JSON.parse(JSON.stringify(g));delete legacy.honors;delete legacy.trail;delete legacy.life;delete legacy.retakes;delete legacy.lessons
 assert(valid(legacy));BadgeBook.update(legacy,[0],true)
 assert.equal(legacy.honors.earned.first,0)
 const broken=JSON.parse(JSON.stringify(g));broken.life.name='<img>';assert(!valid(broken))
@@ -133,4 +140,122 @@ assert(valid(g));assert.equal(life().legacy,true)
 for(const item of BadgeBook.items){showMedal(item.id)}
 console.log('All 40 achievements verified, including training, rework and v1.0 migration')
 `,context);
+
+
+// Exercise the public demo and transfer the actual saved run into the full game.
+// No chapter progress is pre-filled in these playthroughs.
+const demo=bundle(true)
+require('node:assert')(!demo.includes('// FULL_EDITION')&&!demo.includes('共享架构定界'))
+const runChapters=`
+const n=chapterCap*20
+assert.equal(dispatches.length,n)
+for(const key of ['title','text','id'])assert.equal(new Set(dispatches.map(x=>x[key])).size,n)
+assert.equal(new Set(exams.flatMap(e=>e[2].map(q=>q[0]))).size,24)
+for(const x of dispatches){
+ assert(x.title&&x.text&&x.why&&x.opts.every(Boolean))
+ assert.equal(x.opts.length,{'?':3,'#':2,'>':3,'+':4}[x.type])
+ assert.equal(new Set(x.opts).size,x.opts.length)
+ if(x.type==='#')assert(Number.isFinite(Number(x.opts[0])))
+}
+function solveCase(x){
+ A.case(x.id)
+ assert(dialog.innerHTML.includes(x.title))
+ if(x.type==='#')$('#answerNumber').value=x.opts[0]
+ else for(const p of x.type==='>'?[0,1,2]:x.type==='+'?[1,0]:[0])A.pickCase(p)
+ assert(A.caseDone())
+ assert(trail().marks[x.id]>0)
+}
+function doChapters(first,last,strategies){
+ for(let id=first;id<last;id++){
+  assert.equal(g.task,id);assert.equal(mode,'film')
+  leaveFilm();assert.equal(g.phase,'work')
+  const c=chapter(),t=trail(),ex=chapterExam(c)
+  assert.equal(c,jobChapter[id])
+  if(t.office[c]===-1){
+   A.dispatch();assert(dialog.innerHTML.includes(chapterNames[c]))
+   A.filterCase(1);A.filterCase(2);A.filterCase(0)
+   assert(pendingChapter());A.question()
+   assert(dialog.innerHTML.includes('任务中心'))
+   const rows=dispatches.filter(x=>x.ch===c)
+   assert.equal(rows.length,20)
+   if(!c){
+    const x=rows[0];openCase(0);A.pickCase(2);assert(!A.caseDone())
+    assert.equal(t.marks[0],-1)
+    solveCase(x);assert.equal(t.marks[0],2)
+    const money=g.cash;solveCase(x);assert.equal(money,g.cash)
+    assert.equal(totalCases(),1)
+   }
+   for(const x of rows)if(!t.marks[x.id])solveCase(x)
+   assert.equal(completeCount(c),20)
+   assert.equal(pendingChapter(),'待处理团队事件')
+   A.dispatch();A.office();A.officePick(c%2)
+   const balance=g.cash;A.officePick(2);assert.equal(g.cash,balance)
+   if(ex>=0){
+    assert(pendingChapter().includes('考试'));A.papers()
+    if(!ex){
+     for(let i=0;i<8;i++){A.paper(ex);A.gradePaper(2)}
+     assert(!examPassed(ex));const before=g.day;A.paper(ex);assert.equal(g.day,before+1)
+    }
+    for(let i=0;i<8;i++){
+     A.paper(ex);assert.equal(t.paper.n,i);A.gradePaper(0)
+     assert(valid(JSON.parse(JSON.stringify(g))))
+     if(i===3){closeBox();A.papers()}
+    }
+    assert(examPassed(ex));assert.equal(t.certs[ex],8)
+   }
+   A.social();A.relax(c%2);assert.equal(t.evenings[c],c%2)
+   const cashNow=g.cash;A.relax(c%2);assert.equal(g.cash,cashNow)
+   assert(valid(g))
+  }
+  assert.equal(pendingChapter(),'')
+  closeBox()
+  if(id<3){g.w.route=strategies[id].slice();g.w.period=id;g.w.scanned=true}
+  else g.w.v=strategies[id].slice()
+  if(g.s.hp<sim().hp)resting()
+  assert(sim().perfect)
+  A.question();A.answer(job()[6]);A.submit();A.review(reviewData(id)[2])
+  assert.equal(g.phase,'result');assert(valid(g))
+  A.after()
+  if(g.phase==='crossroad')A.fork(0)
+  if(g.phase==='exam')for(const k of [0,1,2])A.exam(k)
+  if(g.phase==='gate'||g.phase==='event')A.decision(0)
+  assert(valid(g))
+ }
+}
+`
+const web=vm.createContext({require,console})
+vm.runInContext(setup,web)
+for(const m of demo.matchAll(/<script>\n'use strict';\n([\s\S]*?)\n<\/script>/g))vm.runInContext(m[1],web)
+web.strategies=JSON.parse(vm.runInContext('JSON.stringify(strategies)',context))
+vm.runInContext(runChapters+`
+assert(DEMO);assert.equal(chapterCap,3)
+newGame('长桥测试',true,true)
+doChapters(0,3,strategies)
+assert.equal(mode,'demo');assert(!film);assert.equal(g.task,3);assert.equal(totalCases(),60)
+assert(root.innerHTML.includes('导出存档'));assert(root.innerHTML.includes('第 4 章'))
+A.home();A.resume();assert.equal(mode,'demo')
+A.gallery();assert(!dialog.innerHTML.includes('replay:3'));A.close()
+A.dispatch();assert(!dialog.innerHTML.includes('ch:3'));A.returnDesk()
+A.replay(3);assert.equal(mode,'demo');assert(!film)
+console.log('Demo verified, 3 chapters with 60 distinct orders and a transferable save')
+`,web)
+context.demoSave=vm.runInContext('JSON.stringify({game:g,gallery})',web)
+vm.runInContext(runChapters+`
+assert(!DEMO);assert.equal(chapterCap,10)
+loadCareer(JSON.parse(demoSave))
+assert.equal(heroName(),'长桥测试');assert.equal(mode,'film');assert.equal(chapter(),3)
+assert.equal(totalCases(),60);assert(trail().all)
+doChapters(3,12,strategies)
+assert.equal(totalCases(),200);assert.equal(g.phase,'select');assert(valid(g))
+assert.equal(trail().certs.join(','),'8,8,8')
+assert.equal(trail().office.filter(x=>x>=0).length,10)
+A.end(4);leaveFilm();assert.equal(g.phase,'end')
+A.dispatch();A.ch(0);solveCase(dispatches[1]);A.returnDesk();assert.equal(mode,'end')
+const invalidTrail=JSON.parse(JSON.stringify(g));invalidTrail.trail.marks.pop();assert(!valid(invalidTrail))
+newGame('轮班',false,false);leaveFilm()
+assert.equal(quota(0),4);assert.equal(quota(9),13)
+trail().office[1]=2;A.officePick(2);assert.equal(riskCount(),1)
+newGame('硬核',true,false);assert.equal(quota(0),11);assert.equal(quota(9),20)
+console.log('Transfer, 10 chapters, 200 distinct orders, 3 exams, office politics, bar, SPA and difficulty checks passed')
+`,context)
 

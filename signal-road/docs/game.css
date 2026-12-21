@@ -422,3 +422,59 @@ button.go:disabled{opacity:.64}
 }
 @media(max-width:370px){.lifeBar{gap:5px;font-size:11px}.lifeBar b{max-width:4em}.realmControls>div>div{gap:3px}.realmControls button{padding-inline:5px;min-width:24px}.lifeBar button .ic{display:none}}
 
+
+/* Chapter navigation, dispatch list and handover */
+.edition{font:600 12px var(--mono);color:#ffd392}
+.allTasks,.chapterBar,.chapterBtns,.dispatchTop,.downloadFull{display:flex;align-items:center;gap:10px}
+.allTasks{padding:12px 14px;border:1px solid #40576b;border-radius:8px;margin:12px 0;cursor:pointer;background:#101d2f}
+.allTasks:has(input:checked){background:#393025;border-color:var(--gold)}
+.allTasks input{width:18px;height:18px;flex:none;accent-color:var(--gold);margin:0 3px 0 0}
+.allTasks small,.caseList small{display:block;font-weight:400;line-height:1.6}
+.chapterBar,.dispatchTop{justify-content:space-between}
+.chapterBar{border-left:3px solid var(--teal);background:linear-gradient(105deg,#163744,#102335);padding:10px 15px;margin-bottom:15px;border-radius:3px 9px 9px 3px;flex-wrap:wrap}
+.chapterBar>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px}
+.chapterBar .label{color:#8be5d5;letter-spacing:1px;font-size:13px}
+.chapterBar strong{font-weight:600;font-size:14px}
+.chapterBtns button{min-height:39px}
+.dispatchLink{background:#215059;border-color:#65cbb67a;color:#baf3e9}
+.chapterNav,.caseList{display:grid;gap:8px}
+.chapterNav{grid-template-columns:repeat(5,minmax(0,1fr));margin:15px 0}
+.chapterNav .btnS{padding:7px 3px;min-height:39px;font-size:12px}
+.chapterNav button:disabled{opacity:.55}
+.caseScore{background:#09192b;border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.caseScore .spread{font-size:14px;flex-wrap:wrap;margin-bottom:8px}
+.caseScore .spread span{font-size:13px;color:var(--sub)}
+.caseScore .honorMeter{--metal:var(--teal);background:#223b4c}
+.caseActions{margin:14px 0 16px;border-bottom:1px solid var(--stroke);padding-bottom:16px;gap:8px}
+.caseActions button{min-height:41px;flex:auto}
+.caseList{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.caseList button{display:grid;grid-template-columns:30px minmax(0,1fr) 34px;text-align:left;align-items:center;padding:11px;gap:9px;overflow-wrap:anywhere;font-weight:500}
+.caseList button .mono{color:#85c0ce;font-size:13px}
+.caseList button b{font-size:13px;text-align:center}
+.caseList small{font-size:12px;margin-top:3px}
+.numeric{display:block;margin:15px 0;font-size:14px;color:var(--teal)}
+.numeric input{display:block;margin-top:6px;width:100%;font:18px var(--mono);border:1px solid #566d85;background:#0a1929;padding:14px;border-radius:6px;color:white}
+.downloadFull{color:#f1f8ff;font-weight:600;background:#142b43;border:1px solid #6283a4;text-decoration:none;border-radius:6px;padding:9px 15px}
+.downloadFull:hover{border-color:var(--gold)}
+.pathStep small+small{color:#88d6c8}
+@media(max-width:680px){
+ .chapterNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .chapterNav .btnS{font-size:12px;min-height:42px;line-height:1.3}
+ .caseList{grid-template-columns:1fr}
+ .chapterBar{padding:10px 11px;margin-bottom:10px;gap:8px}
+ .chapterBar>div:first-child,.chapterBtns{width:100%;justify-content:space-between;gap:5px}
+ .chapterBar .label,.chapterBar strong{font-size:12px;letter-spacing:0}
+ .chapterBtns button{flex:1}
+ .dispatchTop{flex-wrap:wrap;gap:6px}
+ .dispatchTop .label{font-size:12px;letter-spacing:.5px}
+ .caseScore{padding:10px}
+ .caseActions{gap:7px}
+ .box .allTasks{font-size:13px;padding:10px;align-items:start}
+ .box .allTasks small{font-size:12px}
+ .edition{font-size:11px}
+}
+@media(max-width:365px){
+ .chapterNav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .foot .right{gap:5px}
+ .foot .ic{display:none}
+}

@@ -38,16 +38,17 @@ function desk(tab='work'){
  ${tab==='work'?`<section class="briefing"><div class="thumb">${art(artNames[a])}</div>
  <div class="mission"><div class="row"><span class="label">ACT ${pad(a+1)}　/　${acts[a]}</span><span class="chip">${J[2]}</span></div>
  <h2>${J[0]}</h2><p>${J[3]}</p></div>
- <div class="taskid"><span class="mono">${pad(g.task+1)}<small> / 12</small></span>
- <div class="taskmarks">${Array.from({length:12},(_,i)=>`<i class="${i<g.task?'past':i===g.task?'now':''}"></i>`).join('')}</div><small>${I('pin')} ${J[1]}</small></div>
+ <div class="taskid"><span class="mono">${pad(g.task+1)}<small> / ${DEMO?3:12}</small></span>
+ <div class="taskmarks">${Array.from({length:DEMO?3:12},(_,i)=>`<i class="${i<g.task?'past':i===g.task?'now':''}"></i>`).join('')}</div><small>${I('pin')} ${J[1]}</small></div>
  </section>
+ ${dispatchEntry()}
  <div id="work">${working()}</div>
  <section class="deskFoot spread"><small>${canSave?'● 本地已保存':'请导出存档'}　·　${g.log.length?esc(g.log[0]):''}</small><div class="row">${b('rest',I('moon')+' 休整','btnS',s.hp===100)}${b('tab:profile',I('person')+' 成长','btnS')}</div></section>`:tab==='net'?networkPage():tab==='files'?filesPage():tab==='profile'?profilePage():finPage()}
  </div></div></main>`
  scrollTopNow()
 }
 function filesPage(){
- return block('工单簿',total()+' / 36 ★',`<div class="files">${acts.map((t,i)=>`<section><h3><span class="O">${marks[i]}</span>　${t}</h3><div class="stack">${jobs.slice(i*3,i*3+3).map((j,k)=>{
+ return block('主线工单簿',total()+' / '+(DEMO?9:36)+' ★',`<div class="files">${acts.slice(0,DEMO?1:4).map((t,i)=>`<section><h3><span class="O">${marks[i]}</span>　${t}</h3><div class="stack">${jobs.slice(i*3,i*3+3).map((j,k)=>{
  let id=i*3+k,r=g.record[id];return b(id===g.task?'tab:work':'view:'+id,`<span>${pad(id+1)}　${j[0]}</span><span class="O">${r?rating(r.stars):id===g.task?'进行中':I('lock')}</span>`,id===g.task?'selected':'',id>g.task)
  }).join('')}</div></section>`).join('')}</div><div class="notice">点已完成的工单可以查阅复盘。过场可从标题页的「剧情回放」重新观看。</div>`)
 }
@@ -55,7 +56,7 @@ function statBars(){return `<div class="statBars">${Object.entries(stats).map(([
 function profilePage(){
  return skillPanel()+`<div class="playgrid">${block(displayName()+' · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}${profileHonors()}${lifeNote()}
  <div class="notice">技术与口碑决定去向。项目能力能提高验收分，客户关系达到 50 可缩短一天账期。团队口碑达到 45 时，每单少消耗 2 点健康。</div>
- <h3>生涯选择</h3>${forkTrail()}${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
+ <h3>团队事件与下班</h3>${officeHistory()}<h3>生涯选择</h3>${forkTrail()}${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
  <div class="row space">${b('tab:work','回到工单','hot')+' '+b('rest',I('moon')+' 休整','',g.s.hp===100)}</div>`)}
  ${block('专项成长','TRAINING',`<p class="hint">每份工单可选一项，消耗 1 天及 4 点健康。</p>
  <div class="stack">${perk.map(([t,k,v,p],i)=>b('train:'+i,t+`<small>${stats[k]} +${v}　−${cash(p)}</small>`,'practice',g.w.trained||g.s.hp<5||g.cash<p)).join('')}</div>
@@ -73,6 +74,7 @@ function resting(){
  let c=Math.min(42+level(3)*4,100-g.s.hp);pressure(-22-level(3)*3);apply({hp:c,day:1,cash:-180});log('休整一天，健康 +'+c+'，支出 ¥180。');closeBox();save();desk(sub);toast('休整完毕，健康 +'+c)
 }
 function question(){
+ if(pendingChapter())return hub()
  const s=sim()
  if(g.s.hp<s.hp)return rest()
  g.w.quiz=-1
@@ -86,7 +88,7 @@ function answer(i){
  document.querySelectorAll('.answer').forEach((v,j)=>v.classList.toggle('on',+i===j));$('[data-act=submit]').disabled=false
 }
 function submit(pick){
- if(!Number.isInteger(pick)||pick<0||pick>2||g.phase!=='work'||g.w.quiz<0||act()===0&&!g.w.scanned)return
+ if(pendingChapter()||!Number.isInteger(pick)||pick<0||pick>2||g.phase!=='work'||g.w.quiz<0||act()===0&&!g.w.scanned)return
  const S=sim(),correct=g.w.quiz===job()[6],w=g.w
  const hard=life().hard,review=pick===reviewData(g.task)[2]
  if(!S.perfect&&w.tries<(hard?2:1)){
@@ -186,9 +188,9 @@ function endingPage(){
  root.innerHTML=`<section class="final"><div class="art"></div><div class="shade"></div>
  <div class="wrap"><div class="epilogue"><div class="label">CAREER COMPLETE　/　${pad(g.ending+1)}</div>
  <div class="row"><span class="chip">${displayName()} · ${difficulty()}</span></div><h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p><div class="notice">${endingReason()}</div>${g.ending===PORTAL?b("realm","信号之路 Ⅱ · 试玩第零号小区 "+I("next"),"hot go"):""}
- <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成工单</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
+ <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成主线</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
  ${statBars()}
- <div class="row">${b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
+ <div class="row">${b('dispatch',I('file')+'补完专项 '+totalCases()+' / 200')+b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
  scrollTopNow()
 }
 Object.assign(A,{
@@ -199,5 +201,5 @@ Object.assign(A,{
  collected:()=>{if(!g.recv.length)return;g.recv[0].day-=2;apply({rel:-2,day:1});log('联系财务核对发票，跟进回款。');save();closeBox();desk('fin')},
 
  rethink:()=>{g.phase='select';route()},
- endingFiles:()=>box('生涯记录',`<h3>职业选择</h3>${forkTrail()}${g.decisions.map(x=>'<p>'+esc(x)+'</p>').join('')}<h3>工单履历</h3>${g.record.map(r=>`<div class="spread"><span>${jobs[r.id][0]}</span><b class="O">${rating(r.stars)}</b></div>`).join('')}<div class="notice">净资产 ${cash(g.cash+money()-g.debt)}　·　已获无线优化认证</div><h3>工作日志</h3><div class="log">${g.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`)
+ endingFiles:()=>box('生涯记录',`<h3>团队事件与下班</h3>${officeHistory()}<h3>职业选择</h3>${forkTrail()}${g.decisions.map(x=>'<p>'+esc(x)+'</p>').join('')}<h3>工单履历</h3>${g.record.map(r=>`<div class="spread"><span>${jobs[r.id][0]}</span><b class="O">${rating(r.stars)}</b></div>`).join('')}<div class="notice">净资产 ${cash(g.cash+money()-g.debt)}　·　已获无线优化认证</div><h3>工作日志</h3><div class="log">${g.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`)
 })
