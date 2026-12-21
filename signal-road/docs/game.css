@@ -241,3 +241,142 @@ button.go:disabled{opacity:.64}
 .metric small{line-height:1.35}
 @media(max-width:810px){#instant{display:flex;flex-wrap:wrap;gap:6px 12px;padding:9px 11px;border-radius:6px;font-size:12px;background:#071728;margin:8px 0}#instant span{white-space:nowrap}.targets .metric{align-content:center}.metric small{text-align:left}.metric{padding:8px 0}}
 @media(max-width:580px){.metric small{text-align:right}.top .wrap{padding-top:max(9px,env(safe-area-inset-top))}.deskFoot{padding-bottom:max(14px,env(safe-area-inset-bottom))}.slider input{height:25px}}
+
+/* v1.1.0 · collection and training */
+.honorEntry{min-height:48px;padding:10px 15px;letter-spacing:1px;border-color:#f6c37577;color:#fff2d4;font-size:15px;background:#0a182cc9}
+.honorEntry .ic:first-child,.bookLink .ic:first-child,.tabs .medalsNav svg,.honorReceipt svg{color:#ffc372}
+.honorEntry .badgeSum{margin-left:auto;font-size:14px;color:#ffc77e;white-space:nowrap}
+.wearName{font-size:11px;font-weight:500;color:#fbc079;white-space:nowrap;letter-spacing:0}
+.honorEntry .ic:last-child{font-size:12px}
+.honorReceipt{font-size:13px;text-align:center;padding:9px 4px;color:#ffcb83;background:linear-gradient(90deg,transparent,#b66c252e,transparent);margin:10px 0}
+.trackLine,.trackLine .clean,.bookLink .clean,.honorProgress,.detailButtons,.honorTotal,.honorNav,.honorFilters,.medalTop,.medalState,.popAward,.labToolbar,.labLegend,.labTabs{display:flex;align-items:center}
+.trackLine{margin:-5px 0 10px;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.trackLine .clean{padding:6px 10px;font-size:13px;color:var(--teal);background:#18313d;border-color:#70dccc45}
+.trackLine .titleLink{color:#ffc789;background:#422f23;border-color:#ffca8155}
+.watchLink{margin-left:auto}
+.bookLink .clean{padding:10px 11px;background:#ffffff09;border:1px solid var(--stroke);margin:16px 0 0;width:100%;font-size:14px}.bookLink span{margin-left:auto}
+.tint0{--metal:#ffb456}.tint1{--metal:#65e4d2}.tint2{--metal:#85bbff}.tint3{--metal:#ef9b88}.tint4{--metal:#d7afff}
+.medallion{--metal:#ffb456;display:grid;place-items:center;position:relative;width:53px;height:57px;flex:none;isolation:isolate;color:var(--metal);filter:drop-shadow(0 4px 6px #0005)}
+.medallion.tint1{--metal:#65e4d2}.medallion.tint2{--metal:#85bbff}.medallion.tint3{--metal:#ef9b88}.medallion.tint4{--metal:#d7afff}
+.medallion:before,.medallion:after,.medallion i{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,95% 22%,95% 73%,50% 100%,5% 73%,5% 22%)}
+.medallion:before{background:linear-gradient(140deg,#fff8de 2%,currentColor 37%,#986151 53%,currentColor 72%,#ffe5ab);z-index:-2}
+.medallion:after{inset:5%;background:linear-gradient(155deg,#39475a,#0e1b30 74%);z-index:-1}
+.medallion i{inset:11%;background:linear-gradient(145deg,#fff1 24%,#fff0 24% 70%,#fff1 70%);display:grid;place-items:center}
+.medallion svg{width:62%;height:62%;stroke-width:2.1}
+.medallion.lit i{background:linear-gradient(140deg,#fff3 0 12%,#fff0 13% 58%,#0002 58%),linear-gradient(35deg,#14243c 0%,color-mix(in srgb,var(--metal) 44%,#0f1827) 100%)}
+.medallion.lit svg{filter:drop-shadow(0 1px 4px #050916);color:#fffbdd}
+.medallion.dim{filter:none}.medallion.dim:before{background:currentColor;opacity:.5}.medallion.dim:after{background:#142439}.medallion.dim i{opacity:.77}
+#award{position:fixed;top:max(24px,env(safe-area-inset-top));right:24px;z-index:110;pointer-events:none}
+.popAward{position:relative;overflow:hidden;gap:14px;min-width:246px;padding:11px 22px 11px 14px;background:linear-gradient(120deg,#313b49,#0b192d 90%);border:1px solid #ebb56b;border-radius:10px;box-shadow:0 12px 44px #0208149e;animation:awardLife 3.35s both}
+.popAward:after{content:"";position:absolute;left:-60%;width:38%;height:130%;background:linear-gradient(90deg,transparent,#ffefba47,transparent);transform:skew(-20deg);animation:awardShine .97s .18s}
+.popAward small,.popAward b{display:block}.popAward b{font-size:17px}.popAward small{font-weight:700;letter-spacing:1.8px;color:#ffca84;font-size:12px}
+.popAward .medallion,.detailArt .medallion,.labSuccess .medallion{animation:stamp .6s both}
+@keyframes awardLife{0%{transform:translateY(-20px);opacity:0}10%,90%{opacity:1;transform:none}100%{transform:translateY(-8px);opacity:0}}
+@keyframes awardShine{to{left:130%}}
+@keyframes stamp{0%{opacity:0;transform:scale(.55) rotate(-20deg)}65%{transform:scale(1.1) rotate(6deg)}100%{opacity:1;transform:none}}
+.stillMode .popAward{animation:none!important}
+.box.wide.honorBook{width:min(920px,100%);background:#0d1d30}
+.honorBook .boxTitle{padding:12px 22px;background:#12263b}
+.honorBook .boxTitle h2:before{content:"";display:inline-block;width:6px;height:18px;background:#ffab51;transform:skew(-12deg);margin-right:12px;vertical-align:-1px}
+.honorBook .boxBody{padding:0 22px 20px;overscroll-behavior:contain}
+.honorHead,.detailArt{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 240px 155px at 82% 100%,#ec923c4d,transparent),linear-gradient(118deg,#123344,#19314b 61%,#334350)}
+.honorHead{margin:0 -22px;padding:15px 23px 18px}
+.awardSky{width:auto;height:100%;position:absolute;right:0;bottom:0;z-index:-1;color:#8cded5}
+.honorHead .trainLink{position:absolute;bottom:16px;right:20px;background:#091829dc;color:#ffe2b2;font-size:13px;padding:9px 12px}
+.honorData{width:min(410px,59%)}.honorData .label{color:#bce9df;letter-spacing:1.3px;white-space:nowrap}
+.honorTotal{gap:10px;line-height:1.1;margin:3px 0 10px}
+.honorTotal strong{font:bold italic 43px var(--mono);color:#ffb459}
+.honorTotal b{font:700 21px var(--mono);color:#e5eff7}.honorTotal span{font-size:13px;color:#cedbe7}
+.honorMeter{display:block;position:relative;width:100%;height:5px;border-radius:4px;background:#040f2099;overflow:hidden}
+.honorMeter i{display:block;border-radius:inherit;height:100%;background:var(--metal,#ffb459);transform-origin:left;animation:grow .48s both}
+.honorNav{gap:7px;margin-top:12px;border-bottom:1px solid var(--stroke)}
+.honorNav button,.honorFilters button{font-size:14px;border:none;border-radius:0;padding:10px 20px}
+.honorNav .chosen{color:#ffbc70;box-shadow:inset 0 -3px #ff9950;background:linear-gradient(transparent,#ff9c3617)}
+.honorFilters{gap:5px;padding:13px 0}
+.honorFilters button{font-size:13px;border:1px solid transparent;color:#b6c6d9;border-radius:5px;padding:5px 12px}
+.honorFilters .on{color:#d4fff4;background:#184244;border-color:#3e807f}.honorFilters small{margin-left:auto}
+.honorGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.honorGrid .honorCard{display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;padding:13px 15px 15px;gap:5px;min-width:0;overflow:hidden;background:linear-gradient(137deg,#1a3046,#122338);border:1px solid #30465d;border-radius:10px;text-align:left}
+.honorCard.lit{background:linear-gradient(140deg,color-mix(in srgb,var(--metal) 16%,#12253c),#132238 78%);border-color:color-mix(in srgb,var(--metal) 45%,#192739)}
+.honorCard.tracked{border-color:#6dd9c6}.honorCard.tracked .medalState{color:#77ead0}
+.medalTop{justify-content:space-between;margin-bottom:3px}
+.medalState{font:500 12px var(--mono);gap:5px;letter-spacing:0;color:#aec0d1}.medalState svg{width:14px;height:14px}
+.lit .medalState,.honorCard.lit strong{color:var(--metal)}
+.honorCard strong{font-size:16px;color:#eef4fa;letter-spacing:.4px}
+.honorCard small{font-size:13px;line-height:1.65;color:#b8c8d9;font-weight:400;margin-bottom:9px}
+.honorCard .honorMeter{height:3px;margin-top:auto}
+.honorHint,.emptyBook{color:#b8c7d6;font-size:13px;margin-top:18px;text-align:center}
+.box.wide.medalDetail{width:min(540px,100%)}.honorDetail{text-align:center}
+.detailArt{height:148px;display:grid;place-items:center;margin:0 -22px 18px}
+.detailArt .awardSky{right:0;opacity:.67}
+.detailArt .medallion{width:98px;height:106px}
+.honorDetail h2{font-size:25px;letter-spacing:1px;margin:2px 0}
+.honorDetail .label{color:var(--metal)}.honorProgress{gap:20px;width:94%;margin:16px auto}
+.honorProgress b{white-space:nowrap;font-size:14px;color:var(--metal)}
+.detailTip{border-radius:7px;background:#192d42;text-align:left;color:#e4ecf4;padding:14px 16px;font-size:14px}
+.eventProof{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px}
+.detailButtons{gap:9px;margin-top:17px}.detailButtons button{padding:10px 5px}
+@media(max-width:970px){.tabs .clean{padding-inline:9px}.honorGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:810px){
+ .tabs .clean{padding-inline:3px;gap:5px}.tabs .clean:first-child,.tabs .clean:nth-child(3){flex-grow:1.24}
+ .honorNav{justify-content:space-between}.honorNav button{padding:10px 6px;flex:1;white-space:nowrap}
+ .homeMain .menu{min-width:min(285px,100%)}
+}
+@media(max-width:600px){
+ .tabs{gap:0}.tabs .clean{font-size:13px;gap:5px;flex-direction:column;line-height:1.25;padding-block:9px;font-weight:600;white-space:nowrap}
+ .tabs .clean svg{width:18px;height:18px}
+ .trackLine .clean{padding:6px;font-size:12px;gap:5px}
+ #award{right:12px;top:max(12px,env(safe-area-inset-top))}.popAward{min-width:185px;padding:8px 15px 8px 9px;gap:9px}
+ .popAward .medallion{width:42px;height:45px}.popAward b{font-size:15px}
+ .backdrop:has(.honorBook),.backdrop:has(.labBox){padding:8px;grid-template-columns:minmax(0,1fr)}
+ .honorBook .boxTitle,.labBox .boxTitle{padding:8px 14px}
+ .honorBook .boxBody{padding:0 12px 14px}
+ .honorHead{padding:13px 14px;margin:0 -12px}.honorData{width:55%}.honorData .label{font-size:10px;letter-spacing:.4px}
+ .honorTotal{gap:6px;margin:3px 0 7px}.honorTotal strong{font-size:32px}.honorTotal b{font-size:17px}.honorTotal span{font-size:12px}
+ .honorHead .awardSky{right:-15%;opacity:.56}.honorHead .trainLink{bottom:12px;right:12px;padding:7px 10px;gap:4px}
+ .honorNav{margin:5px 0 0;gap:0}.honorNav button{font-size:13px;padding:12px 2px}
+ .honorFilters{gap:1px;padding:10px 0}.honorFilters button{font-size:12px;padding:7px 8px}.honorFilters small{font-size:11px}
+ .honorGrid{gap:8px}.honorGrid .honorCard{padding:10px 11px;gap:4px}.medalTop .medallion{width:40px;height:43px}.medalState{gap:3px;font-size:11px}
+ .honorCard strong{font-size:14px;letter-spacing:0}.honorCard small{font-size:12px;line-height:1.55}
+ .honorEntry{padding:9px 13px;font-size:14px;min-height:44px}
+ .detailArt{margin:0 -12px 14px;height:120px}.detailArt .medallion{width:84px;height:91px}.detailTip{font-size:13px;padding:12px}
+ .detailButtons button{font-size:14px}.eventProof{grid-template-columns:1fr;font-size:12px}
+}
+@media(max-width:370px){
+ .wearName{display:none}.honorGrid .honorCard{padding:9px}.medalState .ic{display:none}.honorData .label{font-size:9px}
+ .trackLine .clean{font-size:11px;padding:5px 3px}
+}
+@media(max-height:610px) and (orientation:landscape){
+ .homeMain .menu{margin-top:3.8vh;gap:6px}.honorEntry{min-height:35px;padding:5px 11px;font-size:13px}
+ .homeMain .titleBlock{width:87%}.homeMain{top:50%}.wearName{display:none}.menu .resume{line-height:1.3}
+ .honorBook .boxTitle,.labBox .boxTitle{padding-block:4px}.honorHead{padding-block:8px}
+ .honorTotal strong{font-size:29px}.detailArt{height:96px}.detailArt .medallion{width:66px;height:72px}
+}
+
+
+.box.wide.labBox{width:min(830px,100%)}
+.labBox .boxBody{padding-top:16px;overscroll-behavior:contain}
+.labTabs{gap:8px;margin:0 0 17px}.labTabs button{flex:1;padding:9px 6px}
+.labBody{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:23px}
+.labView,.labKpi{background:#081829;border-radius:9px;padding:10px}
+.labView>svg{display:block;width:100%;margin-top:9px}
+.labKpi{margin-top:9px;font-size:13px}
+.labKpi>div{display:grid;grid-template-columns:1fr .7fr .95fr 1.2fr;gap:1px;line-height:2.03;text-align:right;font-variant-numeric:tabular-nums}
+.labKpi>div>*:first-child{text-align:left}.labToolbar,.labLegend{justify-content:space-between;gap:5px}
+.labToolbar button{font-size:12px;padding:7px 9px;border-radius:4px}
+.labLegend{font-size:12px;margin-top:6px}.labLegend i{display:inline-block;width:9px;height:9px;margin-right:4px;background:#d77c40;border-radius:2px}
+.labLegend i+i{background:#3f9486}
+.labSide p{line-height:1.6;margin-top:6px;font-size:14px}.labSide .slider{margin:0 0 7px}.labSide .slider input{min-height:25px}
+.labNote{border-left:2px solid var(--teal);font-size:13px;line-height:1.65;color:#d2e5e4;background:#143043;padding:10px;margin:7px 0 13px}
+.labSide .spread{flex-wrap:wrap}.labSide>.spread{margin:8px 0 4px}.labSide>.spread .clean{padding-inline:3px}.labSide small{display:block;font-size:12px}
+.labSuccess{text-align:center;padding:10px 0}.labSuccess .medallion{width:85px;height:90px;margin:0 auto 12px}
+.labSuccess p{margin:0}.labSuccess~.row button{font-size:14px;white-space:nowrap;padding:10px 5px}
+@media(max-width:710px){
+ .labBox .boxBody{padding:12px}.labBody{grid-template-columns:minmax(0,1fr);gap:10px}.labTabs{gap:5px;margin-bottom:8px}
+ .labTabs button{font-size:12px;padding:9px 1px}.labToolbar button{font-size:11px;padding:7px 6px}.labView,.labKpi{padding:7px}
+ .labKpi{font-size:12px;margin-top:6px}.labKpi>div{line-height:1.8}.labKpi small{font-size:11px}.labLegend{font-size:11px}
+ .labSide .label{display:none}.labSide p{margin:0 0 6px;font-size:13px}.labSide .slider{margin:0;font-size:13px}
+ .labSide .controls{padding:0}.labSide .slider input{margin:0;min-height:24px}
+ .labView>svg{max-height:21vh;max-height:21dvh}.labNote{margin:4px 0 9px;padding:7px 9px}
+}
+

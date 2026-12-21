@@ -5,6 +5,7 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const {once}=require('node:events');
 const {randomBytes}=require('node:crypto');
+const badges=require('../docs/src/badges.js');
 const {openGame}=require('../server/server.cjs');
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'road-test-'));
 const password=randomBytes(20).toString('hex');
@@ -48,6 +49,17 @@ async function test(mode){
    await client('/api/save',otherDevice,write,409);
    assert.deepEqual((await client('/api/save',otherDevice)).data.data,snapshot);
    await client('/api/save',a,{uid,rev:1,data:{}},400);
+   const upgraded=structuredClone(snapshot);
+   assert.deepEqual(badges.update(upgraded.game,upgraded.gallery,true).map(m=>m.id),['first']);
+   upgraded.game.honors.title='first';upgraded.game.honors.pin='streak';
+   const bad=structuredClone(upgraded);
+   bad.game.honors.earned.unknown=42;
+   await client('/api/save',a,{uid,rev:1,data:bad},400);
+   bad.game.honors=structuredClone(upgraded.game.honors);bad.game.honors.labs=[0,0];
+   await client('/api/save',a,{uid,rev:1,data:bad},400);
+   assert.equal((await client('/api/save',a,{uid,rev:1,data:upgraded})).data.rev,2);
+   assert.deepEqual((await client('/api/save',otherDevice)).data.data,upgraded);
+   await client('/api/save',otherDevice,{...write,rev:1},409);
    const player={name:'实习工程师',password};
    if(mode==='private'){
       await client('/api/register','',player,403);
@@ -74,7 +86,7 @@ async function test(mode){
    await close();instance=await start();
    assert(!instance.setup);
    const newCookie=(await client('/api/login','',admin)).cookie;
-   assert.equal((await client('/api/save',newCookie)).data.rev,1);
+   assert.deepEqual((await client('/api/save',newCookie)).data.data,upgraded);
    console.log(mode,'OK');
  }finally{await close()}
 }

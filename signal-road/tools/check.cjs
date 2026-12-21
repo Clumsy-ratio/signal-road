@@ -7,7 +7,7 @@ const files=[...original.matchAll(/<script src="\.\/(src\/\w+\.js)"><\/script>/g
 const originals=files.map(file=>read(file));
 const inlines=[...packaged.matchAll(/<script>\n'use strict';\n([\s\S]*?)\n<\/script>/g)].map(m=>m[1]);
 require('node:assert').deepEqual(inlines,originals);
-require('node:assert').equal(files.length,7);
+require('node:assert').equal(files.length,10);
 require('node:assert')(!packaged.includes('./art/')&&!packaged.includes('./src/'));
 const setup=`const assert=require('node:assert')
 const store=new Map()
@@ -70,3 +70,27 @@ assert(good);console.log('Saves verified',testcount,'Gallery',gallery.length);as
 assert.equal(Array.from({length:17},(_,i)=>story(i).length-2).reduce((sum,n)=>sum+n,0),54);
 `;
 vm.runInContext(tests,context,{filename:'careers.cjs'});
+
+vm.runInContext(`
+assert.equal(medalCount(),28,JSON.stringify(medalList().filter(m=>!m.open).map(x=>x.id)))
+A.badges();A.medal('first');A.setMedal('first');assert.equal(g.honors.title,'first')
+newGame();leaveFilm();A.setMedal('lab');assert.equal(g.honors.pin,'lab')
+const beforeTraining=[g.day,g.cash,g.s.hp,g.record.length]
+for(const [i,v] of [[0,[4,2,0]],[1,[9,0,0]],[2,[2,1,-2]]]){
+ openLab(i);assert.equal(submitLab(),false);labState.v=v;assert(submitLab());assert(submitLab())
+ assert.equal(g.honors.labs.length,i+1)
+}
+assert.equal(g.honors.pin,'')
+assert.deepEqual(beforeTraining,[g.day,g.cash,g.s.hp,g.record.length])
+g.w.route=[1,3,5];g.w.scanned=true;g.w.quiz=job()[6];submit()
+assert.equal(g.w.tries,1)
+g.w.route=[0,1,2];submit();assert(medalById('rescue').open)
+assert.equal(medalCount(),30);assert(valid(g));assert(!BadgeBook.update(g,gallery).length)
+const legacy=JSON.parse(JSON.stringify(g));delete legacy.honors;delete legacy.retakes;delete legacy.lessons
+assert(valid(legacy));BadgeBook.update(legacy,[0],true)
+assert.equal(legacy.honors.earned.first,0)
+const bad=JSON.parse(JSON.stringify(g));bad.honors.title='<untrusted>';assert(!valid(bad))
+assert.equal(BadgeBook.merge(legacy.honors,g.honors).labs.length,3)
+console.log('All 30 achievements verified, including training, rework and v1.0 migration')
+`,context);
+

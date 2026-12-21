@@ -85,7 +85,7 @@ function openGame({mode,dir,origin}){
    run('INSERT INTO sessions VALUES (?,?,?)',digest(token),user.id,Date.now()+7*86400000);
    return token;
  }
- const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/signal.svg',...['schema','data','main','film','desk','work','net'].map(x=>'src/'+x+'.js')]);
+ const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/signal.svg',...['badges','schema','data','main','film','desk','work','net','honors','lab'].map(x=>'src/'+x+'.js')]);
  const server=http.createServer(async(req,res)=>{
    res.setHeader('Cache-Control','no-store');
    res.setHeader('X-Content-Type-Options','nosniff');
@@ -145,7 +145,7 @@ function openGame({mode,dir,origin}){
        if(uri==='/api/save'){
          const g=body.data?.game,movies=body.data?.gallery;
          let ok=false;
-         try{ok=valid(g)&&Array.isArray(movies)&&movies.length<=17&&movies.every(i=>Number.isInteger(i)&&i>=0&&i<17)}catch{}
+         try{ok=valid(g)&&Array.isArray(movies)&&movies.length<=17&&new Set(movies).size===movies.length&&movies.every(i=>Number.isInteger(i)&&i>=0&&i<17)}catch{}
          check(ok,400,'存档格式不符');
          check(Number.isSafeInteger(body.rev)&&body.rev===user.revision,409,'另一个设备已更新进度');
          const stars=g.record.reduce((n,r)=>n+r.stars,0);

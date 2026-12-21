@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="game-version" content="1.1.0">
 <meta name="theme-color" content="#101c2c">
 <title>信号之路：网优工程师</title>
 <meta name="description" content="从江城路测员到无线架构师，规划测试路线、排查切换故障、带队验收。可在手机或电脑上游玩的中文单机游戏。">
@@ -251,6 +252,145 @@ button.go:disabled{opacity:.64}
 @media(max-width:810px){#instant{display:flex;flex-wrap:wrap;gap:6px 12px;padding:9px 11px;border-radius:6px;font-size:12px;background:#071728;margin:8px 0}#instant span{white-space:nowrap}.targets .metric{align-content:center}.metric small{text-align:left}.metric{padding:8px 0}}
 @media(max-width:580px){.metric small{text-align:right}.top .wrap{padding-top:max(9px,env(safe-area-inset-top))}.deskFoot{padding-bottom:max(14px,env(safe-area-inset-bottom))}.slider input{height:25px}}
 
+/* v1.1.0 · collection and training */
+.honorEntry{min-height:48px;padding:10px 15px;letter-spacing:1px;border-color:#f6c37577;color:#fff2d4;font-size:15px;background:#0a182cc9}
+.honorEntry .ic:first-child,.bookLink .ic:first-child,.tabs .medalsNav svg,.honorReceipt svg{color:#ffc372}
+.honorEntry .badgeSum{margin-left:auto;font-size:14px;color:#ffc77e;white-space:nowrap}
+.wearName{font-size:11px;font-weight:500;color:#fbc079;white-space:nowrap;letter-spacing:0}
+.honorEntry .ic:last-child{font-size:12px}
+.honorReceipt{font-size:13px;text-align:center;padding:9px 4px;color:#ffcb83;background:linear-gradient(90deg,transparent,#b66c252e,transparent);margin:10px 0}
+.trackLine,.trackLine .clean,.bookLink .clean,.honorProgress,.detailButtons,.honorTotal,.honorNav,.honorFilters,.medalTop,.medalState,.popAward,.labToolbar,.labLegend,.labTabs{display:flex;align-items:center}
+.trackLine{margin:-5px 0 10px;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.trackLine .clean{padding:6px 10px;font-size:13px;color:var(--teal);background:#18313d;border-color:#70dccc45}
+.trackLine .titleLink{color:#ffc789;background:#422f23;border-color:#ffca8155}
+.watchLink{margin-left:auto}
+.bookLink .clean{padding:10px 11px;background:#ffffff09;border:1px solid var(--stroke);margin:16px 0 0;width:100%;font-size:14px}.bookLink span{margin-left:auto}
+.tint0{--metal:#ffb456}.tint1{--metal:#65e4d2}.tint2{--metal:#85bbff}.tint3{--metal:#ef9b88}.tint4{--metal:#d7afff}
+.medallion{--metal:#ffb456;display:grid;place-items:center;position:relative;width:53px;height:57px;flex:none;isolation:isolate;color:var(--metal);filter:drop-shadow(0 4px 6px #0005)}
+.medallion.tint1{--metal:#65e4d2}.medallion.tint2{--metal:#85bbff}.medallion.tint3{--metal:#ef9b88}.medallion.tint4{--metal:#d7afff}
+.medallion:before,.medallion:after,.medallion i{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,95% 22%,95% 73%,50% 100%,5% 73%,5% 22%)}
+.medallion:before{background:linear-gradient(140deg,#fff8de 2%,currentColor 37%,#986151 53%,currentColor 72%,#ffe5ab);z-index:-2}
+.medallion:after{inset:5%;background:linear-gradient(155deg,#39475a,#0e1b30 74%);z-index:-1}
+.medallion i{inset:11%;background:linear-gradient(145deg,#fff1 24%,#fff0 24% 70%,#fff1 70%);display:grid;place-items:center}
+.medallion svg{width:62%;height:62%;stroke-width:2.1}
+.medallion.lit i{background:linear-gradient(140deg,#fff3 0 12%,#fff0 13% 58%,#0002 58%),linear-gradient(35deg,#14243c 0%,color-mix(in srgb,var(--metal) 44%,#0f1827) 100%)}
+.medallion.lit svg{filter:drop-shadow(0 1px 4px #050916);color:#fffbdd}
+.medallion.dim{filter:none}.medallion.dim:before{background:currentColor;opacity:.5}.medallion.dim:after{background:#142439}.medallion.dim i{opacity:.77}
+#award{position:fixed;top:max(24px,env(safe-area-inset-top));right:24px;z-index:110;pointer-events:none}
+.popAward{position:relative;overflow:hidden;gap:14px;min-width:246px;padding:11px 22px 11px 14px;background:linear-gradient(120deg,#313b49,#0b192d 90%);border:1px solid #ebb56b;border-radius:10px;box-shadow:0 12px 44px #0208149e;animation:awardLife 3.35s both}
+.popAward:after{content:"";position:absolute;left:-60%;width:38%;height:130%;background:linear-gradient(90deg,transparent,#ffefba47,transparent);transform:skew(-20deg);animation:awardShine .97s .18s}
+.popAward small,.popAward b{display:block}.popAward b{font-size:17px}.popAward small{font-weight:700;letter-spacing:1.8px;color:#ffca84;font-size:12px}
+.popAward .medallion,.detailArt .medallion,.labSuccess .medallion{animation:stamp .6s both}
+@keyframes awardLife{0%{transform:translateY(-20px);opacity:0}10%,90%{opacity:1;transform:none}100%{transform:translateY(-8px);opacity:0}}
+@keyframes awardShine{to{left:130%}}
+@keyframes stamp{0%{opacity:0;transform:scale(.55) rotate(-20deg)}65%{transform:scale(1.1) rotate(6deg)}100%{opacity:1;transform:none}}
+.stillMode .popAward{animation:none!important}
+.box.wide.honorBook{width:min(920px,100%);background:#0d1d30}
+.honorBook .boxTitle{padding:12px 22px;background:#12263b}
+.honorBook .boxTitle h2:before{content:"";display:inline-block;width:6px;height:18px;background:#ffab51;transform:skew(-12deg);margin-right:12px;vertical-align:-1px}
+.honorBook .boxBody{padding:0 22px 20px;overscroll-behavior:contain}
+.honorHead,.detailArt{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 240px 155px at 82% 100%,#ec923c4d,transparent),linear-gradient(118deg,#123344,#19314b 61%,#334350)}
+.honorHead{margin:0 -22px;padding:15px 23px 18px}
+.awardSky{width:auto;height:100%;position:absolute;right:0;bottom:0;z-index:-1;color:#8cded5}
+.honorHead .trainLink{position:absolute;bottom:16px;right:20px;background:#091829dc;color:#ffe2b2;font-size:13px;padding:9px 12px}
+.honorData{width:min(410px,59%)}.honorData .label{color:#bce9df;letter-spacing:1.3px;white-space:nowrap}
+.honorTotal{gap:10px;line-height:1.1;margin:3px 0 10px}
+.honorTotal strong{font:bold italic 43px var(--mono);color:#ffb459}
+.honorTotal b{font:700 21px var(--mono);color:#e5eff7}.honorTotal span{font-size:13px;color:#cedbe7}
+.honorMeter{display:block;position:relative;width:100%;height:5px;border-radius:4px;background:#040f2099;overflow:hidden}
+.honorMeter i{display:block;border-radius:inherit;height:100%;background:var(--metal,#ffb459);transform-origin:left;animation:grow .48s both}
+.honorNav{gap:7px;margin-top:12px;border-bottom:1px solid var(--stroke)}
+.honorNav button,.honorFilters button{font-size:14px;border:none;border-radius:0;padding:10px 20px}
+.honorNav .chosen{color:#ffbc70;box-shadow:inset 0 -3px #ff9950;background:linear-gradient(transparent,#ff9c3617)}
+.honorFilters{gap:5px;padding:13px 0}
+.honorFilters button{font-size:13px;border:1px solid transparent;color:#b6c6d9;border-radius:5px;padding:5px 12px}
+.honorFilters .on{color:#d4fff4;background:#184244;border-color:#3e807f}.honorFilters small{margin-left:auto}
+.honorGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.honorGrid .honorCard{display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;padding:13px 15px 15px;gap:5px;min-width:0;overflow:hidden;background:linear-gradient(137deg,#1a3046,#122338);border:1px solid #30465d;border-radius:10px;text-align:left}
+.honorCard.lit{background:linear-gradient(140deg,color-mix(in srgb,var(--metal) 16%,#12253c),#132238 78%);border-color:color-mix(in srgb,var(--metal) 45%,#192739)}
+.honorCard.tracked{border-color:#6dd9c6}.honorCard.tracked .medalState{color:#77ead0}
+.medalTop{justify-content:space-between;margin-bottom:3px}
+.medalState{font:500 12px var(--mono);gap:5px;letter-spacing:0;color:#aec0d1}.medalState svg{width:14px;height:14px}
+.lit .medalState,.honorCard.lit strong{color:var(--metal)}
+.honorCard strong{font-size:16px;color:#eef4fa;letter-spacing:.4px}
+.honorCard small{font-size:13px;line-height:1.65;color:#b8c8d9;font-weight:400;margin-bottom:9px}
+.honorCard .honorMeter{height:3px;margin-top:auto}
+.honorHint,.emptyBook{color:#b8c7d6;font-size:13px;margin-top:18px;text-align:center}
+.box.wide.medalDetail{width:min(540px,100%)}.honorDetail{text-align:center}
+.detailArt{height:148px;display:grid;place-items:center;margin:0 -22px 18px}
+.detailArt .awardSky{right:0;opacity:.67}
+.detailArt .medallion{width:98px;height:106px}
+.honorDetail h2{font-size:25px;letter-spacing:1px;margin:2px 0}
+.honorDetail .label{color:var(--metal)}.honorProgress{gap:20px;width:94%;margin:16px auto}
+.honorProgress b{white-space:nowrap;font-size:14px;color:var(--metal)}
+.detailTip{border-radius:7px;background:#192d42;text-align:left;color:#e4ecf4;padding:14px 16px;font-size:14px}
+.eventProof{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px}
+.detailButtons{gap:9px;margin-top:17px}.detailButtons button{padding:10px 5px}
+@media(max-width:970px){.tabs .clean{padding-inline:9px}.honorGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:810px){
+ .tabs .clean{padding-inline:3px;gap:5px}.tabs .clean:first-child,.tabs .clean:nth-child(3){flex-grow:1.24}
+ .honorNav{justify-content:space-between}.honorNav button{padding:10px 6px;flex:1;white-space:nowrap}
+ .homeMain .menu{min-width:min(285px,100%)}
+}
+@media(max-width:600px){
+ .tabs{gap:0}.tabs .clean{font-size:13px;gap:5px;flex-direction:column;line-height:1.25;padding-block:9px;font-weight:600;white-space:nowrap}
+ .tabs .clean svg{width:18px;height:18px}
+ .trackLine .clean{padding:6px;font-size:12px;gap:5px}
+ #award{right:12px;top:max(12px,env(safe-area-inset-top))}.popAward{min-width:185px;padding:8px 15px 8px 9px;gap:9px}
+ .popAward .medallion{width:42px;height:45px}.popAward b{font-size:15px}
+ .backdrop:has(.honorBook),.backdrop:has(.labBox){padding:8px;grid-template-columns:minmax(0,1fr)}
+ .honorBook .boxTitle,.labBox .boxTitle{padding:8px 14px}
+ .honorBook .boxBody{padding:0 12px 14px}
+ .honorHead{padding:13px 14px;margin:0 -12px}.honorData{width:55%}.honorData .label{font-size:10px;letter-spacing:.4px}
+ .honorTotal{gap:6px;margin:3px 0 7px}.honorTotal strong{font-size:32px}.honorTotal b{font-size:17px}.honorTotal span{font-size:12px}
+ .honorHead .awardSky{right:-15%;opacity:.56}.honorHead .trainLink{bottom:12px;right:12px;padding:7px 10px;gap:4px}
+ .honorNav{margin:5px 0 0;gap:0}.honorNav button{font-size:13px;padding:12px 2px}
+ .honorFilters{gap:1px;padding:10px 0}.honorFilters button{font-size:12px;padding:7px 8px}.honorFilters small{font-size:11px}
+ .honorGrid{gap:8px}.honorGrid .honorCard{padding:10px 11px;gap:4px}.medalTop .medallion{width:40px;height:43px}.medalState{gap:3px;font-size:11px}
+ .honorCard strong{font-size:14px;letter-spacing:0}.honorCard small{font-size:12px;line-height:1.55}
+ .honorEntry{padding:9px 13px;font-size:14px;min-height:44px}
+ .detailArt{margin:0 -12px 14px;height:120px}.detailArt .medallion{width:84px;height:91px}.detailTip{font-size:13px;padding:12px}
+ .detailButtons button{font-size:14px}.eventProof{grid-template-columns:1fr;font-size:12px}
+}
+@media(max-width:370px){
+ .wearName{display:none}.honorGrid .honorCard{padding:9px}.medalState .ic{display:none}.honorData .label{font-size:9px}
+ .trackLine .clean{font-size:11px;padding:5px 3px}
+}
+@media(max-height:610px) and (orientation:landscape){
+ .homeMain .menu{margin-top:3.8vh;gap:6px}.honorEntry{min-height:35px;padding:5px 11px;font-size:13px}
+ .homeMain .titleBlock{width:87%}.homeMain{top:50%}.wearName{display:none}.menu .resume{line-height:1.3}
+ .honorBook .boxTitle,.labBox .boxTitle{padding-block:4px}.honorHead{padding-block:8px}
+ .honorTotal strong{font-size:29px}.detailArt{height:96px}.detailArt .medallion{width:66px;height:72px}
+}
+
+
+.box.wide.labBox{width:min(830px,100%)}
+.labBox .boxBody{padding-top:16px;overscroll-behavior:contain}
+.labTabs{gap:8px;margin:0 0 17px}.labTabs button{flex:1;padding:9px 6px}
+.labBody{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:23px}
+.labView,.labKpi{background:#081829;border-radius:9px;padding:10px}
+.labView>svg{display:block;width:100%;margin-top:9px}
+.labKpi{margin-top:9px;font-size:13px}
+.labKpi>div{display:grid;grid-template-columns:1fr .7fr .95fr 1.2fr;gap:1px;line-height:2.03;text-align:right;font-variant-numeric:tabular-nums}
+.labKpi>div>*:first-child{text-align:left}.labToolbar,.labLegend{justify-content:space-between;gap:5px}
+.labToolbar button{font-size:12px;padding:7px 9px;border-radius:4px}
+.labLegend{font-size:12px;margin-top:6px}.labLegend i{display:inline-block;width:9px;height:9px;margin-right:4px;background:#d77c40;border-radius:2px}
+.labLegend i+i{background:#3f9486}
+.labSide p{line-height:1.6;margin-top:6px;font-size:14px}.labSide .slider{margin:0 0 7px}.labSide .slider input{min-height:25px}
+.labNote{border-left:2px solid var(--teal);font-size:13px;line-height:1.65;color:#d2e5e4;background:#143043;padding:10px;margin:7px 0 13px}
+.labSide .spread{flex-wrap:wrap}.labSide>.spread{margin:8px 0 4px}.labSide>.spread .clean{padding-inline:3px}.labSide small{display:block;font-size:12px}
+.labSuccess{text-align:center;padding:10px 0}.labSuccess .medallion{width:85px;height:90px;margin:0 auto 12px}
+.labSuccess p{margin:0}.labSuccess~.row button{font-size:14px;white-space:nowrap;padding:10px 5px}
+@media(max-width:710px){
+ .labBox .boxBody{padding:12px}.labBody{grid-template-columns:minmax(0,1fr);gap:10px}.labTabs{gap:5px;margin-bottom:8px}
+ .labTabs button{font-size:12px;padding:9px 1px}.labToolbar button{font-size:11px;padding:7px 6px}.labView,.labKpi{padding:7px}
+ .labKpi{font-size:12px;margin-top:6px}.labKpi>div{line-height:1.8}.labKpi small{font-size:11px}.labLegend{font-size:11px}
+ .labSide .label{display:none}.labSide p{margin:0 0 6px;font-size:13px}.labSide .slider{margin:0;font-size:13px}
+ .labSide .controls{padding:0}.labSide .slider input{margin:0;min-height:24px}
+ .labView>svg{max-height:21vh;max-height:21dvh}.labNote{margin:4px 0 9px;padding:7px 9px}
+}
+
+
 </style>
 
 </head>
@@ -261,9 +401,127 @@ button.go:disabled{opacity:.64}
 </defs></svg>
 <div id="root"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
-<div id="dialogs"></div><div id="toast" role="status"></div>
+<div id="dialogs"></div><div id="award" role="status" aria-live="polite"></div><div id="toast" role="status"></div>
 <input type="file" id="restore" accept=".json,application/json" hidden>
 <noscript>请用支持 JavaScript 的浏览器打开这个离线游戏。</noscript>
+<script>
+'use strict';
+// Shared, deterministic achievement rules. Keep IDs stable across versions.
+const BadgeBook=(()=>{
+ const categories=['生涯','技术','交付','挑战','结局']
+ const titles=['技术专家','交付领军','创业者','标准推动者','独立顾问']
+ const collection=[
+  ['first','老街来电','完成第一张路测工单。','file',1],
+  ['field','跑街串巷','完成前台测试的 3 张工单。','pin',3],
+  ['noc','凌晨值班员','完成全部 3 次后台优化。','moon',3],
+  ['cert','持证上岗','通过无线优化认证考试。','book',1],
+  ['abroad','跨海投标','完成南湾群岛的首份投标。','globe',1],
+  ['finish','走完信号之路','在一次生涯中完成 12 张工单。','flag',12],
+  ['map','江城活地图','在一次生涯的前三张交单路线中，走遍 6 个不同采样点。','route',6],
+  ['sector','扇区归位','第 2 单拿到三星，查清天馈问题。','mast',1],
+  ['bridge','跨江不断线','第 4 单拿到三星，切换成功率至少 99%。','bridge',1],
+  ['tilt','不用再爬楼','第 5 单拿到三星，机械下倾变化保持 0°。','signal',1],
+  ['concert','八万人在线','第 6 单拿到三星，主层 PRB 不超过 72%。','chart',1],
+  ['lab','电波调校师','在调优训练中通过 3 个不同场景。','tune',3],
+  ['profit','精打细算','任一项目交付的目标全部达标，预计毛利率至少 30%。','wallet',1],
+  ['order','有据可查','第 8 单拿到三星，取得变更签证。','file',1],
+  ['paid','颗粒归仓','三笔项目款全部到账，且无周转欠款。','wallet',3],
+  ['mentor','师傅领进门','在同一次生涯中带新人跑站 2 次。','person',2],
+  ['learn','样样拿手','在同一次生涯中完成 4 种不同的专项成长。','book',4],
+  ['team','授人以渔','第四幕三个方案的目标全部达标，合计培训至少 7 期。','team',7],
+  ['rescue','扳回一局','同一工单被退回整改后，重新提交拿到三星。','redo',1],
+  ['streak','状态正好','在一次生涯中连续拿到 4 张三星工单。','bolt',4],
+  ['exam','三问全中','第一次参加认证就连续答对三题，不用补考。','done',1],
+  ['stars','满格传奇','在一次生涯中拿到全部 36 颗星。','star',36],
+  ['event','见多识广','跨生涯处理全部 12 种随机事件。','clock',12],
+  ['deal','三本生意经','分别用三种合同策略完成第 7 单，可跨生涯累计。','case',3],
+  ...titles.map((title,i)=>['end'+i,title,'走到「'+title+'」结局，完成尾声。',['mast','team','case','globe','pin'][i],1]),
+  ['allends','五封回信','跨生涯收集全部 5 种职业结局。','trophy',5]
+ ]
+ const items=collection.map(([id,name,desc,icon,max],index)=>({id,name,desc,icon,max,index,group:Math.floor(index/6)}))
+ const ids=new Set(items.map(x=>x.id))
+ function empty(){return {earned:{},events:[],deals:[],labs:[],title:'',pin:''}}
+ function validState(s){
+  const array=(a,n)=>Array.isArray(a)&&a.length<=n&&new Set(a).size===a.length&&a.every(x=>Number.isInteger(x)&&x>=0&&x<n)
+  if(!s||typeof s!=='object'||Object.keys(s).some(k=>!Object.hasOwn(empty(),k)))return false
+  if(!s.earned||typeof s.earned!=='object'||Array.isArray(s.earned))return false
+  const owns=k=>Object.hasOwn(s.earned,k)
+  return Object.entries(s.earned).every(([k,v])=>ids.has(k)&&Number.isInteger(v)&&v>=0&&v<=1000000)
+    &&array(s.events,12)&&array(s.deals,3)&&array(s.labs,3)
+    &&(s.title===''||ids.has(s.title)&&owns(s.title))&&(s.pin===''||ids.has(s.pin)&&!owns(s.pin))
+ }
+ function union(a,b){return [...new Set(a.concat(b))].sort((x,y)=>x-y)}
+ // A chosen save owns the active run and display settings. Never drop earned medals.
+ function merge(chosen,other){
+  const a=chosen||empty(),b=other||empty(),earned={...b.earned,...a.earned}
+  const pin=Object.hasOwn(earned,a.pin)?'':a.pin
+  return {earned,events:union(a.events,b.events),deals:union(a.deals,b.deals),labs:union(a.labs,b.labs),title:a.title,pin}
+ }
+ function clues(game,gallery,s){
+  const r=game.record,has=i=>r[i]?.stars===3,fit=i=>r[i]?.fit===true
+  const logged=t=>game.log.filter(x=>x.includes('　'+t)).length
+  const visits=new Set()
+  let streak=0,best=0
+  for(const row of r){
+   streak=row.stars===3?streak+1:0;best=Math.max(streak,best)
+   if(row.id>2)continue
+   // v1.0 did not store routes. Only infer points guaranteed by a successful order.
+   const route=row.route||(row.id===game.task?game.w.route:null)||(row.fit?[[0,2],[1,2,3],[2,4,5]][row.id]:[])
+   for(const n of route)visits.add(n)
+  }
+  const endings=titles.map((_,i)=>gallery.includes(i+12)||(game.phase==='end'&&game.ending===i))
+  const payments=r.filter(x=>x.due>0).length-game.recv.length
+  const done=game.phase==='end'||endings.some(Boolean)
+  const trainings=game.lessons||['写一份复盘','带新人跑站','跨项目支援','拜访客户'].map(logged)
+  const out={
+   first:r.length>0||done,field:done?3:r.length,noc:done?3:r.length-3,
+   cert:game.cert===true||done,abroad:r.length>=10||done,finish:done?12:r.length,
+   map:visits.size,sector:has(1),bridge:has(3)&&r[3].values?.[0]>=99,
+   tilt:has(4)&&(r[4].params||((game.task===4)&&game.w.v))?.[2]===0,
+   concert:has(5)&&r[5].values?.[0]<=72,lab:s.labs.length,
+   profit:r.slice(6,9).some(x=>x.fit&&x.values?.[2]>=30),order:has(7),
+   paid:game.debt?Math.min(2,payments):payments,
+   mentor:trainings[1],learn:trainings.filter(Boolean).length,
+   team:Math.min([9,10,11].every(fit)?7:6,r.slice(9,12).reduce((a,x)=>a+(x.fit?x.values?.[3]||0:0),0)),
+   rescue:r.some(x=>x.stars===3&&(x.retries>0||x.id===game.task&&game.w.tries>0)),
+   streak:best,exam:game.cert===true&&game.retakes===0,
+   stars:r.reduce((sum,x)=>sum+x.stars,0),event:s.events.length,deal:s.deals.length,
+   allends:endings.filter(Boolean).length
+  }
+  endings.forEach((yes,i)=>out['end'+i]=yes)
+  return out
+ }
+ function progress(game,gallery=[]){
+  const s=game?.honors||empty(),raw=game?clues(game,gallery,s):{}
+  return items.map(item=>{
+   const open=Object.hasOwn(s.earned,item.id)
+   const count=open?item.max:Math.max(0,Math.min(item.max,Number(raw[item.id])||0))
+   return {...item,count,open,day:s.earned[item.id]}
+  })
+ }
+ function update(game,gallery=[],retro=false){
+  const s=game.honors??=empty()
+  if(!game.lessons)game.lessons=['写一份复盘','带新人跑站','跨项目支援','拜访客户'].map(t=>Math.min(12,game.log.filter(x=>x.includes('　'+t)).length))
+  if(game.retakes===undefined)game.retakes=game.log.some(x=>x.includes('认证补考'))||game.log.length>=120&&game.cert?1:0
+  // An event on screen is still awaiting the player's decision.
+  const past=game.phase==='event'?game.past.slice(0,-1):game.past
+  s.events=union(s.events,past.filter(x=>Number.isInteger(x)&&x>=0&&x<12))
+  if(game.record.length>=7)s.deals=union(s.deals,[game.contract])
+  const got=[]
+  for(const item of progress(game,gallery)){
+   if(!item.open&&item.count>=item.max){
+    s.earned[item.id]=retro?0:game.day
+    if(s.pin===item.id)s.pin=''
+    got.push(item)
+   }
+  }
+  return got
+ }
+ return {items,categories,empty,validState,union,merge,progress,update}
+})()
+if(typeof module!=='undefined')module.exports=BadgeBook
+
+</script>
 <script>
 'use strict';
 // Shared by the offline game, GitHub Pages and the save API.
@@ -278,6 +536,15 @@ const design=[['低频广覆盖',' 组',0,6,1],['中频容量层',' 组',0,6,1],
 function valid(d){
  const int=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
  if(!d||!int(d.task,0,11)||!Array.isArray(d.record)||!Array.isArray(d.w?.v))return false
+ if(d.honors!==undefined&&!(typeof module!=='undefined'?require('./badges.js'):BadgeBook).validState(d.honors))return false
+ if(d.retakes!==undefined&&!int(d.retakes,0,1000000))return false
+ if(d.lessons!==undefined&&(!Array.isArray(d.lessons)||d.lessons.length!==4||!d.lessons.every(n=>int(n,0,12))))return false
+ for(const row of d.record){
+  if(!row)return false
+  if(row.retries!==undefined&&!int(row.retries,0,1e4))return false
+  if(row.route!==undefined&&(!Array.isArray(row.route)||row.route.length!==3||new Set(row.route).size!==3||!row.route.every(n=>int(n,0,5))))return false
+  if(row.params!==undefined&&(!Array.isArray(row.params)||row.params.length>4||!row.params.every(n=>int(n,-5,500))))return false
+ }
  const part=Math.floor(d.task/3)
  const rules=part===1?tuning[d.task-3]:part===2?scheme:part===3?design:[]
  if(d.w.v.length!==rules.length||!rules.every((r,j)=>int(d.w.v[j],r[2],r[3])&&(d.w.v[j]-r[2])%(r[5]||1)===0))return false
@@ -356,6 +623,13 @@ const $=s=>document.querySelector(s),root=$('#root'),dialog=$('#dialogs')
 const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),fmt=n=>Math.round(n).toLocaleString('zh-CN'),cash=n=>'¥'+fmt(n),pad=n=>String(n).padStart(2,'0')
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
+ trophy:'M6 3H18V8C18 17 6 17 6 8ZM6 5H2V7Q2 12 8 12M18 5H22V7Q22 12 16 12M12 15V19M7 21H17M9 19H15',
+ globe:'M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2Z',
+ bridge:'M2 17H22M6 21V4M18 21V4M2 14Q6 10 6 6Q12 18 18 6Q19 10 22 14M10 12V17M14 12V17',
+ team:'M12 12A4 4 0 1 0 12 4A4 4 0 1 0 12 12M5 21V19Q5 15 12 15T19 19V21M19 4Q24 8 19 11M5 4Q0 8 5 11',
+ route:'M8 6A3 3 0 1 1 2 6A3 3 0 1 1 8 6H18Q24 9 18 12H6Q0 15 6 18H16M16 18A3 3 0 1 0 22 18A3 3 0 1 0 16 18',
+ tune:'M3 6H9M13 6H21M3 12H14M18 12H21M3 18H6M10 18H21M9 4H13V8H9ZM14 10H18V14H14ZM6 16H10V20H6Z',
+ star:'M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z',
 play:'M6 4v16l14-8Z',next:'M4 12h16M13 5l7 7-7 7',more:'m5 5 7 7-7 7m8-14 7 7-7 7',
 pause:'M8 5v14M16 5v14',audio:'M3 10h4l5-5v14l-5-5H3z M16 8q4 4 0 8m3-11q7 7 0 14',mute:'M3 10h4l5-5v14l-5-5H3zM16 9l6 6m-6 0 6-6',
 full:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5',close:'m6 6 12 12M6 18 18 6',
@@ -381,18 +655,40 @@ function get(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch(e)
 function put(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){canSave=false;return false}}
 let pref={sound:false,auto:true,speed:1,reduce:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...get('-config',{})}
 let gallery=get('-movies',[]);if(!Array.isArray(gallery))gallery=[];else gallery=gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16)
-function save(){if(g)put('',g);put('-movies',gallery);if(g)window.queueRoadSave?.()}
+let newMedals=[]
+function persist(){if(g)put('',g);put('-movies',gallery);if(g)window.queueRoadSave?.()}
+function save(){
+ newMedals=g?BadgeBook.update(g,gallery):[]
+ persist()
+ if(newMedals.length)announceMedals(newMedals)
+}
+function restoreHonors(){
+ if(!g)return
+ const old=JSON.stringify(g.honors),added=BadgeBook.update(g,gallery,true)
+ newMedals=[]
+ if(old!==JSON.stringify(g.honors))persist()
+ if(added.length)toast('已根据存档补记 '+added.length+' 项成就')
+}
+function loadCareer(data){
+ const earlier=g?.honors
+ gallery=BadgeBook.union(gallery,data.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16))
+ g=data.game
+ g.honors=BadgeBook.merge(g.honors,earlier)
+ const added=BadgeBook.update(g,gallery,true)
+ route()
+ toast('已载入生涯'+(added.length?' · 补记 '+added.length+' 项成就':''))
+}
 function unlock(id){if(!gallery.includes(id)){gallery.push(id);put('-movies',gallery)}}
 function boot(initial){
  const old=initial===undefined?get('',null):initial;try{if(valid(old))g=old}catch(e){}
  if(!old)put('-config',pref)
- home();startFX()
+ restoreHonors();home();startFX()
  if(old&&!g)toast('旧进度无法识别，可在设置中导入备份。')
 }
 const act=()=>Math.floor(g.task/3),job=()=>jobs[g.task]
 function newGame(){
  locationIndex=2;beforeView=false
- g={version:1,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
+ g={version:1,honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
  g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一把车钥匙。')
  save();route()
 }
@@ -414,9 +710,10 @@ function home(){
  <div class="stack menu">
  ${b(current?'resume':'new',I('play')+(current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
+ ${honorEntry()}
  ${current?`<div class="resume">第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">17:42</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">v1.1.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -461,7 +758,7 @@ function settings(){
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- <hr><div class="label">SAVE DATA</div><h3>${g?'第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.1.0</div><h3>${g?'第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
@@ -469,7 +766,7 @@ function settings(){
 }
 function manual(){
  box('工程手册',`<p>你是刚入行的林川。跟着橙色按钮推进，完成 4 幕共 12 份工单。每单最多获 3 星，实操目标全部达标且报告判断正确即可满星。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
- <h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
+ <h3>成就与称号</h3><p>标题页和工作台可查看 30 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p><h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
  <h3>Ⅱ　后台优化</h3><p>对照红色指标调整参数，绿色表示达到本单目标。A3 偏置和触发时长影响切换时机。PRB 利用率反映资源占用。电调可以远程操作，机械调整需要现场配合。改动超出窗口会增加成本。</p>
  <h3>Ⅲ　带队交付</h3><p>调配自有队、分包队和抽检比例。覆盖工期、质量和利润三个目标。支出先垫付，验收后产生应收款，账期到了才入账。现金不足时自动申请周转，后续来款优先偿还。第三幕末完成认证考试即可晋升。</p>
  <h3>Ⅳ　规划与答辩</h3><p>为覆盖、容量、室内与本地团队分配投资，平衡预算与需求。职业履历会开启不同去向。每份工单前可做一次专项训练。休整会消耗天数与经费。</p>
@@ -485,17 +782,17 @@ let staged=null
 $('#restore').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value=''
  try{if(file.size>700000)throw 0;const d=JSON.parse(await file.text());if(!valid(d.game)||!Array.isArray(d.gallery))throw 0
- staged=d;ask('载入存档','导入第 '+d.game.day+' 天的记录将覆盖当前生涯，已解锁的剧情会保留。','load','确认载入','settings')
+ staged=d;ask('载入存档','导入第 '+d.game.day+' 天的记录将覆盖当前生涯，已获得的成就与剧情会合并保留。','load','确认载入','settings')
  }catch{toast('无法读取，请选择本游戏导出的 JSON 存档')}
 }
-const A={close:closeBox,home,settings,manual,gallery:galleryPage,resume:route,new:()=>g?ask('开始新的生涯','新进度会替换现有生涯。已解锁的剧情会保留，需要的话请先在设置中导出存档。','fresh','重新开始'):newGame(),fresh:newGame,
+const A={close:closeBox,home,settings,manual,gallery:galleryPage,resume:route,new:()=>g?ask('开始新的生涯','新进度会替换现有生涯。已解锁的剧情、成就和跨生涯收集会保留。本局未达成的单局进度将重置。','fresh','重新开始'):newGame(),fresh:newGame,
  audio:()=>{pref.sound=!pref.sound;if(pref.sound){audioInit();chord()}else if(audioCtx)audioCtx.suspend().catch(()=>{});put('-config',pref);document.querySelectorAll('[data-act="audio"]').forEach(el=>{let k=pref.sound?'audio':'mute';el.innerHTML=I(k)+(el.closest('.box')?(pref.sound?'开启':'关闭'):'');el.title=el.ariaLabel=pref.sound?'关闭声音':'开启声音'})},
  full:async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('当前窗口暂不支持全屏')}},
  motion:()=>{pref.reduce=!pref.reduce;document.documentElement.classList.toggle('stillMode',pref.reduce);put('-config',pref);settings()},
  auto:()=>{pref.auto=!pref.auto;put('-config',pref);settings()},
  speed:()=>{pref.speed=pref.speed===1?2:1;put('-config',pref);settings()},
  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:g,gallery})],{type:'application/json'}));a.download='信号之路-第'+g.day+'天.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('已请求下载存档，请在下载列表中确认')},
- import:()=>$('#restore').click(),load:()=>{if(!staged)return;g=staged.game;gallery=[...new Set(gallery.concat(staged.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16)))];staged=null;route();toast('已载入生涯')},
+ import:()=>$('#restore').click(),load:()=>{if(!staged)return;loadCareer(staged);staged=null},
  replay:i=>play(+i,true)}
 document.addEventListener('click',e=>{
  const element=e.target.closest('button[data-act]')
@@ -506,6 +803,7 @@ document.addEventListener('click',e=>{
  if(Object.hasOwn(A,k))A[k](...v)
 })
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('.medalDetail')){A.bookBack();return}
  if(e.key==='Escape'&&$('.backdrop[data-stay="0"]')){closeBox();return}
  if(dialog.innerHTML||e.repeat)return
  if(mode==='film'&&[' ','ArrowRight','Enter'].includes(e.key)&&(!e.target.closest('button')||e.key!=='Enter')){e.preventDefault();advance()}
@@ -780,8 +1078,8 @@ function desk(tab='work'){
  <span>${I('clock')} 第 ${g.day} 天</span><span class="${s.hp<30?'R':'G'}">${I('bolt')} 健康 ${s.hp}</span><span class="O">${I('wallet')} ${cash(g.cash)}</span></div>${tools()}</div></header>
  <div class="wrap">
  <nav class="tabs">${tabNames.map(([v,k,t])=>b('tab:'+v,I(k)+t,'clean '+(v===sub?'active':''))).join('')}<div class="grow"></div>
- ${b('manual',I('book')+' 工程手册','clean btnS deskHelp')}</nav>
- <div id="inner">
+ ${b('badges',I('trophy')+'成就','clean medalsNav')}${b('manual',I('book')+' 工程手册','clean btnS deskHelp')}</nav>
+ ${honorTrack()}<div id="inner">
  ${tab==='work'?`<section class="briefing"><div class="thumb">${art(artNames[a])}</div>
  <div class="mission"><div class="row"><span class="label">ACT ${pad(a+1)}　/　${acts[a]}</span><span class="chip">${J[2]}</span></div>
  <h2>${J[0]}</h2><p>${J[3]}</p></div>
@@ -800,7 +1098,7 @@ function filesPage(){
 }
 function statBars(){return `<div class="statBars">${Object.entries(stats).map(([k,t])=>`<div><div class="spread"><span>${t}</span><b class="mono">${g.s[k]}</b></div><div class="bar"><i style="width:${g.s[k]}%"></i></div></div>`).join('')}</div>`}
 function profilePage(){
- return `<div class="playgrid">${block('林川 · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}
+ return `<div class="playgrid">${block('林川 · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}${profileHonors()}
  <div class="notice">技术与口碑决定去向。项目能力能提高验收分，客户关系达到 50 可缩短一天账期。团队口碑达到 45 时，每单少消耗 2 点健康。</div>
  <h3>生涯选择</h3>${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
  <div class="row space">${b('tab:work','回到工单','hot')+' '+b('rest',I('moon')+' 休整','',g.s.hp===100)}</div>`)}
@@ -858,7 +1156,7 @@ function submit(){
  if(a===2){due=g.day+S.vals[3]+(correct?0:2);g.recv.push({day:due,value:earned});g.recv.sort((x,y)=>x.day-y.day)}
  else g.cash+=earned
  apply(benefit)
- const r={id:g.task,stars,correct,earned,days,due,benefit,cost:S.cost,quiz:w.quiz,net:g.cash-before,fit:S.perfect,values:S.goal.map(q=>q.n),metrics:S.goal.map(q=>q.name+' '+(q.name==='测试时段'?periods[w.period]:q.n+q.unit))}
+ const r={id:g.task,stars,correct,earned,days,due,retries:w.tries,...(a===0?{route:w.route.slice()}:{params:w.v.slice()}),benefit,cost:S.cost,quiz:w.quiz,net:g.cash-before,fit:S.perfect,values:S.goal.map(q=>q.n),metrics:S.goal.map(q=>q.name+' '+(q.name==='测试时段'?periods[w.period]:q.n+q.unit))}
  g.record.push(r);log('完成「'+job()[0]+'」 '+rating(stars)+'，支出 '+cash(S.cost)+(a===2?'，应收 ':'，收入 ')+cash(earned))
  g.phase='result';route();chord(stars===3?[60,64,67,72,76]:[55,60,64])
 }
@@ -871,7 +1169,7 @@ function report(r,past=false){
  <p class="hint">${r.fit?'目标全部达成。':'团队协助整改，延后 1 天交付，按折扣结算。'} ${a===1?'回退预案与参数记录已归档。':''}</p>
  <div class="pay"><div><small>工期 / 支出</small><b>${r.days} 天 · ${cash(r.cost)}</b></div><div><small>${r.due?'第 '+r.due+' 天应收':'报酬已到账'}</small><b class="G">${cash(r.earned)}</b></div></div>
  <p class="hint">${esc(delta(r.benefit))}</p>
- ${past?b('close','关闭','hot'):b('after','继续 '+I('next'),'go hot')}`
+ ${!past?earnedLine():''}${past?b('close','关闭','hot'):b('after','继续 '+I('next'),'go hot')}`
 }
 function phaseBox(){
  if(g.phase==='result'){box('工单结算',report(g.record.at(-1)),true);return}
@@ -918,7 +1216,7 @@ function examPage(hint=''){
 }
 function sit(i){
  let q=exam[g.quizStep]
- if(+i!==q[2]){apply({day:1});log('认证补考，延后一天。');save();examPage(q[3]+' 再试一次。');return}
+ if(+i!==q[2]){g.retakes++;apply({day:1});log('认证补考，延后一天。');save();examPage(q[3]+' 再试一次。');return}
  g.quizStep++;chord([60,67,72])
  if(g.quizStep===3){g.cert=true;apply({tech:6,rep:4});log('取得无线优化认证。');g.phase='gate';route()}
  else{save();examPage()}
@@ -937,12 +1235,12 @@ function endingPage(){
  <h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p>
  <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成工单</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
  ${statBars()}
- <div class="row">${b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
+ <div class="row">${b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
  scrollTopNow()
 }
 Object.assign(A,{
  tab:t=>{if(t==='net')beforeView=false;desk(t)},rest,restYes:resting,question,answer,submit,after,decision,exam:sit,
- train:i=>{let [t,k,v,p]=perk[+i];if(g.w.trained||g.s.hp<5||g.cash<p)return;g.w.trained=true;apply({day:1,cash:-p,hp:-4,[k]:v});log(t+'，'+stats[k]+' +'+v);save();desk('profile');toast(stats[k]+' +'+v)},
+ train:i=>{let [t,k,v,p]=perk[+i];if(g.w.trained||g.s.hp<5||g.cash<p)return;g.w.trained=true;g.lessons[+i]++;apply({day:1,cash:-p,hp:-4,[k]:v});log(t+'，'+stats[k]+' +'+v);save();desk('profile');toast(stats[k]+' +'+v)},
  view:i=>box('工单复盘',report(g.record[+i],true)),
  collect:()=>ask('催收应收款','花 1 天跟进结算，消耗 2 点客户关系，最近一笔应收的到账日期提前 2 天。','collected','联系财务'),
  collected:()=>{if(!g.recv.length)return;g.recv[0].day-=2;apply({rel:-2,day:1});log('联系财务核对发票，跟进回款。');save();closeBox();desk('fin')},
@@ -1164,11 +1462,260 @@ function networkPage(){
  let data=`<div class="spread netTop"><div class="flex"><b>江城试验网</b><span class="chip">${rows.filter(x=>x[5]).length} / 6 点正常</span></div>${buttons}</div>`
  const view=block('信号地图','NETWORK',mapBoard(true)+`<div class="notice"><div class="spread"><b>${zone} · ${title}</b><span class="${ok?'G':'R'}">${n}${unit}</span></div><small>${info}</small></div><small>点选任一站点查看问题与处理记录。</small>`)
  const live=block('重点区域 KPI','MONITOR',`<p class="hint">4G / 5G 融合网 · 江桥、东巷与体育馆忙时话统</p>${kpi.map(([t,x,y,u,pass])=>`<div class="netBar"><div class="spread"><span>${t}</span><small>基线 ${y}${u}</small><b class="${pass?'G':'R'}">${x}${u}</b></div><div class="bar"><i style="background:${pass?'#70ddbf':'#ef8a70'};width:${clamp(x*(t==='掉话率'?20:1))}%"></i></div></div>`).join('')}<div class="notice">红色为待改善，绿色为已达标。完成相关工单后，指标按实际方案更新。团队协助整改时采用保底值。</div>`)
- const flow=block('工单系统','ORDERS',`<div class="stack">${[1,3,4,5].map((id,i)=>`<div class="spread"><span>${['水塔 · 天馈核查','桥头 · 邻区恢复','东巷 · 弱覆盖','体育馆 · 高负荷'][i]}</span><b class="${current>id?'G':'O'}">${current>id?'已关闭':id===g.task&&!beforeView?'处理中':'待处理'}</b></div>`).join('')}</div><div class="row space">${b('tab:files','全部工单','btnS')}${b('tab:work','继续工作','btnS hot')}</div>`)
+ const flow=block('工单系统','ORDERS',`<div class="stack">${[1,3,4,5].map((id,i)=>`<div class="spread"><span>${['水塔 · 天馈核查','桥头 · 邻区恢复','东巷 · 弱覆盖','体育馆 · 高负荷'][i]}</span><b class="${current>id?'G':'O'}">${current>id?'已关闭':id===g.task&&!beforeView?'处理中':'待处理'}</b></div>`).join('')}</div><div class="row space">${b('lab',I('tune')+'调优训练','btnS')}${b('tab:files','全部工单','btnS')}${b('tab:work','继续工作','btnS hot')}</div>`)
  const pm=block('项目看板','PROJECT',`<div class="stack">${acts.map((t,i)=>`<div class="flex"><span>${t}</span><div class="bar grow"><i style="width:${clamp((current-i*3)/3*100)}%"></i></div><small>${clamp(current-i*3,0,3)} / 3</small></div>`).join('')}</div><div class="spread notice"><span>当前应收　${cash(money())}</span>${b('tab:fin','查看账本','btnS')}</div>`)
  return data+`<div class="netGrid">${view+live+flow+pm}</div>`
 }
 Object.assign(A,{net:v=>{beforeView=v==='0';$('#inner').innerHTML=networkPage()},site:v=>{locationIndex=+v;$('#inner').innerHTML=networkPage()}})
+
+</script>
+<script>
+'use strict';
+// The collection UI is independent of the active career screen.
+const badgeUI={group:-1,filter:0,scroll:0,focus:'',timer:0}
+const medalList=()=>BadgeBook.progress(g,gallery)
+const medalById=id=>medalList().find(m=>m.id===id)
+const medalCount=()=>Object.keys(g?.honors?.earned||{}).length
+const shownTitle=()=>BadgeBook.items.find(m=>m.id===g?.honors?.title)
+function badgeGlyph(m){
+ return `<span aria-hidden="true" class="medallion tint${m.group} ${m.open?'lit':'dim'}"><i>${I(m.icon)}</i></span>`
+}
+function meterLine(n,max){
+ return `<span class="honorMeter" aria-hidden="true"><i style="width:${Math.round(n/max*100)}%"></i></span>`
+}
+function honorEntry(){
+ const t=shownTitle()
+ return b('badges',I('trophy')+'成就图鉴'+(t?' <span class="wearName">'+t.name+'</span>':'')+
+  '<span class="badgeSum mono">'+medalCount()+' / '+BadgeBook.items.length+'</span>'+I('next'),'glass honorEntry')
+}
+function honorTrack(){
+ const t=shownTitle(),p=g.honors.pin&&medalById(g.honors.pin)
+ if(!p&&!t)return ''
+ return `<div class="trackLine">${t?b('medal:'+t.id,I('trophy')+t.name,'clean titleLink'):''}
+ ${p?b('medal:'+p.id,I('flag')+'追踪 · '+p.name+' <span class="mono">'+p.count+'/'+p.max+'</span>'+I('next'),'clean watchLink'):''}</div>`
+}
+function profileHonors(){
+ return `<div class="bookLink">${b('badges',I('trophy')+'成就图鉴 <span class="mono">'+medalCount()+' / '+BadgeBook.items.length+'</span>'+I('next'),'clean')}</div>`
+}
+function announceMedals(got){
+ const box=$('#award'),last=got.at(-1)
+ clearTimeout(badgeUI.timer)
+ box.innerHTML=`<div class="popAward">${badgeGlyph({...last,open:true})}<span><small>成就解锁${got.length>1?' · 共 '+got.length+' 项':''}</small><b>${last.name}</b></span></div>`
+ badgeUI.timer=setTimeout(()=>box.innerHTML='',3400)
+ if(pref.sound)tone(84,.52,.62,.08)
+}
+function earnedLine(){
+ if(!newMedals.length)return ''
+ return `<div class="honorReceipt">${I('trophy')} 已解锁　${newMedals.map(m=>m.name).join(' · ')}</div>`
+}
+// Skyline, microwave links and a pair of latticed masts.
+function honorArt(){
+ return `<svg class="awardSky" viewBox="0 0 350 150" aria-hidden="true">
+ <g fill="none" stroke="currentColor" opacity=".29" stroke-dasharray="3 5">
+ ${[40,72,106,143].map(r=>`<circle cx="236" cy="36" r="${r}"/>`).join('')}</g>
+ <g fill="currentColor" opacity=".18">${Array.from({length:24},(_,i)=>{
+  const h=10+Math.floor(rand(i+4)*57)
+  return `<rect x="${i*15}" y="${150-h}" width="14" height="${h}"/>`
+ }).join('')}</g>
+ <path stroke="#ffbe78" stroke-width="1.4" fill="none" stroke-dasharray="5 4" d="M0 144L106 82 236 36 350 71"/>
+ ${[[236,36,1],[106,82,.65]].map(([x,y,z])=>`<g transform="translate(${x} ${y}) scale(${z})" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.6">
+ <path d="M-28 119L0 0 28 119M-17 71H17M-23 92H23M-10 40H10M-7 30L11 49 -16 70 22 92 -27 117M7 30L-11 49 16 70 -22 92 27 117M-12 21H12"/>
+ <path stroke="#ffc17c" d="M-10 -10Q-20 0 -10 10M10 -10Q20 0 10 10M-17 -17Q-34 0 -17 17M17 -17Q34 0 17 17"/>
+ <circle fill="#ffb459" stroke="#ffe7ae" r="4"/></g>`).join('')}</svg>`
+}
+function medalCard(m){
+ const state=m.open?(m.id===g.honors.title?'佩戴中':'已解锁'):m.id===g?.honors?.pin?'追踪中':m.max>1?m.count+' / '+m.max:'未解锁'
+ return b('medal:'+m.id,`<span class="medalTop">${badgeGlyph(m)}<span class="medalState">${I(m.open?'done':m.id===g?.honors?.pin?'flag':'lock')}${state}</span></span>
+ <strong>${m.name}</strong><small>${m.desc}</small>${meterLine(m.count,m.max)}`,
+ 'honorCard tint'+m.group+(m.open?' lit':'')+(m.id===g?.honors?.pin?' tracked':''))
+}
+function honorDialog(content,extra=''){
+ box('成就图鉴',content,false,true)
+ dialog.querySelector('.box')?.classList.add('honorBook')
+ if(extra)dialog.querySelector('.box')?.classList.add(extra)
+}
+function showBook(reset=false){
+ if(reset)Object.assign(badgeUI,{group:-1,filter:0,scroll:0,focus:''})
+ const all=medalList(),earned=medalCount(),t=shownTitle(),p=g?.honors?.pin&&medalById(g.honors.pin)
+ const filtered=all.filter(m=>(badgeUI.group===-1||m.group===badgeUI.group)&&(!badgeUI.filter||m.open===(badgeUI.filter===1)))
+ const label=t?'称号 · '+t.name:p?'追踪 · '+p.name:'林川的职业履历'
+ const tabs=['全部',...BadgeBook.categories].map((name,k)=>b('medalGroup:'+(k-1),name,'clean '+(k-1===badgeUI.group?'chosen':''))).join('')
+ const filter=['全部状态','已解锁','未解锁'].map((t,k)=>b('medalFilter:'+k,t,'clean '+(k===badgeUI.filter?'on':''))).join('')
+ honorDialog(`<div class="honorHead">${honorArt()}<div class="honorData">
+ <div class="label">SIGNAL ROAD　/　${label}</div>
+ <div class="honorTotal"><strong>${pad(earned)}</strong><b>/ ${all.length}</b> <span>已解锁</span></div>
+ ${meterLine(earned,all.length)}</div>
+ ${g?b('lab',I('tune')+'调优训练','btnS glass trainLink'):''}</div>
+ <div class="honorNav">${tabs}</div>
+ <div class="honorFilters">${filter}<small>共 ${filtered.length} 项</small></div>
+ <div class="honorGrid">${filtered.map(medalCard).join('')}</div>
+ ${filtered.length?'':'<p class="emptyBook">'+(badgeUI.filter===1?'还没获得这类成就，看看有哪些目标吧。':'这一类目标已全部达成！')+'</p>'}
+ <div class="honorHint">点击徽章查看条件、追踪目标或佩戴称号。开启新生涯会保留已获得的成就。</div>`)
+ const body=dialog.querySelector('.boxBody')
+ if(body&&badgeUI.scroll)body.scrollTop=badgeUI.scroll
+ if(badgeUI.focus)dialog.querySelector('[data-act="medal:'+badgeUI.focus+'"]')?.focus({preventScroll:true})
+}
+function collectionHint(m){
+ const s=g?.honors||BadgeBook.empty()
+ if(m.id==='deal')return contracts.map((x,i)=>(s.deals.includes(i)?'✓ ':'○ ')+x[0]).join('　')
+ if(m.id==='lab')return labCases.map((x,i)=>(s.labs.includes(i)?'✓ ':'○ ')+x.name).join('　')
+ if(m.id==='allends')return ends.map((x,i)=>(gallery.includes(12+i)?'✓ ':'○ ')+x[0]).join('　')
+ if(m.id==='event')return events.flat().map((x,i)=>`<span class="${s.events.includes(i)?'G':''}">${s.events.includes(i)?'✓':'○'} ${x[0]}</span>`).join('')
+ if(m.id==='learn')return perk.map(([t],i)=>(g?.lessons?.[i]?'✓ ':'○ ')+t).join('　')
+ if(m.id.startsWith('end'))return '去向条件　'+(g?requirements()[Number(m.id.at(-1))][1]:['技术 65 · 后台 28','项目 34 · 团队 45','净资产 3 万 · 客户 58 · 无欠款','影响 39 · 声望 66','可自由选择'][+m.id.at(-1)])
+ return ({
+  first:'在早高峰测试街口和东巷，第三站可以自己选。',field:'沿江多跑几趟，别漏掉规定的采样点和时段。',noc:'完成切换、覆盖和场馆保障三张工单。',cert:'第三幕末会有一次三题认证，答错也可以补考。',
+  abroad:'分配覆盖、容量、室内和培训预算，回答海岛客户的提问。',finish:'完成终审答辩后，选择最想走的一条路。',
+  map:'第一单的第三站是自由点，观察另外两单还有哪些点可以补上。',sector:'比较规划 PCI 和实测值，确认是否恰好发生互换。',bridge:'调整 A3 偏置和触发时长，也要留意切换过早带来的乒乓。',
+  tilt:'先试远程电调，再小幅改变功率，留意隔街干扰。',concert:'同时控制主、备两层负荷，别漏了上行底噪。',
+  profit:'注意自有团队的人天成本和抽检比例。',order:'变更的站点、工期和工作量，都需要双方确认。',paid:'在账本核对回款计划。休整或催收都能推进账期。',
+  mentor:'从工作台打开「成长」，每单可以安排一次专项成长。',team:'第四幕三个标段的本地培训都算数，注意每一标的预算上限。',
+  rescue:'实操不达标时会获得一次整改机会。第二次要同时答对报告和达成全部目标。',streak:'实操达标并答对报告，就能拿到三星。',exam:'考题涉及同频干扰、割接回退和验收款到账。',
+  stars:'每张工单都要取得三星，返工后拿到的三星也计入。'
+ })[m.id]||''
+}
+function showMedal(id){
+ const m=medalById(id)
+ if(!m)return
+ if(dialog.querySelector('.honorGrid'))badgeUI.scroll=dialog.querySelector('.boxBody').scrollTop
+ else if(!dialog.querySelector('.medalDetail'))Object.assign(badgeUI,{group:-1,filter:0,scroll:0})
+ badgeUI.focus=id
+ const on=m.open?g.honors.title===id:g?.honors?.pin===id
+ const caption=m.open?(m.day?'第 '+m.day+' 天解锁':'旧存档补记'):'待解锁'
+ const action=m.open?(on?'卸下称号':'佩戴称号'):(on?'取消追踪':'追踪目标')
+ const content=`<section class="honorDetail tint${m.group}">
+ <div class="detailArt">${honorArt()}${badgeGlyph(m)}</div>
+ <div class="label">NO. ${pad(m.index+1)}　·　${BadgeBook.categories[m.group]}　/　${caption}</div>
+ <h2>${m.name}</h2><p>${m.desc}</p>
+ <div class="honorProgress">${meterLine(m.count,m.max)}<b class="mono">${m.count} / ${m.max}</b></div>
+ <div class="detailTip ${id==='event'?'eventProof':''}">${collectionHint(m)}</div>
+ <div class="detailButtons">${b('bookBack','返回图鉴','grow')}${id==='lab'&&g?b('lab','调优训练','grow'):''}
+ ${g?b('setMedal:'+id,action,'grow hot'):''}</div>
+ ${g?'':'<small>开始生涯后即可追踪目标。</small>'}</section>`
+ honorDialog(content,'medalDetail')
+}
+function refreshCareerUI(){
+ const y=window.scrollY||0
+ if(mode==='home')home()
+ else if(mode==='end')endingPage()
+ else if(mode==='desk')desk(sub)
+ window.scrollTo(0,y)
+}
+Object.assign(A,{
+ badges:()=>showBook(true),bookBack:()=>showBook(),medal:showMedal,
+ medalGroup:v=>{Object.assign(badgeUI,{group:+v,scroll:0,focus:''});showBook()},
+ medalFilter:v=>{Object.assign(badgeUI,{filter:+v,scroll:0,focus:''});showBook()},
+ setMedal:id=>{
+  if(!g)return
+  const m=medalById(id),key=m.open?'title':'pin',set=g.honors[key]!==id
+  g.honors[key]=set?id:''
+  save();closeBox();refreshCareerUI()
+  toast(set?(m.open?'已佩戴 · ':'开始追踪 · ')+m.name:m.open?'已卸下称号':'已取消追踪')
+ }
+})
+
+</script>
+<script>
+'use strict';
+// A repeatable, fictional network exercise. Its free trials do not edit career KPIs.
+const labCases=[
+ {name:'东巷深处',note:'加深巷内覆盖，保护邻街通话。窗口很短，优先远程电调。',base:[8,0,0],rs:-116,si:16,loss:.84,target:[-108,8,20],hint:'把电下倾减至 4° 左右，再少量加功率。'},
+ {name:'长桥北岸',note:'桥面信号越过江，北岸干扰高。收拢覆盖，同时保住桥头电平。',base:[5,0,0],rs:-98,si:3,loss:1.1,target:[-105,9,16],hint:'保持功率不变，把电下倾向 9° 调整。'},
+ {name:'高铁南站',note:'站台被雨棚遮挡，远程电调余量有限。可安排现场配合，注意时间。',base:[7,0,0],rs:-118,si:19,loss:.73,target:[-106,9,50],hint:'优先把电下倾调到最小，机械角也需适当减小。功率变化会消耗时间。'}
+]
+let labState
+function labForecast(i,values){
+ const c=labCases[i],[tilt,power,mech]=values
+ const gain=(c.base[0]-tilt)*1.5+power-mech*1.8
+ const rs=round(c.rs+gain),si=round(c.si-(i===1?gain:Math.max(0,gain))*c.loss-Math.max(0,power-(i===1?0:2))*(i===2?2:1.5))
+ const minutes=9+Math.abs(tilt-c.base[0])+Math.abs(power)*2+Math.abs(mech)*16
+ const rows=[rs,si,minutes].map((n,j)=>({n,ok:j<2?n>=c.target[j]:n<=c.target[j]}))
+ return {rs,si,minutes,rows,ok:rows.every(q=>q.ok)}
+}
+function labMap(i,data,metric){
+ const c=labCases[i],rs=metric===0,t=c.target[metric],n=rs?data.rs:data.si
+ let cells=''
+ for(let row=0;row<5;row++)for(let col=0;col<8;col++){
+  const d=Math.hypot(col-(rs?4:6),row-(rs?2:1))
+  const value=n+(d?round((rs?1.8:1)*d+(rand(col+8*row)-.5)*3):0)
+  const fill=value<t-(rs?5:3)?'#da5644':value<t?'#e49347':value<t+(rs?4:3)?'#3f9486':'#238087'
+  const x=col*50,y=row*50
+  cells+=`<rect x="${x+1}" y="${y+1}" width="48" height="48" rx="3" fill="${fill}" opacity=".83"/>
+   <path d="M${x+5} ${y+6}h16v27h-16z M${x+26} ${y+9}h14v11h-14z M${x+26} ${y+24}h16v17h-16z" fill="#041d34" opacity=".14"/>`
+ }
+ const mark=(x,y,s,active)=>`<g transform="translate(${x},${y})"><circle r="17" stroke="${active?'white':'#bcdde1'}" stroke-width="${active?3:1}" fill="#10223b"/><text y="6" fill="${active?'#ffd192':'white'}" font-weight="bold" text-anchor="middle" font-size="18">${s}</text></g>`
+ return `<svg viewBox="0 0 400 250" aria-label="20 米教学栅格，A 为目标点，B 为邻区测点" role="img">${cells}
+ <path d="M0 94L111 102 202 146 363 161 405 179M100 255L138 121 168 -8M286 -1L289 57 280 150 328 260" fill="none" stroke="#ecf9ff" opacity=".3" stroke-width="6"/>
+ <path d="M48 178L325 75 225 125Z" fill="#fffdca" opacity=".15"/>
+ <path d="M48 178L325 75 M48 178L225 125" stroke="#fff6c3" stroke-width="1.5" stroke-dasharray="5 4"/>
+ <path d="M36 193L48 159L60 193M40 183H56M37 156Q29 162 37 169M59 156Q67 162 59 169" fill="none" stroke="white" stroke-width="3"/>
+ ${mark(225,125,'A',rs)}${mark(325,75,'B',!rs)}</svg>`
+}
+function labOutput(){
+ const {i,v,base,metric}=labState,c=labCases[i],pred=labForecast(i,v),old=labForecast(i,c.base)
+ const units=[' dBm',' dB',' 分'],d=base?old:pred
+ const sub=['A 点电平','B 点质量','窗口用时']
+ return `<div class="labView"><div class="labToolbar">
+ <div>${['调整前','当前预测'].map((t,j)=>b('labCompare:'+j,t,'btnS '+(base===!j?'selected':''))).join('')}</div>
+ <div>${['RSRP','SINR'].map((t,j)=>b('labLayer:'+j,t,'btnS '+(metric===j?'selected':''))).join('')}</div></div>
+ ${labMap(i,d,metric)}
+ <div class="labLegend"><span><i></i>未达标　<i></i>达标</span><strong>${sub[metric]}　${d.rows[metric].n}${units[metric]}</strong></div></div>
+ <div class="labKpi"><div><small>目标</small><small>调整前</small><small>预测</small><small>要求</small></div>
+ ${pred.rows.map((q,j)=>`<div><span>${sub[j]}</span><span>${old.rows[j].n}</span><b class="${q.ok?'G':'R'}">${q.ok?'✓':'×'} ${q.n}</b><span>${j===2?'≤':'≥'}${c.target[j]}${units[j]}</span></div>`).join('')}</div>`
+}
+function labPanel(){
+ const {i,v}=labState,c=labCases[i]
+ const buttons=labCases.map((r,k)=>b('lab:'+k,(g.honors.labs.includes(k)?'✓ ':'')+r.name,'btnS '+(i===k?'selected':''))).join('')
+ const sliders=tuning[1].map(([name,unit,min,max],j)=>`<label class="slider"><div class="spread">${name}<strong class="O mono" id="labVal${j}">${v[j]}${unit}</strong></div><input type="range" aria-label="${name}" min="${min}" max="${max}" data-lab="${j}" value="${v[j]}"></label>`).join('')
+ box('调优训练',`<div class="labTabs">${buttons}</div>
+ <div class="labBody"><div id="labOut">${labOutput()}</div>
+ <div class="labSide"><div class="label">TRAINING　/　0${i+1}</div><p>${c.note}</p>
+ <div class="controls">${sliders}</div><div class="labNote" id="labNote" role="status">A、B 两点和维护窗口均需达标。可不限次数试调。</div>
+ <div class="row">${b('lab:'+i,I('redo')+'重置','btnS')+b('labCheck','提交验证','hot grow')}</div>
+ <div class="spread">${b('medal:lab',I('trophy')+' 成就 '+g.honors.labs.length+'/3','clean btnS')}${b('labHint','师傅提示','clean btnS')}</div>
+ <small>20 米示意栅格，仅供游戏练习。训练不消耗经费、天数或健康。</small></div></div>`,false,true)
+ dialog.querySelector('.box')?.classList.add('labBox')
+}
+function openLab(k){
+ if(!g)return
+ const next=labCases.findIndex((_,j)=>!g.honors.labs.includes(j))
+ const i=k===undefined?Math.max(0,next):+k
+ labState={i,v:labCases[i].base.slice(),base:false,metric:i===1?1:0}
+ labPanel()
+}
+function submitLab(){
+ const {i,v}=labState,result=labForecast(i,v)
+ if(!result.ok){
+  const n=result.rows.findIndex(q=>!q.ok)
+  $('#labNote').textContent=['A 点信号不足，尝试减小电下倾或加功率。','B 点受干扰，试试收拢覆盖或降低功率。','维护超时，尽量少动机械角或功率。'][n]
+  labState.base=false;labState.metric=n===1?1:0;$('#labOut').innerHTML=labOutput();return false
+ }
+ const seen=g.honors.labs.includes(i)
+ if(!seen){
+  g.honors.labs=BadgeBook.union(g.honors.labs,[i])
+  save()
+  refreshCareerUI()
+ }
+ const next=labCases.findIndex((_,j)=>!g.honors.labs.includes(j))
+ box('训练通过',`<div class="labSuccess">${badgeGlyph({...medalById('lab'),open:true})}<h2>${labCases[i].name}</h2><p>${seen?'复测通过':'首次达标'}　·　${g.honors.labs.length} / 3 个场景</p></div>
+ <div class="notice">A 点 ${result.rs} dBm　·　B 点 ${result.si} dB　·　${result.minutes} 分钟</div>
+ <div class="row">${b('close','退出训练','grow')+b('lab:'+i,'再练一次','grow')+(next<0?b('medal:lab','查看成就','hot grow'):b('lab:'+next,'下一关','hot grow'))}</div>`)
+ return true
+}
+Object.assign(A,{lab:openLab,labCheck:submitLab,
+ labHint:()=>$('#labNote').textContent=labCases[labState.i].hint,
+ labCompare:n=>{labState.base=+n===0;$('#labOut').innerHTML=labOutput()},
+ labLayer:n=>{labState.metric=+n;$('#labOut').innerHTML=labOutput()}
+})
+document.addEventListener('input',e=>{
+ const k=e.target.dataset.lab
+ if(k==null||!labState)return
+ const value=+e.target.value
+ labState.v[k]=value;labState.base=false
+ $('#labVal'+k).textContent=value+tuning[1][k][1]
+ $('#labNote').textContent=labForecast(labState.i,labState.v).ok?'全部达标，可以提交验证。':'继续调整，留意预测栏的红色指标。'
+ $('#labOut').innerHTML=labOutput()
+})
 
 </script>
 <script>boot()</script>

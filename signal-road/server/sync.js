@@ -55,11 +55,28 @@
  function resolve(remote){
    conflict=true;
    box('两份进度需要选择',`<p>本机第 ${g.day} 天，完成 ${g.record.length} 单。服务器第 ${remote.data?.game.day||1} 天，完成 ${remote.data?.game.record.length||0} 单。</p>
-   <p>选择后，较早的进度也可能覆盖较新的进度。可先导出本机备份。</p>
+   <p>选择后，较早的进度也可能覆盖较新的进度。可先导出本机备份。保留一份生涯时，会合并双方的成就和剧情。</p>
    <div class="stack">${b('backupLocal','下载本机备份')+b('useRemote','保留服务器进度')+b('useLocal','用本机进度替换服务器进度','hot')}</div>`,true);
    A.backupLocal=backup;
-   A.useRemote=()=>{revision=remote.rev;applyCopy(remote.data);conflict=false;home()};
-   A.useLocal=async()=>{revision=remote.rev;conflict=false;closeBox();home();schedule();await flush()};
+   A.useRemote=()=>{
+    const other={game:g,gallery};
+    revision=remote.rev;applyCopy(remote.data);conflict=false;
+    if(g){
+      const original=JSON.stringify({game:g,gallery});
+      g.honors=BadgeBook.merge(g.honors,other.game.honors);
+      gallery=BadgeBook.union(gallery,other.gallery);
+      BadgeBook.update(g,gallery,true);
+      if(JSON.stringify({game:g,gallery})!==original)persist();
+    }
+    home();
+   };
+   A.useLocal=async()=>{
+    revision=remote.rev;conflict=false;
+    g.honors=BadgeBook.merge(g.honors,remote.data?.game.honors);
+    gallery=BadgeBook.union(gallery,remote.data?.gallery||[]);
+    BadgeBook.update(g,gallery,true);
+    persist();home();await flush();
+   };
  }
  A.lobby=async()=>{
    try{

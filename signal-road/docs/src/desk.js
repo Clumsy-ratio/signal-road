@@ -33,8 +33,8 @@ function desk(tab='work'){
  <span>${I('clock')} 第 ${g.day} 天</span><span class="${s.hp<30?'R':'G'}">${I('bolt')} 健康 ${s.hp}</span><span class="O">${I('wallet')} ${cash(g.cash)}</span></div>${tools()}</div></header>
  <div class="wrap">
  <nav class="tabs">${tabNames.map(([v,k,t])=>b('tab:'+v,I(k)+t,'clean '+(v===sub?'active':''))).join('')}<div class="grow"></div>
- ${b('manual',I('book')+' 工程手册','clean btnS deskHelp')}</nav>
- <div id="inner">
+ ${b('badges',I('trophy')+'成就','clean medalsNav')}${b('manual',I('book')+' 工程手册','clean btnS deskHelp')}</nav>
+ ${honorTrack()}<div id="inner">
  ${tab==='work'?`<section class="briefing"><div class="thumb">${art(artNames[a])}</div>
  <div class="mission"><div class="row"><span class="label">ACT ${pad(a+1)}　/　${acts[a]}</span><span class="chip">${J[2]}</span></div>
  <h2>${J[0]}</h2><p>${J[3]}</p></div>
@@ -53,7 +53,7 @@ function filesPage(){
 }
 function statBars(){return `<div class="statBars">${Object.entries(stats).map(([k,t])=>`<div><div class="spread"><span>${t}</span><b class="mono">${g.s[k]}</b></div><div class="bar"><i style="width:${g.s[k]}%"></i></div></div>`).join('')}</div>`}
 function profilePage(){
- return `<div class="playgrid">${block('林川 · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}
+ return `<div class="playgrid">${block('林川 · '+roles[act()],'CAREER',`<div class="row space"><span class="chip">${cos[act()]}</span><span class="chip O">★ ${total()} / 36</span><span class="chip G">${g.cert?'无线优化认证已通过':'第三幕末参加认证'}</span></div>${statBars()}${profileHonors()}
  <div class="notice">技术与口碑决定去向。项目能力能提高验收分，客户关系达到 50 可缩短一天账期。团队口碑达到 45 时，每单少消耗 2 点健康。</div>
  <h3>生涯选择</h3>${g.decisions.map(d=>`<p class="hint">${esc(d)}</p>`).join('')||'<p class="hint">完成本幕 3 份工单后解锁首次晋升。</p>'}
  <div class="row space">${b('tab:work','回到工单','hot')+' '+b('rest',I('moon')+' 休整','',g.s.hp===100)}</div>`)}
@@ -111,7 +111,7 @@ function submit(){
  if(a===2){due=g.day+S.vals[3]+(correct?0:2);g.recv.push({day:due,value:earned});g.recv.sort((x,y)=>x.day-y.day)}
  else g.cash+=earned
  apply(benefit)
- const r={id:g.task,stars,correct,earned,days,due,benefit,cost:S.cost,quiz:w.quiz,net:g.cash-before,fit:S.perfect,values:S.goal.map(q=>q.n),metrics:S.goal.map(q=>q.name+' '+(q.name==='测试时段'?periods[w.period]:q.n+q.unit))}
+ const r={id:g.task,stars,correct,earned,days,due,retries:w.tries,...(a===0?{route:w.route.slice()}:{params:w.v.slice()}),benefit,cost:S.cost,quiz:w.quiz,net:g.cash-before,fit:S.perfect,values:S.goal.map(q=>q.n),metrics:S.goal.map(q=>q.name+' '+(q.name==='测试时段'?periods[w.period]:q.n+q.unit))}
  g.record.push(r);log('完成「'+job()[0]+'」 '+rating(stars)+'，支出 '+cash(S.cost)+(a===2?'，应收 ':'，收入 ')+cash(earned))
  g.phase='result';route();chord(stars===3?[60,64,67,72,76]:[55,60,64])
 }
@@ -124,7 +124,7 @@ function report(r,past=false){
  <p class="hint">${r.fit?'目标全部达成。':'团队协助整改，延后 1 天交付，按折扣结算。'} ${a===1?'回退预案与参数记录已归档。':''}</p>
  <div class="pay"><div><small>工期 / 支出</small><b>${r.days} 天 · ${cash(r.cost)}</b></div><div><small>${r.due?'第 '+r.due+' 天应收':'报酬已到账'}</small><b class="G">${cash(r.earned)}</b></div></div>
  <p class="hint">${esc(delta(r.benefit))}</p>
- ${past?b('close','关闭','hot'):b('after','继续 '+I('next'),'go hot')}`
+ ${!past?earnedLine():''}${past?b('close','关闭','hot'):b('after','继续 '+I('next'),'go hot')}`
 }
 function phaseBox(){
  if(g.phase==='result'){box('工单结算',report(g.record.at(-1)),true);return}
@@ -171,7 +171,7 @@ function examPage(hint=''){
 }
 function sit(i){
  let q=exam[g.quizStep]
- if(+i!==q[2]){apply({day:1});log('认证补考，延后一天。');save();examPage(q[3]+' 再试一次。');return}
+ if(+i!==q[2]){g.retakes++;apply({day:1});log('认证补考，延后一天。');save();examPage(q[3]+' 再试一次。');return}
  g.quizStep++;chord([60,67,72])
  if(g.quizStep===3){g.cert=true;apply({tech:6,rep:4});log('取得无线优化认证。');g.phase='gate';route()}
  else{save();examPage()}
@@ -190,12 +190,12 @@ function endingPage(){
  <h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p>
  <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成工单</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
  ${statBars()}
- <div class="row">${b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
+ <div class="row">${b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
  scrollTopNow()
 }
 Object.assign(A,{
  tab:t=>{if(t==='net')beforeView=false;desk(t)},rest,restYes:resting,question,answer,submit,after,decision,exam:sit,
- train:i=>{let [t,k,v,p]=perk[+i];if(g.w.trained||g.s.hp<5||g.cash<p)return;g.w.trained=true;apply({day:1,cash:-p,hp:-4,[k]:v});log(t+'，'+stats[k]+' +'+v);save();desk('profile');toast(stats[k]+' +'+v)},
+ train:i=>{let [t,k,v,p]=perk[+i];if(g.w.trained||g.s.hp<5||g.cash<p)return;g.w.trained=true;g.lessons[+i]++;apply({day:1,cash:-p,hp:-4,[k]:v});log(t+'，'+stats[k]+' +'+v);save();desk('profile');toast(stats[k]+' +'+v)},
  view:i=>box('工单复盘',report(g.record[+i],true)),
  collect:()=>ask('催收应收款','花 1 天跟进结算，消耗 2 点客户关系，最近一笔应收的到账日期提前 2 天。','collected','联系财务'),
  collected:()=>{if(!g.recv.length)return;g.recv[0].day-=2;apply({rel:-2,day:1});log('联系财务核对发票，跟进回款。');save();closeBox();desk('fin')},

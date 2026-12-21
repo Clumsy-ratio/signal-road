@@ -2,6 +2,13 @@ const $=s=>document.querySelector(s),root=$('#root'),dialog=$('#dialogs')
 const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),fmt=n=>Math.round(n).toLocaleString('zh-CN'),cash=n=>'¥'+fmt(n),pad=n=>String(n).padStart(2,'0')
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
+ trophy:'M6 3H18V8C18 17 6 17 6 8ZM6 5H2V7Q2 12 8 12M18 5H22V7Q22 12 16 12M12 15V19M7 21H17M9 19H15',
+ globe:'M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2Z',
+ bridge:'M2 17H22M6 21V4M18 21V4M2 14Q6 10 6 6Q12 18 18 6Q19 10 22 14M10 12V17M14 12V17',
+ team:'M12 12A4 4 0 1 0 12 4A4 4 0 1 0 12 12M5 21V19Q5 15 12 15T19 19V21M19 4Q24 8 19 11M5 4Q0 8 5 11',
+ route:'M8 6A3 3 0 1 1 2 6A3 3 0 1 1 8 6H18Q24 9 18 12H6Q0 15 6 18H16M16 18A3 3 0 1 0 22 18A3 3 0 1 0 16 18',
+ tune:'M3 6H9M13 6H21M3 12H14M18 12H21M3 18H6M10 18H21M9 4H13V8H9ZM14 10H18V14H14ZM6 16H10V20H6Z',
+ star:'M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z',
 play:'M6 4v16l14-8Z',next:'M4 12h16M13 5l7 7-7 7',more:'m5 5 7 7-7 7m8-14 7 7-7 7',
 pause:'M8 5v14M16 5v14',audio:'M3 10h4l5-5v14l-5-5H3z M16 8q4 4 0 8m3-11q7 7 0 14',mute:'M3 10h4l5-5v14l-5-5H3zM16 9l6 6m-6 0 6-6',
 full:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5',close:'m6 6 12 12M6 18 18 6',
@@ -27,18 +34,40 @@ function get(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch(e)
 function put(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){canSave=false;return false}}
 let pref={sound:false,auto:true,speed:1,reduce:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...get('-config',{})}
 let gallery=get('-movies',[]);if(!Array.isArray(gallery))gallery=[];else gallery=gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16)
-function save(){if(g)put('',g);put('-movies',gallery);if(g)window.queueRoadSave?.()}
+let newMedals=[]
+function persist(){if(g)put('',g);put('-movies',gallery);if(g)window.queueRoadSave?.()}
+function save(){
+ newMedals=g?BadgeBook.update(g,gallery):[]
+ persist()
+ if(newMedals.length)announceMedals(newMedals)
+}
+function restoreHonors(){
+ if(!g)return
+ const old=JSON.stringify(g.honors),added=BadgeBook.update(g,gallery,true)
+ newMedals=[]
+ if(old!==JSON.stringify(g.honors))persist()
+ if(added.length)toast('已根据存档补记 '+added.length+' 项成就')
+}
+function loadCareer(data){
+ const earlier=g?.honors
+ gallery=BadgeBook.union(gallery,data.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16))
+ g=data.game
+ g.honors=BadgeBook.merge(g.honors,earlier)
+ const added=BadgeBook.update(g,gallery,true)
+ route()
+ toast('已载入生涯'+(added.length?' · 补记 '+added.length+' 项成就':''))
+}
 function unlock(id){if(!gallery.includes(id)){gallery.push(id);put('-movies',gallery)}}
 function boot(initial){
  const old=initial===undefined?get('',null):initial;try{if(valid(old))g=old}catch(e){}
  if(!old)put('-config',pref)
- home();startFX()
+ restoreHonors();home();startFX()
  if(old&&!g)toast('旧进度无法识别，可在设置中导入备份。')
 }
 const act=()=>Math.floor(g.task/3),job=()=>jobs[g.task]
 function newGame(){
  locationIndex=2;beforeView=false
- g={version:1,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
+ g={version:1,honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
  g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一把车钥匙。')
  save();route()
 }
@@ -60,9 +89,10 @@ function home(){
  <div class="stack menu">
  ${b(current?'resume':'new',I('play')+(current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
+ ${honorEntry()}
  ${current?`<div class="resume">第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">17:42</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}江城 · 滨江新区 <span class="mono">v1.1.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -107,7 +137,7 @@ function settings(){
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- <hr><div class="label">SAVE DATA</div><h3>${g?'第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.1.0</div><h3>${g?'第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
@@ -115,7 +145,7 @@ function settings(){
 }
 function manual(){
  box('工程手册',`<p>你是刚入行的林川。跟着橙色按钮推进，完成 4 幕共 12 份工单。每单最多获 3 星，实操目标全部达标且报告判断正确即可满星。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
- <h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
+ <h3>成就与称号</h3><p>标题页和工作台可查看 30 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p><h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
  <h3>Ⅱ　后台优化</h3><p>对照红色指标调整参数，绿色表示达到本单目标。A3 偏置和触发时长影响切换时机。PRB 利用率反映资源占用。电调可以远程操作，机械调整需要现场配合。改动超出窗口会增加成本。</p>
  <h3>Ⅲ　带队交付</h3><p>调配自有队、分包队和抽检比例。覆盖工期、质量和利润三个目标。支出先垫付，验收后产生应收款，账期到了才入账。现金不足时自动申请周转，后续来款优先偿还。第三幕末完成认证考试即可晋升。</p>
  <h3>Ⅳ　规划与答辩</h3><p>为覆盖、容量、室内与本地团队分配投资，平衡预算与需求。职业履历会开启不同去向。每份工单前可做一次专项训练。休整会消耗天数与经费。</p>
@@ -131,17 +161,17 @@ let staged=null
 $('#restore').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value=''
  try{if(file.size>700000)throw 0;const d=JSON.parse(await file.text());if(!valid(d.game)||!Array.isArray(d.gallery))throw 0
- staged=d;ask('载入存档','导入第 '+d.game.day+' 天的记录将覆盖当前生涯，已解锁的剧情会保留。','load','确认载入','settings')
+ staged=d;ask('载入存档','导入第 '+d.game.day+' 天的记录将覆盖当前生涯，已获得的成就与剧情会合并保留。','load','确认载入','settings')
  }catch{toast('无法读取，请选择本游戏导出的 JSON 存档')}
 }
-const A={close:closeBox,home,settings,manual,gallery:galleryPage,resume:route,new:()=>g?ask('开始新的生涯','新进度会替换现有生涯。已解锁的剧情会保留，需要的话请先在设置中导出存档。','fresh','重新开始'):newGame(),fresh:newGame,
+const A={close:closeBox,home,settings,manual,gallery:galleryPage,resume:route,new:()=>g?ask('开始新的生涯','新进度会替换现有生涯。已解锁的剧情、成就和跨生涯收集会保留。本局未达成的单局进度将重置。','fresh','重新开始'):newGame(),fresh:newGame,
  audio:()=>{pref.sound=!pref.sound;if(pref.sound){audioInit();chord()}else if(audioCtx)audioCtx.suspend().catch(()=>{});put('-config',pref);document.querySelectorAll('[data-act="audio"]').forEach(el=>{let k=pref.sound?'audio':'mute';el.innerHTML=I(k)+(el.closest('.box')?(pref.sound?'开启':'关闭'):'');el.title=el.ariaLabel=pref.sound?'关闭声音':'开启声音'})},
  full:async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('当前窗口暂不支持全屏')}},
  motion:()=>{pref.reduce=!pref.reduce;document.documentElement.classList.toggle('stillMode',pref.reduce);put('-config',pref);settings()},
  auto:()=>{pref.auto=!pref.auto;put('-config',pref);settings()},
  speed:()=>{pref.speed=pref.speed===1?2:1;put('-config',pref);settings()},
  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:g,gallery})],{type:'application/json'}));a.download='信号之路-第'+g.day+'天.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('已请求下载存档，请在下载列表中确认')},
- import:()=>$('#restore').click(),load:()=>{if(!staged)return;g=staged.game;gallery=[...new Set(gallery.concat(staged.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<=16)))];staged=null;route();toast('已载入生涯')},
+ import:()=>$('#restore').click(),load:()=>{if(!staged)return;loadCareer(staged);staged=null},
  replay:i=>play(+i,true)}
 document.addEventListener('click',e=>{
  const element=e.target.closest('button[data-act]')
@@ -152,6 +182,7 @@ document.addEventListener('click',e=>{
  if(Object.hasOwn(A,k))A[k](...v)
 })
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('.medalDetail')){A.bookBack();return}
  if(e.key==='Escape'&&$('.backdrop[data-stay="0"]')){closeBox();return}
  if(dialog.innerHTML||e.repeat)return
  if(mode==='film'&&[' ','ArrowRight','Enter'].includes(e.key)&&(!e.target.closest('button')||e.key!=='Enter')){e.preventDefault();advance()}

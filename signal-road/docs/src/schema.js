@@ -10,6 +10,15 @@ const design=[['低频广覆盖',' 组',0,6,1],['中频容量层',' 组',0,6,1],
 function valid(d){
  const int=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
  if(!d||!int(d.task,0,11)||!Array.isArray(d.record)||!Array.isArray(d.w?.v))return false
+ if(d.honors!==undefined&&!(typeof module!=='undefined'?require('./badges.js'):BadgeBook).validState(d.honors))return false
+ if(d.retakes!==undefined&&!int(d.retakes,0,1000000))return false
+ if(d.lessons!==undefined&&(!Array.isArray(d.lessons)||d.lessons.length!==4||!d.lessons.every(n=>int(n,0,12))))return false
+ for(const row of d.record){
+  if(!row)return false
+  if(row.retries!==undefined&&!int(row.retries,0,1e4))return false
+  if(row.route!==undefined&&(!Array.isArray(row.route)||row.route.length!==3||new Set(row.route).size!==3||!row.route.every(n=>int(n,0,5))))return false
+  if(row.params!==undefined&&(!Array.isArray(row.params)||row.params.length>4||!row.params.every(n=>int(n,-5,500))))return false
+ }
  const part=Math.floor(d.task/3)
  const rules=part===1?tuning[d.task-3]:part===2?scheme:part===3?design:[]
  if(d.w.v.length!==rules.length||!rules.every((r,j)=>int(d.w.v[j],r[2],r[3])&&(d.w.v[j]-r[2])%(r[5]||1)===0))return false
