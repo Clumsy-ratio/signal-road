@@ -1,0 +1,24 @@
+// Shared by the offline game, GitHub Pages and the save API.
+const stats={tech:'技术能力',field:'现场经验',ops:'后台分析',pm:'项目管理',rel:'客户关系',rep:'公司声望',hp:'健康',team:'团队口碑',inf:'行业影响'}
+const tuning=[
+[['A3 偏置','dB',0,6,5],['触发时长','ms',80,480,400,80],['补全双向邻区','',0,1,0]],
+[['电下倾角','°',2,10,8],['发射功率变化','dB',-2,5,0],['机械下倾变化','°',-2,2,0]],
+[['分流比例','%',0,60,0,5],['备用载波','',0,1,0],['排查并清除干扰源','',0,1,0]],
+]
+const scheme=[['自有测试队',' 队',1,4,2],['分包队',' 队',0,4,0],['抽检比例','%',10,100,20,10]]
+const design=[['低频广覆盖',' 组',0,6,1],['中频容量层',' 组',0,6,1],['室内补点',' 组',0,5,1],['本地培训',' 期',0,5,1]]
+function valid(d){
+ const int=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
+ if(!d||!int(d.task,0,11)||!Array.isArray(d.record)||!Array.isArray(d.w?.v))return false
+ const part=Math.floor(d.task/3)
+ const rules=part===1?tuning[d.task-3]:part===2?scheme:part===3?design:[]
+ if(d.w.v.length!==rules.length||!rules.every((r,j)=>int(d.w.v[j],r[2],r[3])&&(d.w.v[j]-r[2])%(r[5]||1)===0))return false
+ if(d.phase==='gate'&&![2,5,8].includes(d.task)||d.phase==='exam'&&(d.task!==8||!int(d.quizStep,0,2))||['select','end'].includes(d.phase)&&d.task!==11)return false
+ if(d.record.length!==d.task+(['show','work'].includes(d.phase)?0:1))return false
+ if(!Array.isArray(d.w.route)||new Set(d.w.route).size!==d.w.route.length||part===0&&d.w.scanned&&d.w.route.length!==3)return false
+ if(!d.record.every((r,i)=>r&&r.id===i&&int(r.due,0,1e7)&&int(r.days,1,500)&&int(r.earned,0,1e7)&&int(r.cost,0,1e7)&&r.benefit&&Object.values(r.benefit).every(Number.isFinite)&&Array.isArray(r.metrics)&&r.metrics.every(x=>typeof x==='string')&&(!r.values||Array.isArray(r.values)&&r.values.every(Number.isFinite))))return false
+ if(!Array.isArray(d.decisions)||!d.decisions.every(x=>typeof x==='string'))return false
+ return d?.version===1&&int(d.task,0,11)&&int(d.day,1,1000000)&&int(d.cash,-1e8,1e9)&&int(d.debt,0,1e8)&&int(d.contract,0,2)&&['show','work','result','event','gate','exam','select','end'].includes(d.phase)&&Object.keys(stats).every(k=>int(d.s?.[k],0,100))&&Array.isArray(d.recv)&&d.recv.every(x=>int(x.day,0,1e7)&&int(x.value,1,1e8))&&Array.isArray(d.log)&&d.log.every(x=>typeof x==='string')&&Array.isArray(d.record)&&d.record.length<=12&&d.record.every(x=>int(x.id,0,11)&&int(x.stars,1,3))&&Array.isArray(d.past)&&Array.isArray(d.extra)&&Array.isArray(d.decisions)&&d.w&&Array.isArray(d.w.route)&&d.w.route.every(x=>int(x,0,5))&&d.w.route.length<=3&&Array.isArray(d.w.v)&&d.w.v.every(x=>int(x,-5,500))&&int(d.w.period,0,2)&&int(d.w.quiz,-1,2)&&int(d.w.tries,0,1e4)&&int(d.event,0,2)&&int(d.ending,-1,4)&&(!(d.phase==='result')||d.record.length>0)&&(!(d.phase==='end')||d.ending>=0)
+}
+
+if(typeof module!=='undefined')module.exports=valid

@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;padding:4vh 7vw;color:#f6f4ef;background:#0b1627;font:15px/1.6 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#061222bb,transparent 75%),linear-gradient(0deg,#091525bb,transparent 65%),url(/cover.webp) 67% center/cover}
+header,.line{display:flex;gap:12px;align-items:center}
+header{font:italic 800 16px Arial;letter-spacing:3px}header span{font:500 14px sans-serif;letter-spacing:2px;border-left:1px solid #ffffff80;padding-left:16px}
+main{width:min(430px,100%);padding-top:clamp(20px,7vh,100px)}
+.identity p{margin:0 0 5px;color:#ffc489;letter-spacing:4px;font-weight:bold;text-shadow:0 2px 5px #122035}
+h1{font-size:clamp(44px,5vw,78px);letter-spacing:4px;line-height:1;margin:0 0 25px;font-style:italic;text-shadow:0 5px 12px #0c192b}
+#card{background:#09192be8;border:1px solid #abccee55;border-radius:14px;padding:clamp(17px,4vw,27px);backdrop-filter:blur(18px);box-shadow:0 22px 52px #07111e40}
+h2{font-size:22px;line-height:1.4;margin:0 0 8px}p{margin:8px 0 16px;color:#bfccdd;font-size:14px}label{display:block;margin-top:13px;color:#ceddea;font-size:14px}
+button,input,a{display:block;width:100%;font:inherit;border:1px solid #577089;border-radius:6px;color:inherit;background:#0b1a2e;padding:11px 13px}
+input{margin-top:6px}
+button,a{font-weight:650;cursor:pointer;text-decoration:none;text-align:center;margin-top:15px;background:#263c51}
+button:hover,a:hover{filter:brightness(1.16)}
+button:disabled{opacity:.6;cursor:wait}
+.hot{background:linear-gradient(100deg,#ffbd6c,#ff902e);border-color:#ffc678;color:#151d27}
+.light{background:none;border:0;font-size:14px;color:#ffbe79;padding:5px 0}
+.line{justify-content:space-between}.line button{width:auto;flex:none;margin:0 0 8px;font-size:13px;padding:6px 10px}
+#message{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;border:1px solid #db9566;padding:12px 18px;border-radius:6px;background:#102036;color:#ffd49f;z-index:3}
+.board{max-height:275px;overflow:auto}.board .line{padding:10px 2px;border-bottom:1px solid #ffffff20;font-size:14px}.board b{overflow-wrap:anywhere}.board small{white-space:nowrap;color:#ffbe75}
+.row{display:flex;gap:8px}.row button{font-size:14px;padding:10px 5px}
+#card h2{overflow-wrap:anywhere}
+@media(max-width:570px){body{padding:22px 5vw 35px}main{padding-top:9vh}.identity p{font-size:12px}header{font-size:14px}header span{font-size:12px}#card{padding:18px}}
