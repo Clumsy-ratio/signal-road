@@ -58,14 +58,14 @@ async function main(){
  check(!tree.truncated&&files.length===3&&files.every(x=>x.mode==='100644'&&x.type==='blob'&&['docs/index.html','docs/RIGHTS.txt','docs/.nojekyll'].includes(x.path)),'发布目录已变化，请检查 main 分支的 docs 内容。');
  const index=files.find(x=>x.path==='docs/index.html');
  const single=tree.tree.find(x=>x.path==='signal-road/单机版/信号之路_网优工程师.html');
- check(single&&index.sha!==single.sha,'请分别打包三章试玩版和十章本体。');
+ check(single&&index.sha===single.sha,'十章网页版与单机版不一致。');
  const actual=api(base+'/git/blobs/'+index.sha);
  const bytes=Buffer.from(actual.content,'base64');
  check(blob(bytes)===index.sha&&bytes.includes('<title>信号之路：网优工程师</title>'),'远端游戏文件核对失败。');
  const full=Buffer.from(api(base+'/git/blobs/'+single.sha).content,'base64');
  const version=data=>data.toString().match(/<meta name="game-version" content="([^"]+)">/)?.[1];
  check(blob(full)===single.sha&&version(bytes)&&version(full)===version(bytes),'两版本的文件或版本号不一致。');
- check(bytes.includes('const DEMO=true')&&!bytes.includes('// FULL_EDITION')&&full.includes('const DEMO=false')&&full.includes('// FULL_EDITION'),'版本标记不符，请重新打包。');
+ check(full.includes('const DEMO=false')&&full.includes('// FULL_EDITION'),'版本标记不符，请重新打包。');
  console.log('已核对 '+repo.full_name+' 版本 '+head.sha.slice(0,8)+'。仓库为'+(repo.private?'私有':'公开')+'。');
  let pages=api(base+'/pages','GET',null,true);
  if(!pages){

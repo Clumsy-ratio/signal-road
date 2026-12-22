@@ -9,10 +9,10 @@
 | 版本 | 启动入口 | 使用方式 |
 | --- | --- | --- |
 | A 私人版 | `node server/server.cjs private` | 本机默认用 8787 端口。只有站主能登录，账号和进度独立保存 |
-| B 公开试玩 | [三章试玩](../docs/index.html) | GitHub Pages 部署仓库顶层 `/docs`。免登录，浏览器本地存档，支持手动导入导出 |
+| B 公开游玩 | [十章网页版](../docs/index.html) | GitHub Pages 部署仓库顶层 `/docs`。免登录，浏览器本地存档，支持手动导入导出 |
 | C 完整在线版 | `node server/server.cjs online` | 本机默认用 8788 端口。账号注册、多端存档、排行榜及管理后台 |
 
-v1.3.0 中，A、C 和单机版是十章本体，包括 4 幕剧情、12 张主线工单、200 张专项工单、12 个随机事件、24 段过场和 12 种结局。B 仅开放前三章、60 张专项工单及网络安全考试。默认关闭音乐，点右上角可开启。过场支持手动翻页、自动、倍速、跳过与回放。
+v1.3.1 起，A、B、C 和单机版是十章本体，包括 4 幕剧情、12 张主线工单、200 张专项工单、12 个随机事件、24 段过场和 12 种结局。默认关闭音乐，点右上角可开启。过场支持手动翻页、自动、倍速、跳过与回放。
 
 | 幕 | 职位 | 操作 |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ v1.3.0 中，A、C 和单机版是十章本体，包括 4 幕剧情、12 张主�
 
 GitHub 仓库 Settings → Pages 选择 Deploy from a branch、`main` 分支和仓库顶层 `/docs`，保存后即可从 Pages 读取网址。后续推送该分支的站点文件会触发重新发布。公开试玩不请求账号 API，进度保存在当前浏览器。移动文件、清理缓存或更换设备前，建议从设置中导出 JSON 存档。
 
-本地可直接用浏览器打开完整源码版 `docs/index.html`，请保留其目录结构。在 `signal-road` 目录运行 `node tools/offline.cjs` 可生成临时单文件 `build/signal-road.html`。正式发布前运行 `node tools/release.cjs` 会分别生成单机版和仅含前三章工单的 Pages 首页。在 A 或 C 的游戏内打开设置，即可导入 B 版的 JSON 存档。
+本地可直接用浏览器打开完整源码版 `docs/index.html`，请保留其目录结构。在 `signal-road` 目录运行 `node tools/offline.cjs` 可生成临时单文件 `build/signal-road.html`。正式发布前运行 `node tools/release.cjs` 会同步生成内容相同的十章单机版和 Pages 首页。在 A 或 C 的游戏内打开设置，即可导入 B 版的 JSON 存档。
 
 ## 私人版与完整版
 
