@@ -7,6 +7,8 @@ const {once}=require('node:events');
 const {randomBytes}=require('node:crypto');
 const badges=require('../docs/src/badges.js');
 const {openGame}=require('../server/server.cjs');
+const finish=require('../docs/src/finish.js');
+const clear=require('./check.cjs');
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'road-test-'));
 const password=randomBytes(20).toString('hex');
 const snapshot={game:{version:1,task:0,day:2,phase:'result',s:{tech:13,field:15,ops:1,pm:2,rel:20,rep:15,hp:89,team:15,inf:0},cash:3512,debt:0,
@@ -73,6 +75,8 @@ async function test(mode){
    await client('/api/save',otherDevice,{...write,rev:1},409);
    const player={name:'实习工程师',password};
    if(mode==='private'){
+      await client('/api/clears',a,null,403);
+      await client('/api/clears',a,{uid,action:'post'},403);
       await client('/api/register','',player,403);
       await client('/api/ranking',a,{uid,enabled:true},403);
    }else{
@@ -85,12 +89,48 @@ async function test(mode){
       assert.equal((await client('/api/state',a)).data.ranks.length,0);
       await client('/api/ranking',b,{uid:s.user.uid,enabled:true});
       assert.equal((await client('/api/state',a)).data.ranks[0].stars,3);
+      // Use the real completed game from the full career test, plus a slower finish.
+      const url='/api/clears?division=0';
+      const post={action:'post',uid,alias:'江城队',rev:2};
+      await client(url,'',null,401);
+      await client(url,a,post,400);
+      await client(url,b,post,403);
+      await client('/api/clears?division=8',a,null,400);
+      assert.equal((await client(url,a)).data.count,0);
+      const slower=structuredClone(clear);slower.game.day+=7;
+      const id=s.user.uid,second={uid:id,action:'post',alias:'长桥队',rev:2};
+      await client('/api/save',b,{uid:id,rev:1,data:slower});
+      assert.equal((await client(url,a)).data.count,0); // no automatic disclosure
+      assert.equal((await client(url,b,second)).data.mine.place,1);
+      await client('/api/save',a,{uid,rev:2,data:clear});
+      await client(url,a,post,409);
+      post.rev=3;
+      await client(url,a,{...post,alias:'<img>'},400);
+      await client('/api/clears?division=1',a,post,400);
+      const high=(await client(url,a,{...post,stars:9999,days:1})).data;
+      assert.deepEqual([high.mine.place,high.mine.stars,high.mine.days,high.count],[1,36,clear.game.day,2]);
+      const low=(await client(url,b)).data;
+      assert.equal(low.mine.place,2);
+      assert.equal((await client(url,otherDevice)).data.mine.place,1);
+      assert.deepEqual(low.rows.map(x=>x.alias),['江城队','长桥队']);
+      assert(!JSON.stringify(low).includes(uid));assert(!JSON.stringify(low).includes('snapshot'));
+      assert(!(await client(url,a,post)).data.changed); // do not move a tie
+      await client('/api/save',a,{uid,rev:3,data:slower});
+      assert(!(await client(url,a,{...post,rev:4})).data.changed);
+      await client('/api/save',a,{uid,rev:4,data:upgraded}); // new career
+      assert.equal((await client(url,a)).data.mine.days,clear.game.day);
+      assert.equal((await client('/api/clears?division=1',a)).data.count,0);
       await client('/api/signup',a,{uid,enabled:false});
       await client('/api/register','',{name:'新员工',password},403);
       await client('/api/member',a,{uid,target:s.user.uid,enabled:false});
       await client('/api/save',b,null,401);
+      assert.equal((await client(url,a)).data.count,1);
       await client('/api/member',a,{uid,target:s.user.uid,enabled:true});
-      await client('/api/login','',player);
+      const again=(await client('/api/login','',player)).cookie;
+      assert.equal((await client(url,a)).data.count,2);
+      assert.equal((await client(url,again,{uid:id,action:'remove'})).data.count,1);
+      assert.equal((await client(url,again)).data.mine,null);
+      console.log('Two accounts: cross-reading, opt-in, tie, slower retry, opt-out, moderation and new career OK');
    }
    await client('/api/logout',a,{uid});
    await client('/api/save',a,null,401);
@@ -98,7 +138,64 @@ async function test(mode){
    assert(!instance.setup);
    const newCookie=(await client('/api/login','',admin)).cookie;
    assert.deepEqual((await client('/api/save',newCookie)).data.data,upgraded);
+   if(mode==='online'){
+     const board=(await client('/api/clears',newCookie)).data;
+     assert.equal(board.mine.stars,36);assert.equal(board.count,1);
+     console.log('Best result survived database restart');
+   }
    console.log(mode,'OK');
  }finally{await close()}
 }
-(async()=>{try{await test('private');await test('online')}finally{fs.rmSync(folder,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{try{await test('private');await test('online');await testPublic()}finally{fs.rmSync(folder,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Exercise the exact Worker request handler with SQLite using a small D1 adapter.
+async function testPublic(){
+ const {handle,GAME}=await import('../server/public-board/service.mjs');
+ const {DatabaseSync}=require('node:sqlite');
+ const db=new DatabaseSync(':memory:');
+ db.exec(fs.readFileSync(path.resolve(__dirname,'../server/public-board/0000_remarkable_shadow_king.sql'),'utf8'));
+ const adapter={prepare(sql){const s=db.prepare(sql);return {bind(...args){return {
+   run:()=>({meta:s.run(...args)}),all:()=>({results:s.all(...args)}),first:()=>s.get(...args)
+ }}}}};
+ async function send(body=null,group=0,status=200,origin=GAME){
+   const headers={origin,'content-type':'text/plain;charset=UTF-8'};
+   const req=new Request('https://board.test/api/clears?division='+group,{headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+   const r=await handle(req,adapter,finish);
+   const result=await r.json();
+   assert.equal(r.status,status,JSON.stringify(result).slice(0,240));
+   assert.equal(r.headers.get('access-control-allow-origin'),origin===GAME?GAME:null);
+   return result;
+ }
+ try{
+  const key=()=>randomBytes(32).toString('hex');
+  const proof=finish.proof(clear.game);
+  const a={alias:'西区',key:key(),action:'post',proof};
+  const b={alias:'江畔',key:key(),action:'post',proof:{...proof,days:proof.days+5}};
+  await send(a,0,403,'https://unrelated.test');
+  await send({...a,key:''},0,400);
+  await send({...a,alias:'<script>'},0,400);
+  await send({...a,proof:{...proof,jobs:proof.jobs.slice(1)}},0,400);
+  await send({...a,proof:{...proof,days:2}},0,400);
+  await send({...a,proof:{...proof,certs:[8,3,8]}},0,400);
+  await send({...a,proof:{...proof,division:2,cases:199}},2,400);
+  const fake=structuredClone(a);fake.proof.jobs[0][1]=0;
+  await send(fake,0,400);
+  await send({...a,extra:'z'.repeat(4200)},0,400);
+  assert.equal((await send()).count,0);
+  assert.equal((await send(b)).mine.place,1);
+  assert.equal((await send(a)).mine.place,1);
+  assert.equal((await send({action:'read',key:b.key})).mine.place,2);
+  assert.equal((await send({...a,proof:b.proof})).changed,false);
+  const shown=await send();
+  assert(!shown.mine);assert.equal(shown.count,2);
+  assert(!JSON.stringify(shown).includes(a.key));assert(!JSON.stringify(shown).includes('owner'));
+  assert.equal((await send(null,2)).count,0);
+  assert.equal((await send({action:'remove',key:key()})).count,2);
+  for(let i=0;i<52;i++)db.prepare(finish.upsert).run(key(),0,'测试'+i,36,12,proof.days+1,4,i);
+  const outside=await send({action:'read',key:b.key});
+  assert.equal(outside.count,54);assert.equal(outside.rows.length,50);assert.equal(outside.mine.place,54);
+  assert.equal((await send({action:'remove',key:a.key})).count,53);
+  assert.equal((await send({action:'read',key:b.key})).mine.place,53);
+  console.log('Public API: two guests, scoring, separate groups, summary validation, own rank outside top 50 and withdrawal OK');
+ }finally{db.close()}
+}

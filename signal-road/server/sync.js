@@ -42,6 +42,12 @@
    await sending;
    if(!conflict&&dirty&&ticket!==sequence)await flush();
  }
+ window.syncForRanking=async()=>{
+   await flush();
+   while(sending)await sending;
+   if(conflict||dirty)throw Error('请先在账户中心完成存档同步，再提交成绩。');
+   return revision;
+ };
  function applyCopy(data){
    gallery=data?.gallery||[];g=data?.game||null;
    put('',g);put('-movies',gallery);setClean();

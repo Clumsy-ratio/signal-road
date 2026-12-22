@@ -190,6 +190,7 @@ function endingPage(){
  <div class="wrap"><div class="epilogue"><div class="label">CAREER COMPLETE　/　${pad(g.ending+1)}</div>
  <div class="row"><span class="chip">${displayName()} · ${difficulty()}</span></div><h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p><div class="notice">${endingReason()}</div>${g.ending===PORTAL?b("realm","信号之路 Ⅱ · 试玩第零号小区 "+I("next"),"hot go"):""}
  <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成主线</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
+ <div class="finishEntry"><span>${I('flag')} 十章通关　·　${FinishRules.divisions[FinishRules.division(g)]}</span>${b('ranking',I('chart')+'通关排行榜','hot')}</div>
  ${statBars()}${expeditionStats()}
  <div class="row">${b('atlas','查看地图')+b('inbox','分析工单')+b('dispatch',I('file')+'补完专项 '+totalCases()+' / 200')+b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
  scrollTopNow()

@@ -22,3 +22,5 @@ button:disabled{opacity:.6;cursor:wait}
 .row{display:flex;gap:8px}.row button{font-size:14px;padding:10px 5px}
 #card h2{overflow-wrap:anywhere}
 @media(max-width:570px){body{padding:22px 5vw 35px}main{padding-top:9vh}.identity p{font-size:12px}header{font-size:14px}header span{font-size:12px}#card{padding:18px}}
+.divisions{gap:5px;margin-bottom:12px}.divisions button{padding:9px 1px;font-size:14px}.divisions+.board{margin-top:10px}
+@media(max-width:380px){.divisions{display:grid;grid-template-columns:1fr 1fr}}

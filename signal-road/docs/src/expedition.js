@@ -28,14 +28,14 @@ Object.assign(paths,{
  shop:'M3 11L5 4H19L21 11Q19 15 15 11Q12 15 9 11Q5 15 3 11M5 14V21H19V14M10 21V16H14V21',
  sound:'M3 8V16M8 4V20M13 6V18M18 9V15M22 11V13'
 })
-function travelPlan(km,stops,land,ride=journey().ride,kit=journey().kit){
+function travelPlan(km,stops,land,ride=journey().ride,kit=journey().kit,help=trust(0)){
  const r=rides[ride],sample=stops*devices[kit][2]
  // Urban parking and transfers can eliminate a car's advantage on a short survey.
  const speed=r[2]*(land===1?(ride===5?.95:.7):land===0&&ride>=3?.65:1)
  const transfer=ride>=3&&land===0?stops*6:ride>=3?3:0
  const travel=Math.ceil(60*km/speed)+transfer
  const cost=Math.round(r[3]+km*r[4])+stops*6
- const hp=Math.max(1,Math.ceil(km*r[5]*(land===1?1.25:1)+sample/12)-(trust(0)?2:0))
+ const hp=Math.max(1,Math.ceil(km*r[5]*(land===1?1.25:1)+sample/12)-(help?2:0))
  return {km,travel,sample,minutes:travel+sample,cost,hp,ride,kit}
 }
 function routePlan(){

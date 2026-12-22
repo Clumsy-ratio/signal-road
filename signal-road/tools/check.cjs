@@ -7,7 +7,7 @@ const files=[...original.matchAll(/<script src="\.\/(src\/\w+\.js)"><\/script>/g
 const originals=files.map(file=>read(file));
 const inlines=[...packaged.matchAll(/<script>\n'use strict';\n([\s\S]*?)\n<\/script>/g)].map(m=>m[1]);
 require('node:assert').deepEqual(inlines,originals);
-require('node:assert').equal(files.length,24);
+require('node:assert').equal(files.length,27);
 require('node:assert')(!packaged.includes('./art/')&&!packaged.includes('./src/'));
 const setup=`const assert=require('node:assert')
 const store=new Map()
@@ -26,6 +26,14 @@ vm.runInContext(setup,context);
 for (let i=0;i<files.length;i++)vm.runInContext("'use strict';\n"+originals[i],context,{filename:files[i]});
 const tests=`
 const strategies=[[0,1,2],[1,2,3],[2,4,5],[2,160,1],[4,2,0],[30,1,1],[3,0,50],[4,1,70],[4,1,90],[3,2,1,1],[2,3,3,3],[3,3,3,3]]
+let checkedFinishes=0,standardClear
+function verifyFinish(){
+ const score=FinishRules.score(FinishRules.proof(g))
+ assert(score,'Bad clear '+JSON.stringify(FinishRules.proof(g)))
+ assert.deepEqual([score.stars,score.checks,score.days,score.ending],[total(),rightReviews(),g.day,g.ending])
+ if(!standardClear&&score.division===0)standardClear=JSON.stringify({game:g,gallery})
+ checkedFinishes++
+}
 let testcount=0
 function snapshot(){
  const d=JSON.parse(JSON.stringify(g));assert(valid(d),'invalid save '+d.phase+' '+d.task);testcount++;g=d;
@@ -99,7 +107,7 @@ function testPlay(fail=false,contract=1,number=0){
  for(let i=0;i<ends.length;i++){
  if(opts[i]){
   futures.add(i);A.end(i);if(i===PORTAL){assert(!film);A.portalYes()}
-  advance();leaveFilm();snapshot();assert.equal(g.phase,'end');assert.equal(g.ending,i)
+  advance();leaveFilm();snapshot();assert.equal(g.phase,'end');assert.equal(g.ending,i);verifyFinish()
   if(i===PORTAL){
    A.realm();assert.equal(realmBoard(),false);A.crystal(0,1);A.crystal(1,1);A.crystal(1,1)
    A.crystal(1,0);A.crystal(2,0);assert.equal(realmBoard(),true);A.realmWin();assert(life().otherworld)
@@ -288,7 +296,7 @@ doChapters(3,12,strategies)
 assert.equal(totalCases(),200);assert.equal(g.phase,'select');assert(valid(g))
 assert.equal(trail().certs.join(','),'8,8,8')
 assert.equal(trail().office.filter(x=>x>=0).length,10)
-A.end(4);leaveFilm();assert.equal(g.phase,'end')
+A.end(4);leaveFilm();assert.equal(g.phase,'end');verifyFinish()
 A.dispatch();A.ch(0);solveCase(dispatches[1]);A.returnDesk();assert.equal(mode,'end')
 const invalidTrail=JSON.parse(JSON.stringify(g));invalidTrail.trail.marks.pop();assert(!valid(invalidTrail))
 newGame('轮班',false,false);leaveFilm()
@@ -328,10 +336,42 @@ assert.equal(journey().alerts.filter(x=>x>=0).length,22);assert(valid(g))
 for(let i=12;i<18;i++){
  assert(requirements()[i][0]);A.end(i)
  while(film)advance()
- assert.equal(g.ending,i);assert.equal(g.phase,'end')
+ assert.equal(g.ending,i);assert.equal(g.phase,'end');verifyFinish()
  assert(root.innerHTML.includes(ends[i][0]));assert(valid(g));A.rethink()
 }
 assert.equal(medalCount(),46);assert.equal(gallery.length,30)
 assert.equal(Array.from({length:30},(_,i)=>story(i).length-2).reduce((s,n)=>s+n,0),96)
 console.log('Verified 50 surveys and incident reports, 22 calls, 6 partners, shop, 18 endings, 46 medals and 96 shots')
 `,context);
+
+vm.runInContext(`
+assert.deepEqual(ends.map(x=>x[0]),FinishRules.endings)
+assert(checkedFinishes>40)
+console.log('Server scoring matched '+checkedFinishes+' real end screens')
+const immutable=JSON.stringify({g,gallery})
+function practice(){
+ A.learnPick(0,0);assert(dialog.innerHTML.includes('客流'))
+ A.learnPick(0,1);A.learnPoint(2);assert(dialog.innerHTML.includes('先去街口'))
+ A.learnPoint(0);A.learnReset();for(const n of [0,1,2])A.learnPoint(n)
+ A.learnRide(0);assert(dialog.innerHTML.includes('超出窗口'))
+ A.learnRide(3);assert(dialog.innerHTML.includes('超过经费'))
+ A.learnRide(1);A.learnSample(0);assert(dialog.innerHTML.includes('更小'))
+ A.learnSample(1);A.learnPick(4,0);A.learnPick(4,1)
+ A.learnPick(5,1);A.learnPick(5,0);A.learnPick(6,0);A.learnPick(6,2)
+ assert(dialog.innerHTML.includes('实训通过'));assert(get('-induction',false))
+}
+home();A.tutorial();practice();A.learnAgain();A.learnExit()
+assert.equal(JSON.stringify({g,gallery}),immutable)
+g=null;A.tutorial();practice();A.learnDone()
+assert(dialog.innerHTML.includes('入职登记'));assert.equal(g,null)
+newGame('入职演练',false,false,true);assert(!film);A.learnExit();assert(film);leaveFilm()
+const day1=JSON.stringify(g);A.tutorial();practice();A.learnDone()
+assert.equal(JSON.stringify(g),day1);assert.equal(mode,'desk')
+newGame('硬核新人',true,true,true);practice();A.learnDone();assert(film);leaveFilm()
+assert.equal(g.cash,1500);assert.equal(g.day,1);assert.equal(g.s.hp,100);assert.equal(g.record.length,0)
+assert(!FinishRules.score(FinishRules.proof(g)))
+assert.equal(FinishRules.division(g),3)
+A.ranking();assert(dialog.innerHTML.includes('离线'))
+console.log('Tutorial verified: first run, repeat, skip, hints, career isolation, offline ranking')
+`,context)
+module.exports=JSON.parse(vm.runInContext('standardClear',context))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="game-version" content="1.4.0">
+<meta name="game-version" content="1.5.0">
 <meta name="theme-color" content="#101c2c">
 <title>信号之路：网优工程师</title>
 <meta name="description" content="从江城路测员到无线架构师，规划测试路线、排查切换故障、带队验收。可在手机或电脑上游玩的中文单机游戏。">
@@ -585,6 +585,80 @@ button.go:disabled{opacity:.64}
 }
 @media(max-width:375px){.fieldActions button:last-child .ic{display:none}.storeGrid{grid-template-columns:1fr}}
 
+/* Chapter zero and completion board */
+.menu .onboard svg{color:#ffc37f}
+.lessonBody,.boardSelf,.clearEmpty,#clearBoard{font-size:16px}
+.lessonProgress{display:flex;gap:5px;margin:9px 0 14px}
+.lessonProgress i{background:#32465c;flex:1;height:5px;border-radius:4px}
+.lessonProgress .at{background:var(--gold)}.lessonProgress .ok{background:var(--teal)}
+.coach,.finishEntry{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.coach b,.lessonTrace,.learnFeedback,.boardLink{color:#ffbf79}
+.coach b{font-size:14px;letter-spacing:1px}
+.lessonBody .sceneSlice{max-height:172px}
+.lessonBody .option{padding-block:12px}
+.practiceMap{width:100%;aspect-ratio:2.5;min-height:168px;position:relative;border-radius:8px;overflow:hidden;margin-bottom:10px}
+.practiceMap>svg{width:100%;height:100%}
+.practiceMap>div{position:absolute;transform:translate(-50%,-50%)}
+.practiceMap button{white-space:nowrap;font-size:14px;gap:4px;padding:10px;background:#0e233a;border-color:#f5bd82;box-shadow:0 3px 12px #041427b3}
+.practiceMap button.on{background:#134740;border-color:var(--teal);color:#affbe9;opacity:1}
+.learnFeedback{margin:14px 0;font-size:15px}
+.learnFeedback:not(:empty){padding:9px 12px;background:#f1b57412;border-left:3px solid var(--gold)}
+.lessonTrace,.boardSelf{padding:12px 16px;background:#0d1c2f;border-radius:8px}
+.tripLesson{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tripLesson button{flex-direction:column;padding:14px 4px;gap:6px}
+.tripLesson button.on{border-color:var(--red)}
+.tripLesson .ic{font-size:24px;color:#89c7ff}
+.tripLesson strong{color:var(--gold);font-size:20px}
+.tripLesson small,.lessonBody small,.lessonBody .hint,#clearBoard .hint{font-size:14px}
+.sampleLesson>*{width:100%;display:grid;grid-template-columns:1fr 1.1fr 1fr .6fr;text-align:center;gap:4px;padding:13px 5px;margin:6px 0;font-variant-numeric:tabular-nums}
+.sampleLesson>div{color:#bad2e8;font-size:14px;padding-block:3px}
+.sampleLesson button{animation:rise .34s both}
+.sampleLesson button:nth-child(3){animation-delay:.16s}.sampleLesson button:nth-child(4){animation-delay:.32s}
+.finishEntry{justify-content:space-between;margin:15px 0;padding:12px 0;border-block:1px solid #718aa247;color:#ffe0ac;flex-wrap:wrap}
+.boardTop{margin-bottom:12px;color:var(--gold)}
+.divisionBar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.divisionBar button{padding:10px 2px;font-size:15px}
+.boardSelf{margin:12px 0;border-left:3px solid var(--teal);color:var(--teal)}
+.boardSelf .row{margin-top:9px}
+.boardSelf>div:first-child{color:var(--paper);font-size:15px}
+.rankRows{max-height:43vh;overflow:auto;margin:10px 0}
+.rankItem{display:grid;grid-template-columns:9% 1fr 27% 20%;align-items:center;padding:11px 8px;border-bottom:1px solid #42607980;font-variant-numeric:tabular-nums}
+.rankItem>span{overflow-wrap:anywhere}.rankItem>strong{font:700 1.15em var(--mono);color:var(--sub)}
+.rankItem>span:nth-last-child(-n+2){text-align:right}.rankItem:nth-child(-n+3)>strong{color:#ffc386}
+.rankItem small,.boardSelf small{display:block;font-size:14px}
+.rankItem.mine{background:#26645950;border-radius:6px}
+.rankItem em{margin-left:.6em;font-size:13px;color:var(--teal)}
+.clearEmpty{display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--sub);gap:6px;padding:28px 0}
+.clearEmpty svg{font-size:32px;color:var(--gold)}.clearEmpty b{font-size:18px;color:var(--paper)}
+.boardLink{display:inline-block;padding-block:7px;text-underline-offset:4px}
+@media(min-aspect-ratio:11/10) and (max-height:780px){
+ .homeMain .menu{margin-top:4vh;gap:8px}
+ .homeMain .pair button{height:42px}
+ .homeMain .titleBlock{width:88%}
+}
+@media(max-height:590px) and (orientation:landscape){
+ .home{min-height:370px}.homeMain{top:51%;width:min(80vw,760px);left:6%;display:flex;align-items:center;gap:5vw;transform:translateY(-50%);bottom:auto}
+ .homeMain .titleBlock{width:42%}.homeMain .menu{margin:0;width:54%;min-width:0;gap:6px}
+ .homeMain .pair button{height:36px;font-size:13px;padding-inline:2px;gap:4px;letter-spacing:0}
+ .homeMain .menu .big{height:42px}.homeMain .honorEntry{min-height:34px}
+ .lessonBody .sceneSlice{display:none}
+}
+@media(max-width:610px){
+ .practiceMap button{font-size:14px;padding:10px 6px}
+ .coach{gap:11px;align-items:flex-start}.coach .portrait{width:43px;margin-top:4px}
+ .lessonBody>.spread:last-child{gap:6px}.lessonBody>.spread:last-child small{flex:1}
+ .tripLesson{display:flex;flex-direction:column;gap:8px}
+ .tripLesson button{display:grid;grid-template-columns:28px 1fr 1fr;padding:10px 12px}
+ .tripLesson small{grid-column:1/-1;font-size:13px}.tripLesson small br{display:none}.tripLesson small br+*{margin-left:4px}
+ .tripLesson strong{font-size:17px}.lessonTrace{font-size:14px;padding:10px}
+ .sampleLesson>*,.rankItem,.divisionBar button,.boardSelf>div:first-child{font-size:14px}
+ .boardSelf{padding:10px}.rankItem{padding:10px 0;grid-template-columns:10% 1fr 28% 19%}
+ .rankItem small{font-size:12px}.divisionBar{gap:4px}.rankItem strong{font-size:14px}
+ .finishEntry button{width:100%}
+}
+@media(max-width:365px){.divisionBar{grid-template-columns:1fr 1fr}.sampleLesson>*{font-size:13px}}
+@media(max-height:600px) and (orientation:portrait){.home{min-height:575px}.homeMain .menu{gap:6px}.menu .pair button{height:39px}}
+
 </style>
 
 </head>
@@ -920,11 +994,12 @@ function boot(initial){
  if(old&&!g)toast('旧进度无法识别，可在设置中导入备份。')
 }
 const act=()=>Math.floor(g.task/3),job=()=>jobs[g.task]
-function newGame(name='林川',hard=false,all=false){
+function newGame(name='林川',hard=false,all=false,teach=false){
  locationIndex=2;beforeView=false
  g={version:1,journey:newJourney(),trail:freshTrail(all),life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
  g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一辆借来的自行车。')
- save();route()
+ save()
+ if(teach){home();A.tutorial('start')}else route()
 }
 function log(t){g.log.unshift('D'+pad(g.day)+'　'+t);if(g.log.length>120)g.log.length=120}
 function home(){
@@ -944,11 +1019,12 @@ function home(){
  <div class="titleText">网优工程师</div></h1>
  <div class="stack menu">
  ${b(current?'resume':'new',I('play')+(transfer?'转入完整版':current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
+ <div class="pair onboard">${b('tutorial',I('route')+'新手教程','glass')}${b('ranking',I('chart')+'通关榜','glass')}</div>
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
  ${honorEntry()}
  ${transfer?`<div class="resume">已保存进度　·　可导出后在十章本体继续</div>`:current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.4.0</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.5.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -997,14 +1073,15 @@ function settings(){
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.4.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ ${!film?'<hr><div class="row">'+b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+'通关榜','grow')+'</div>':''}
+ <hr><div class="label">SAVE DATA　/　v1.5.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
 `)
 }
 function manual(){
- box('工程手册',`<p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}先处理团队事件与本章考试，再交主线。专项与分析工单各自独立，只有全勤挑战需要完成全部专项。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ box('工程手册',`<div class="row">${b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+'通关榜','grow')}</div><p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}先处理团队事件与本章考试，再交主线。专项与分析工单各自独立，只有全勤挑战需要完成全部专项。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
  <h3>任务中心与下班</h3><p>每章有 20 项专项，标准推荐从 4 项起，硬核推荐从 11 项起，以后每章多 1 项。全勤挑战每章需做完 20 项。做错可重试，已通过的项目只能复习。每章可安排一次下班活动。团队事件中每两次选择个人私利，增加 1 次职业风险。${DEMO?'第三章有网络安全考试。':'第三、六、九章分别考网络安全、仿真规划、外派交付。'}</p>
  <h3>地图、设备与人脉</h3><p>第 1、3、5、7、9 章依次开放区、县、市、省、全国。每章新增 5 个地址，可独立巡测和分析工单。同一站址采样与分析都完成会变绿。各地先抵达驻点，再按当地路程计时。地图可放大、拖动，也能从地址列表定位。</p>
  <p>商店可换终端、步行、骑自行车或电动车、租车及买车。城区停车慢，山路对车辆有额外影响。采样前可看时间、花费和健康。每章都能联系已结识的伙伴，信任达到 3 点会获得专长加成和紧急支援。设置里可独立开启中文语音。</p>
@@ -1480,6 +1557,7 @@ function endingPage(){
  <div class="wrap"><div class="epilogue"><div class="label">CAREER COMPLETE　/　${pad(g.ending+1)}</div>
  <div class="row"><span class="chip">${displayName()} · ${difficulty()}</span></div><h1>${e[0]}</h1><h3>${e[2]}</h3><p>${e[4]}</p><div class="notice">${endingReason()}</div>${g.ending===PORTAL?b("realm","信号之路 Ⅱ · 试玩第零号小区 "+I("next"),"hot go"):""}
  <div class="pay"><div><small>在岗天数</small><b>${g.day} 天</b></div><div><small>完成主线</small><b>12 / 12</b></div><div><small>生涯星级</small><b class="O">★ ${total()} / 36</b></div></div>
+ <div class="finishEntry"><span>${I('flag')} 十章通关　·　${FinishRules.divisions[FinishRules.division(g)]}</span>${b('ranking',I('chart')+'通关排行榜','hot')}</div>
  ${statBars()}${expeditionStats()}
  <div class="row">${b('atlas','查看地图')+b('inbox','分析工单')+b('dispatch',I('file')+'补完专项 '+totalCases()+' / 200')+b('badges',I('trophy')+'成就图鉴')+b('endingFiles','生涯记录')+b('rethink','其他去向')+b('home',I('home')+'回到标题','hot')}</div></div></div></section>`
  scrollTopNow()
@@ -2007,6 +2085,7 @@ function registration(rename=false){
  <small>1 至 12 个汉字、字母、数字、间隔号、短横线或下划线。姓名只用于游戏。</small></div>
  ${rename?'':`<div class="hardPick"><label><input type="radio" name="difficulty" value="0" checked><strong>标准</strong><small>起步 ¥2,600。技术复核答错会减少报酬，仍可靠实操争取三星。</small></label>
  <label><input type="radio" name="difficulty" value="1"><strong>硬核</strong><small>起步 ¥1,500。更高体力成本、更长账期、加重返工。复核答错不能满星，累计错 6 次会失业。</small></label></div>
+ <label class="allTasks"><input type="checkbox" id="teachMe" ${!g&&!get('-induction',false)?'checked':''}><span>先玩新手教程 · 老街晨测<small>跟小满完成 7 步实操，随时可跳过，不影响排名。</small></span></label>
  <label class="allTasks"><input type="checkbox" id="allTasks"><span>全勤挑战 · 每章完成全部 20 项专项<small>不勾选时专项可选，分析工单不限制主线进度。</small></span></label>
  <p class="hint">${DEMO?'前三章试玩，共 60 项专项。可导出存档转入本体。':'十章生涯，共 200 项专项。'}入职后难度固定，姓名可改。${g?'确认报到后替换原生涯，保留图鉴及剧情。':''}</p>`}
  <div class="row">${b('close','取消','grow')}${b(rename?'rename':'join',rename?'保存姓名':'领取工牌 '+I('next'),'hot grow')}</div>`)
@@ -2016,7 +2095,7 @@ function confirmIdentity(rename){
  if(!validName(name))return toast('请填写 1 至 12 个符合要求的字符')
  if(rename){
   life().name=name;save();closeBox();refreshCareerUI();toast('角色姓名已更新')
- }else newGame(name,$('input[name=difficulty]:checked')?.value==='1',!!$('#allTasks')?.checked)
+ }else newGame(name,$('input[name=difficulty]:checked')?.value==='1',!!$('#allTasks')?.checked,!!$('#teachMe')?.checked)
 }
 function skillPanel(){
  const l=life()
@@ -2931,14 +3010,14 @@ Object.assign(paths,{
  shop:'M3 11L5 4H19L21 11Q19 15 15 11Q12 15 9 11Q5 15 3 11M5 14V21H19V14M10 21V16H14V21',
  sound:'M3 8V16M8 4V20M13 6V18M18 9V15M22 11V13'
 })
-function travelPlan(km,stops,land,ride=journey().ride,kit=journey().kit){
+function travelPlan(km,stops,land,ride=journey().ride,kit=journey().kit,help=trust(0)){
  const r=rides[ride],sample=stops*devices[kit][2]
  // Urban parking and transfers can eliminate a car's advantage on a short survey.
  const speed=r[2]*(land===1?(ride===5?.95:.7):land===0&&ride>=3?.65:1)
  const transfer=ride>=3&&land===0?stops*6:ride>=3?3:0
  const travel=Math.ceil(60*km/speed)+transfer
  const cost=Math.round(r[3]+km*r[4])+stops*6
- const hp=Math.max(1,Math.ceil(km*r[5]*(land===1?1.25:1)+sample/12)-(trust(0)?2:0))
+ const hp=Math.max(1,Math.ceil(km*r[5]*(land===1?1.25:1)+sample/12)-(help?2:0))
  return {km,travel,sample,minutes:travel+sample,cost,hp,ride,kit}
 }
 function routePlan(){
@@ -3480,6 +3559,330 @@ function filmImage(f,k,base){
  return art(base,'zoom')
 }
 Object.assign(A,{voice:voiceToggle,effects:()=>{pref.effects=pref.effects===false;put('-config',pref);settings();cue('scan')}})
+
+</script>
+<script>
+'use strict';
+// Chapter zero runs entirely outside the career, even when launched over an old save.
+const induction=(()=>{
+ const steps=['接投诉','排路线','选交通','读日志','写报告','技术复核','交接']
+ const coaches=[
+ '早餐铺说，早上七点半排队付款，经常扫不出码。你准备什么时候去复现？',
+ '先在街口留基准，再进店取问题样本，最后到后巷做对照。按顺序点这三处。',
+ '限时 45 分钟，经费 30 元。老终端每站采 8 分钟，别忘了把停车和路程也算进去。',
+ '三处都连着 PCI 31。点选信号最弱的地点，留意信号强度 RSRP 和信号质量 SINR。',
+ '店内电平骤降，走出这段厚墙后又恢复。报告要写清证据，还要说下一步怎样核实。',
+ '假如验收要求至少达到 −108 dBm，店内还差多少？两个电平之差用 dB 表示。',
+ '样本齐了，交单前工作台却提示「待处理团队事件」。赶在交班前，你该去哪儿？'
+ ]
+ const labels=['街口','早餐铺','后巷']
+ const readings=[[-83,18],[-116,-2],[-91,13]]
+ const options={
+  0:[['午间','人少了也许能扫上码，却不能复现早晨的客流。'],['早高峰',''],['晚高峰','晚高峰的人流、负荷和摊位分布都不同。']],
+  4:[['判断容量不足，直接申请扩容','还缺少忙时资源利用率和用户数等负荷证据。'],['标记局部弱覆盖，沿同一路线复测',''],['只留最好的一条样本交差','丢掉异常样本，后台就无法判断投诉是否解决。']],
+  5:[['8 dB',''],['−8 dBm','目标减实测，差值用 dB，dBm 表示功率电平。'],['24 dB','24 是刚才三个采样点的总采集分钟数。试试 −108 减去 −116。']],
+  6:[['分析工单 · 再接一张','分析工单独立结算，不能代替团队交接。'],['商店 · 升级终端','升级只会缩短采样时间，不会解决团队问题。'],['任务中心 · 处理团队事件','']]
+ }
+ let state=null
+ function start(from='menu'){
+  if(hold||film||!['home','desk','end'].includes(mode))return
+  state={from,step:0,route:[],errors:0,note:'',ride:-1}
+  draw()
+ }
+ function again(message){
+  state.note=message;state.errors++;cue('error');draw()
+ }
+ function next(){
+  state.note='';state.step++;cue(state.step===3?'scan':'success')
+  if(state.step===steps.length)put('-induction',true)
+  draw()
+ }
+ function map(){
+  const {route}=state,xy=[[17,73],[49,26],[83,61]]
+  const path=[[2,84],...route.map(i=>xy[i])].map(([x,y])=>x*5+','+y*2).join(' ')
+  return `<div class="practiceMap"><svg viewBox="0 0 500 200" preserveAspectRatio="none" aria-hidden="true">
+  <defs><pattern id="schoolBlocks" patternUnits="userSpaceOnUse" width="58" height="49" patternTransform="rotate(-12)"><rect x="4" y="4" width="51" height="40" rx="4" fill="#284450"/><path d="M10 10h18v23H10zM34 17h15v20H34z" fill="#192f42"/></pattern></defs>
+  <path fill="url(#schoolBlocks)" d="M0 0H500V200H0Z"/>
+  <path stroke="#255d77" stroke-width="36" fill="none" d="M-5 40Q80 90 178 4T510 5"/>
+  <path d="M0 175L85 146 245 52 415 122 500 175M14 0L85 146 140 200M245 0V52L282 207M458 -5L415 122 354 215" stroke="#537087" stroke-width="14" fill="none"/>
+  <polyline points="${path}" stroke="#ffc675" stroke-width="4" fill="none" stroke-dasharray="7 4" class="trail"/></svg>
+  ${xy.map(([x,y],i)=>`<div style="left:${x}%;top:${y}%">${b('learnPoint:'+i,(route.includes(i)?I('done'):I('pin'))+labels[i],route.includes(i)?'on':'',route.includes(i))}</div>`).join('')}</div>
+  <div class="spread"><span class="mono G">${route.length} / 3　${route.map(i=>labels[i]).join(' · ')||'从街口出发'}</span>${b('learnReset','重选','btnS',!route.length)}</div>`
+ }
+ function lesson(){
+  const s=state.step
+  if(s===1)return map()
+  if(s===2)return `<div class="tripLesson">${[0,1,3].map(i=>{
+   const t=travelPlan(3.2,3,0,i,0,false)
+   return b('learnRide:'+i,I(rideIcons[i])+rides[i][0]+`<strong>${t.minutes} 分</strong><small>${t.travel} 分路程 ＋ 24 分采集　<br>${cash(t.cost)}　健康 −${t.hp}</small>`,state.ride===i?'on':'')
+  }).join('')}</div><p class="hint">演练路线共 3.2 公里，城区开车每站需留 6 分钟停车。</p>`
+  if(s===3)return `<div class="sampleLesson"><div><span>地点</span><span>RSRP</span><span>SINR</span><span>PCI</span></div>
+   ${readings.map(([r,q],i)=>b('learnSample:'+i,`<b>${labels[i]}</b><span>${r} dBm</span><span>${q} dB</span><span>31</span>`)).join('')}</div>
+   <p class="hint">RSRP 越负，信号越弱。SINR 越低，有用信号越容易被干扰和噪声淹没。PCI 是物理小区标识。</p>`
+  const pre=s===0?sceneSlice(0,'桥西老街　·　07:30'):s===4?'<div class="lessonTrace">街口 −83　／　店内 −116　／　后巷 −91 dBm</div>':s===5?'<div class="lessonTrace">实测 −116 dBm　　 目标 −108 dBm</div>':''
+  return pre+options[s].map(([name],i)=>b('learnPick:'+s+':'+i,`<span class="label">${'ABC'[i]}</span>　${name}`,'option')).join('')
+ }
+ function draw(){
+  const {step,from,note}=state,done=step===steps.length
+  const action=from==='start'?'进入第一章':mode==='desk'?'返回工作台':mode==='end'?'返回结局':g?'回到标题':'登记入职'
+  const line=done?'你找到了店内弱覆盖，也留下了两处对照数据。真正的第一张单，换你带路。':coaches[step]
+  const html=`<div class="lessonBody">
+   <div class="spread"><span class="label">第 0 章　/　${done?'实训通过':steps[step]}</span><span class="mono">${Math.min(step+1,steps.length)} / ${steps.length}</span></div>
+   <div class="lessonProgress">${steps.map((title,i)=>`<i class="${i<step?'ok':step===i?'at':''}" title="${title}"></i>`).join('')}</div>
+   <div class="coach">${portrait(0)}<div><b>小满　·　现场搭档</b><div>${line}</div></div></div>
+   ${done?`${sceneSlice(2,'实训结束　·　可以独立出发了')}<div class="notice">早高峰选点 → 采样 → 对照日志 → 问题点报告 → 技术复核。<br>正式生涯中记得处理团队事件和指定考试。接到紧急来电，做出选择后可继续原任务。</div>
+    <div class="row">${b('learnAgain','再练一次','grow')+b('learnDone',action,'hot grow')}</div>`:
+   lesson()+`<div class="learnFeedback" role="status">${note?I('redo')+' '+note:''}</div>
+   <div class="spread"><small>演练不扣钱、体力或天数，可反复尝试。</small>${b('learnExit',from==='start'?'跳过教程':'退出演练','btnS')}</div>`}
+   </div>`
+  box('新手教程 · 老街晨测',html,true,true)
+  const first=dialog.querySelector('.lessonBody button:not(:disabled)')
+  first?.focus({preventScroll:true})
+  speakLine(note||line,0)
+ }
+ function exit(done){
+  if(!state)return
+  const {from,step}=state;state=null;closeBox()
+  if(from==='start')route()
+  else if(done&&step===steps.length&&mode==='home'&&!g)registration()
+ }
+ Object.assign(A,{
+  tutorial:start,learnExit:()=>exit(false),learnDone:()=>exit(true),learnAgain:()=>start(state.from),
+  learnPick:(s,i)=>{
+   if(state?.step!==+s||!options[s]?.[i])return
+   const hint=options[s][i][1]
+   if(hint)again(hint);else next()
+  },
+  learnPoint:i=>{
+   if(state?.step!==1)return
+   if(+i!==state.route.length)return again('先去'+labels[state.route.length]+'，按同一条路线留下可比较的样本。')
+   state.route.push(+i);state.note=''
+   if(state.route.length===3)next();else{cue('map');draw()}
+  },
+  learnReset:()=>{if(state?.step===1){state.route=[];state.note='';draw()}},
+  learnRide:i=>{
+   if(state?.step!==2||![0,1,3].includes(+i))return
+   state.ride=+i
+   const plan=travelPlan(3.2,3,0,+i,0,false)
+   if(plan.cost>30)return again('租车超过经费，停车还会占用采样窗口。换一种出行方式。')
+   if(plan.minutes>45)return again('步行总共需要 '+plan.minutes+' 分钟，超出窗口。试试借来的自行车。')
+   cue('bike');next()
+  },
+  learnSample:i=>{
+   if(state?.step!==3)return
+   if(+i!==1)return again('对比负数，−116 比 −91 更小。找出 RSRP 最低的那一行。')
+   next()
+  }
+ })
+ return {active:()=>!!state}
+})()
+
+</script>
+<script>
+'use strict';
+// Shared completion rules for the browser, the account service and the public board.
+// Only numeric evidence leaves the public game. Never send the save or its log.
+const FinishRules=(()=>{
+ const divisions=['标准','硬核','标准全勤','硬核全勤']
+ const endings=['技术专家','交付领军','创业者','标准推动者','独立顾问','行业巅峰','失业','返乡建网','金牌讲师','独立稽核员','休整一年','异世界网优师','跨省巡测队长','乡村通信守望者','网络故障鉴定师','合伙人工作室','无线仪表研发师','城市应急指挥官']
+ const quiz=[1,0,2,1,0,2,0,1,2,0,1,2]
+ const review=[[0,1,0,1,1,2,1,0,2,1,0,1],[1,2,2,2,0,1,2,1,0,2,1,2]]
+ const daysMin=[1,2,2,1,2,2,3,4,4,4,5,6]
+ // [min] or [min,max] bounds for the archived acceptance metrics, in work.js order.
+ const targets=[
+  [[2],[1],[6,68]],[[3],[1],[6,80]],[[3],[1],[6,82]],
+  [[98,100],[0,.6],[0,1.5],[1,30]],[[-108,-50],[8,40],[98,100],[1,30]],
+  [[0,76],[0,78],[-150,-101],[1,30]],
+  [[3,5],[88,100],[18,100]],[[4,6],[92,100],[18,100]],[[4,7],[96,100],[18,100]],
+  [[74,100],[60,100],[49,100],[1,5],[1,28]],[[63,100],[72,100],[73,100],[3,5],[1,37]],
+  [[75,100],[77,100],[76,100],[3,5],[1,42]]
+ ]
+ const int=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi
+ const division=g=>Number(!!g?.life?.hard)+2*Number(!!g?.trail?.all)
+ const aliasOK=s=>typeof s==='string'&&/^[\p{L}\p{N}_·-]{1,12}$/u.test(s)
+ function proof(g){
+  if(!g||g.phase!=='end'||g.task!==11||!g.life||!g.trail||g.cert!==true)return null
+  const t=g.trail
+  return {version:1,division:division(g),ending:g.ending,days:g.day,certs:t.certs,
+   chapters:t.office.filter(x=>x>=0).length,forks:g.life.forks.filter(x=>x>=0).length,
+   cases:t.marks.filter(x=>x>0).length,cert:true,
+   jobs:g.record.map(r=>[r.id,r.quiz,r.pick,r.days,r.retries,r.values,r.stars])}
+ }
+ function score(p){
+  if(!p||p.version!==1||!int(p.division,0,3)||!int(p.ending,0,endings.length-1)||p.cert!==true||
+   p.chapters!==10||p.forks!==4||!int(p.days,1,1000000)||!int(p.cases,p.division>=2?200:0,200)||
+   !Array.isArray(p.jobs)||p.jobs.length!==12)return null
+  const hard=p.division%2
+  if(!Array.isArray(p.certs)||p.certs.length!==3||!p.certs.every(x=>int(x,6+hard,8)))return null
+  let stars=0,checks=0,minimum=4+(p.division>=2?50:0) // Day one and three promotions.
+  for(let i=0;i<12;i++){
+   const row=p.jobs[i]
+   if(!Array.isArray(row)||row.length!==7)return null
+   const [id,q,a,d,retries,v,claimed]=row
+   if(id!==i||!int(q,0,2)||!int(a,0,2)||!int(d,daysMin[i],500)||!int(retries,0,1+hard)||
+      !Array.isArray(v)||v.length!==targets[i].length||!v.every(x=>Number.isFinite(x)&&Math.abs(x)<10000))return null
+   if(i<3&&(!int(v[0],0,targets[i][0][0])||!int(v[1],0,1)||!int(v[2],6,2000)))return null
+   const fit=targets[i].every(([min,max=Infinity],j)=>v[j]>=min&&v[j]<=max)
+   const planned=i>=6&&i<=8?v[0]:daysMin[i]+Number(i>=3&&i<=5&&v[3]>30)
+   if(d!==planned+Number(!fit))return null
+   if(!fit&&retries<1+hard)return null
+   const correct=a===review[hard][i]
+   const earned=fit?Math.max(1,2+Number(q===quiz[i])-Number(!correct&&hard)):1
+   if(claimed!==earned)return null
+   stars+=earned;checks+=Number(correct);minimum+=d+retries
+  }
+  if(p.days<minimum)return null
+  if(p.ending===5&&(stars<34||checks<10))return null
+  if(hard&&(stars<24||checks<=6)&&![6,11].includes(p.ending))return null
+  return {division:p.division,stars,checks,days:p.days,ending:p.ending}
+ }
+ const better=(a,b)=>!b||a.stars>b.stars||a.stars===b.stars&&(a.checks>b.checks||a.checks===b.checks&&a.days<b.days)
+ const upsert=`INSERT INTO clears (owner,division,alias,stars,checks,days,ending,stamp) VALUES (?,?,?,?,?,?,?,?)
+ ON CONFLICT(owner,division) DO UPDATE SET alias=excluded.alias,stars=excluded.stars,checks=excluded.checks,
+ days=excluded.days,ending=excluded.ending,stamp=excluded.stamp
+ WHERE (excluded.stars,excluded.checks,-excluded.days) > (clears.stars,clears.checks,-clears.days)`
+ function query(accounts=false){
+  return `WITH ranked AS (
+   SELECT alias, stars, checks, days, ending, owner=? AS mine,
+    ROW_NUMBER() OVER (ORDER BY stars DESC,checks DESC,days ASC,stamp ASC,owner ASC) AS place,
+    COUNT(*) OVER () AS count
+   FROM clears WHERE division=? ${accounts?'AND EXISTS (SELECT 1 FROM users WHERE uid=clears.owner AND blocked=0)':''}
+  ) SELECT * FROM ranked WHERE place<=50 OR mine=1 ORDER BY place`
+ }
+ function board(rows){
+  return {count:rows[0]?.count||0,mine:rows.find(r=>r.mine)||null,rows:rows.filter(r=>r.place<=50)}
+ }
+ return {divisions,endings,division,aliasOK,score,proof,better,upsert,query,board}
+})()
+if(typeof module!=='undefined')module.exports=FinishRules
+
+</script>
+<script>
+'use strict';
+// An offline file never contacts the public service. Account servers use their own board.
+const rankings=(()=>{
+ const publicSite='https://signal-road-ranks.solarteal16385.chatgpt.site'
+ const gameSite='https://clumsy-ratio.github.io/signal-road/'
+ const account=document.querySelector('meta[name=road-mode]')?.content==='online'&&!!scopeId
+ const web=!scopeId&&window.location?.origin==='https://clumsy-ratio.github.io'
+ const service=account?'':publicSite
+ const rules=FinishRules
+ const title='通关排行榜'
+ const link=(url,label)=>`<a class="boardLink" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+ let division=0,serial=0,board=null,writing=false
+ function key(make=false){
+  let code=get('-rank-key','')
+  if(/^[a-f0-9]{64}$/.test(code))return code
+  if(!make)return ''
+  code=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
+  if(!put('-rank-key',code)||get('-rank-key','')!==code)throw Error('浏览器无法保存撤榜凭据，请先允许本地存储。')
+  return code
+ }
+ async function api(group,action,alias){
+  const url=service+'/api/clears?division='+group
+  let data
+  if(account){
+   if(action!=='read'){
+    const rev=action==='post'?await window.syncForRanking():undefined
+    data={action,uid:scopeId,rev,alias}
+   }
+  }else if(web){
+   const code=key(action==='post')
+   if(code)data={action,key:code,alias,proof:action==='post'?rules.proof(g):undefined}
+  }else throw Error('请在联网版本中打开通关榜。')
+  const headers=account?{'Content-Type':'application/json','X-Road-Client':'1'}:{'Content-Type':'text/plain'}
+  const call=new AbortController(),timer=setTimeout(()=>call.abort(),12000)
+  let response,value
+  try{
+   response=await fetch(url,{cache:'no-store',credentials:account?'same-origin':'omit',referrerPolicy:account?'same-origin':'no-referrer',
+    signal:call.signal,...(data?{method:'POST',headers,body:JSON.stringify(data)}:{})})
+   value=await response.json()
+  }catch{throw Error('暂时连不上排名服务器。请检查网络后刷新，生涯进度不受影响。')}
+  finally{clearTimeout(timer)}
+  if(!response.ok)throw Error(value.error||'排行榜暂时不可用。')
+  if(value.division!==group||!Array.isArray(value.rows))throw Error('排行榜数据未就绪，请重试。')
+  return value
+ }
+ function row(x){
+  return `<div class="rankItem ${x.mine?'mine':''}">
+   <strong>${pad(x.place)}</strong><span>${esc(x.alias)}${x.mine?'<em>我</em>':''}<small>${rules.endings[x.ending]}</small></span>
+   <span class="O">★ ${x.stars}<small>复核 ${x.checks} / 12</small></span><span>${x.days} 天</span></div>`
+ }
+ const line=x=>`★ ${x.stars}　复核 ${x.checks} / 12　·　${x.days} 天　·　${rules.endings[x.ending]}`
+ function scoreboard(status='',error=false){
+  const mine=board?.mine,actual=rules.score(rules.proof(g)),here=actual?.division===division
+  const buttons=rules.divisions.map((v,i)=>b('division:'+i,v,division===i?'selected':'',writing)).join('')
+  let progress=!g?'完成十章并选定结局后，就能在这里提交成绩。':
+    g.phase!=='end'?'本局主线 '+g.record.length+' / 12　·　选定结局并看完或跳过片尾后可上榜。':
+    !actual?'存档缺少完整的工单、考试或团队记录，无法核验通关成绩。':
+    !here?'本局属于「'+rules.divisions[actual.division]+'」组。':line(actual)
+  let actions=''
+  if(board){
+   if(here)actions=rules.better(actual,mine)?b('rankConfirm',mine?'更新最佳成绩':'提交通关成绩','hot btnS'):'<small class="G">已保留个人最佳</small>'
+   if(actual&&!here)actions=b('division:'+actual.division,'查看本局组别','btnS')
+   if(mine)actions+=b('rankRemove','撤下本组成绩','btnS')
+  }
+  box(title,`<div id="clearBoard" data-load="${serial}">
+   <div class="spread boardTop"><b>${I('globe')} ${account?'本服':'公开服'}　·　${board?board.count+' 人':'服务器排名'}</b>${b('rankRefresh',I('redo')+'刷新','btnS',writing)}</div>
+   <div class="divisionBar">${buttons}</div>
+   <div class="boardSelf"><div>${here?'本次通关　':''}${progress}</div>
+   ${mine?'我在本组排第 '+mine.place+' 名　·　'+esc(mine.alias)+'<small>'+line(mine)+'</small>':''}
+   ${actions?'<div class="row">'+actions+'</div>':''}</div>
+   <div role="status" class="${error?'R':'G'}">${esc(status)}</div>
+   ${board?board.rows.length?`<div class="rankRows">${board.rows.map(row).join('')}</div>`:
+    '<div class="clearEmpty">'+I('trophy')+'<b>这个组别还没有通关记录</b>第一位上榜的工程师会是谁？</div>':''}
+   <div class="hint">前 50 名按星数、复核答对数从高到低排列，同分时游戏天数少者优先，完全相同则先提交者在前。每${account?'个账号':'个浏览器'}每组只保留最佳。仅供交流。</div>
+   ${web?link(publicSite,'在独立页面查看排行榜'):''}
+  </div>`,false,true)
+ }
+ async function show(d=rules.division(g),action='read',alias){
+  if(writing)return
+  if(!web&&!account){
+   const priv=!!scopeId
+   box(title,`<div class="clearEmpty">${I('trophy')}<b>${priv?'私人版不公开成绩':'当前为离线或独立副本'}</b></div>
+    <p>${priv?'私人存档不接入公开排行榜。':'从「设置与存档」导出通关存档，再到正式网页版导入。仅在你确认提交后公开昵称和成绩。'}</p>
+    ${priv?'':link(gameSite,'打开正式网页版')+'　'+link(publicSite,'查看服务器榜单')}${g?b('export','导出本局存档','go'):''}`);return
+  }
+  const id=++serial
+  division=+d;board=null;writing=action!=='read'
+  scoreboard(writing?'正在保存…':'正在读取服务器排名…')
+  const current=()=>serial===id&&!!dialog.querySelector('#clearBoard')
+  try{
+   const result=await api(division,action,alias)
+   if(id!==serial)return
+   board=result;writing=false
+   if(action==='post'&&result.changed)put('-rank-alias',alias)
+   if(!current())return
+   scoreboard(action==='read'?'':action==='remove'?'本组成绩已撤下。':result.changed?'成绩已提交，当前排名 #'+result.mine.place:'已有同等或更好成绩，保留原排名。')
+   if(action==='post'&&result.changed)cue('success')
+  }catch(e){
+   if(id!==serial)return
+   writing=false
+   if(current())scoreboard(e.message,true)
+  }
+ }
+ function confirm(){
+  const actual=rules.score(rules.proof(g))
+  if(actual?.division!==division||writing)return
+  box('确认公开通关成绩',`<div class="joinCard"><b>${rules.divisions[division]}　·　${line(actual)}</b>
+   <label>上榜昵称<input id="rankAlias" maxlength="24" value="${esc(get('-rank-alias',''))}" autocomplete="off" placeholder="取个昵称，无需真实姓名"></label>
+   <small>1 至 12 个汉字、字母、数字、间隔号、短横线或下划线。</small></div>
+   <p>${web?'公开榜对所有人可见。上传通关核验数据和随机的本机凭据，不上传角色姓名、工作日志或完整存档。':'仅在本服展示。服务器从你已同步的存档核算成绩。'}公开内容为昵称、组别、结局、星数、复核答对数和游戏天数。</p>
+   <div class="notice">${web?'同一浏览器可随时撤榜。清除网站数据会丢失撤榜凭据，导出的游戏存档不含该凭据。':'可以用同一账号撤榜，进度榜的公开设置不受影响。'}新开生涯会保留已提交的最佳成绩。</div>
+   <div class="row">${b('rankRefresh','取消','grow')+b('postScore','确认提交','hot grow')}</div>`,true)
+ }
+ Object.assign(A,{
+  ranking:()=>show(),division:d=>show(+d),rankRefresh:()=>show(division),rankConfirm:confirm,
+  postScore:()=>{
+   const alias=$('#rankAlias')?.value.trim().normalize('NFC')
+   if(!rules.aliasOK(alias))return toast('请使用 1 至 12 个字的昵称，避免空格和特殊符号。')
+   return show(division,'post',alias)
+  },
+  rankRemove:()=>ask('撤下本组成绩','将删除「'+rules.divisions[division]+'」组的个人最佳。其他组别和游戏存档不受影响。','unrank','确认撤榜','rankRefresh'),
+  unrank:()=>show(division,'remove')
+ })
+ return {show}
+})()
 
 </script>
 <script>boot()</script>

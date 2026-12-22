@@ -6,6 +6,7 @@ const sqlite=require('node:sqlite');
 const {randomBytes,scrypt,timingSafeEqual,createHash}=require('node:crypto');
 const {promisify}=require('node:util');
 const valid=require('../docs/src/schema.js');
+const finish=require('../docs/src/finish.js');
 const derive=promisify(scrypt);
 const random=n=>randomBytes(n).toString('hex');
 const digest=x=>createHash('sha256').update(x).digest('hex');
@@ -40,6 +41,12 @@ function openGame({mode,dir,origin}){
    revision INTEGER DEFAULT 0, snapshot TEXT, stars INTEGER DEFAULT 0, completed INTEGER DEFAULT 0, days INTEGER DEFAULT 0,
    updated INTEGER DEFAULT 0
  );
+ CREATE TABLE IF NOT EXISTS clears (
+  owner TEXT NOT NULL REFERENCES users(uid), division INTEGER NOT NULL, alias TEXT NOT NULL,
+  stars INTEGER NOT NULL, checks INTEGER NOT NULL, days INTEGER NOT NULL, ending INTEGER NOT NULL,
+  stamp INTEGER NOT NULL, PRIMARY KEY(owner,division)
+ );
+ CREATE INDEX IF NOT EXISTS clear_rank ON clears(division,stars DESC,checks DESC,days,stamp);
  CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user INTEGER REFERENCES users(id), expires INTEGER);
  CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY,value INTEGER);
  INSERT OR IGNORE INTO config(key,value) VALUES ('signup',1);`);
@@ -85,7 +92,7 @@ function openGame({mode,dir,origin}){
    run('INSERT INTO sessions VALUES (?,?,?)',digest(token),user.id,Date.now()+7*86400000);
    return token;
  }
- const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/journey.webp','art/contacts.webp','art/signal.svg',...['badges','schema','data','main','film','desk','work','net','honors','lab','career','reviews','futures','realm','cases','licenses','dispatch','social','expedition','regions','atlas','orders','incidents','studio'].map(x=>'src/'+x+'.js')]);
+ const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/journey.webp','art/contacts.webp','art/signal.svg',...['badges','schema','data','main','film','desk','work','net','honors','lab','career','reviews','futures','realm','cases','licenses','dispatch','social','expedition','regions','atlas','orders','incidents','studio','tutorial','finish','ranking'].map(x=>'src/'+x+'.js')]);
  const server=http.createServer(async(req,res)=>{
    res.setHeader('Cache-Control','no-store');
    res.setHeader('X-Content-Type-Options','nosniff');
@@ -122,10 +129,33 @@ function openGame({mode,dir,origin}){
      }
      if(!user&&!post&&uri==='/play/'){res.writeHead(303,{Location:'/'});return res.end()}
      check(user&&(online||user.admin),401,'登录已过期，请重新登录');
+     if(uri==='/api/clears'){
+       check(online,403,'私人版不参与排名');
+       const group=new URL(req.url,origin).searchParams.get('division')??'0';
+       check(/^[0-3]$/.test(group),400,'没有这个组别');
+       const division=Number(group);
+       let changed=false;
+       if(post){
+         check(body.uid===user.uid,403,'登录账号已切换，请刷新游戏');
+         if(body.action==='post'){
+           // Use only the logged-in account's committed save. Do not trust a submitted score.
+           const row=one('SELECT revision,snapshot FROM users WHERE id=?',user.id);
+           check(row.revision===body.rev,409,'云端存档已变化，请先处理同步');
+           const game=JSON.parse(row.snapshot||'null')?.game;
+           const result=finish.score(finish.proof(game));
+           check(result&&result.division===division,400,'该组尚无可核验的十章通关存档');
+           check(finish.aliasOK(body.alias),400,'请使用 1 至 12 字的游戏昵称');
+           changed=!!run(finish.upsert,user.uid,division,body.alias,result.stars,result.checks,result.days,result.ending,Date.now()).changes;
+         }else if(body.action==='remove'){
+           changed=!!run('DELETE FROM clears WHERE owner=? AND division=?',user.uid,division).changes;
+         }else throw failure(400,'未知操作');
+       }
+       return json({division,changed,...finish.board(all(finish.query(true),user.uid,division))});
+     }
      if(!post){
        if(uri==='/play/'){
          const html=fs.readFileSync(path.join(assets,'index.html'),'utf8')
-           .replace('<head>','<head><meta name="road-user" content="'+user.uid+'">')
+           .replace('<head>','<head><meta name="road-mode" content="'+mode+'"><meta name="road-user" content="'+user.uid+'">')
            .replace('<script>boot()</script>','<script src="/sync.js"></script>');
          return send(mime['.html'],html);
        }

@@ -28,11 +28,21 @@ function profile(){
  card.innerHTML=`<div class="line"><h2>${u.name}</h2>${button('logout','退出登录')}</div>
  <p>${u.revision?'第 '+u.days+' 天　·　'+u.completed+' / 12 张工单　·　★ '+u.stars+' / 36':'尚无云端进度，进入游戏后可以导入离线存档。'}</p>
  <a class="hot" href="/play/">${u.revision?'继续生涯':'开始游戏'}　→</a>
- ${online?'<div class="row">'+button('rank','生涯排行榜')+(u.admin?button('admin','后台管理'):'')+'</div>':''}
+ ${online?'<div class="row">'+button('clears','通关榜')+button('rank','进度榜')+(u.admin?button('admin','后台管理'):'')+'</div>':''}
  <p>进度自动同步到本服务器。共用设备时，游玩后请退出登录。</p>`;
 }
+async function clears(division=0){
+ const result=await api('clears?division='+division);
+ const label=['标准','硬核','标准全勤','硬核全勤'];
+ card.innerHTML=`<h2>服务器通关榜</h2>
+ <p>选择组别查看前 50 名。完成十章后，在游戏结局页主动提交。每个账号每组保留一份最佳成绩。</p>
+ <div class="row divisions">${label.map((s,i)=>button('clears:'+i,s,i===division?'hot':'')).join('')}</div>
+ <p>本组共 ${result.count} 人　·　${result.mine?'我的名次 #'+result.mine.place:'尚未上榜'}</p>
+ <div class="board">${result.rows.map(t=>`<div class="line"><b>${t.place}　${t.alias}${t.mine?' · 我':''}</b><small>★ ${t.stars} · 复核 ${t.checks} · ${t.days} 天</small></div>`).join('')||'等待第一位通关的工程师'}</div>
+ <a href="/play/">在游戏内查看及管理成绩</a>${button('return','返回账户','light')}`;
+}
 function ranking(){
- card.innerHTML=`<h2>生涯排行榜</h2><p>按当前存档星数排序，同星数时先看工单数，再看用时。仅作趣味交流。</p>
+ card.innerHTML=`<h2>生涯进度榜</h2><p>按当前存档星数排序，同星数时先看工单数，再看用时。仅作趣味交流。</p>
  <div class="board">${state.ranks.map((t,i)=>`<div class="line"><b>${i+1}　${t.name}</b><small>★ ${t.stars} · ${t.completed} 单 · ${t.days} 天</small></div>`).join('')||'等待第一位上榜的工程师'}</div>
  ${button('rankChange',state.user.listed?'退出排名':'公开昵称与成绩并加入排名','hot')+button('return','返回账户','light')}`;
 }
@@ -59,6 +69,7 @@ card.addEventListener('click',async e=>{
  const [act,id]=b.dataset.go.split(':');b.disabled=true;
  try{
   if(['register','login'].includes(act))return form(act);
+  if(act==='clears')return await clears(Number(id||0));
   if(act==='rankChange'){await api('ranking',{enabled:!state.user.listed});return await start('rank')}
   if(act==='signChange'){await api('signup',{enabled:!state.signup});return await start('admin')}
   if(act==='member'){
