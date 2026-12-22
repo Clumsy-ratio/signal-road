@@ -30,7 +30,7 @@ function registration(rename=false){
  <small>1 至 12 个汉字、字母、数字、间隔号、短横线或下划线。姓名只用于游戏。</small></div>
  ${rename?'':`<div class="hardPick"><label><input type="radio" name="difficulty" value="0" checked><strong>标准</strong><small>起步 ¥2,600。技术复核答错会减少报酬，仍可靠实操争取三星。</small></label>
  <label><input type="radio" name="difficulty" value="1"><strong>硬核</strong><small>起步 ¥1,500。更高体力成本、更长账期、加重返工。复核答错不能满星，累计错 6 次会失业。</small></label></div>
- <label class="allTasks"><input type="checkbox" id="allTasks"><span>全勤挑战 · 每章完成全部 20 项专项<small>不勾选时，标准从 4 项起，硬核从 11 项起，逐章增加。</small></span></label>
+ <label class="allTasks"><input type="checkbox" id="allTasks"><span>全勤挑战 · 每章完成全部 20 项专项<small>不勾选时专项可选，分析工单不限制主线进度。</small></span></label>
  <p class="hint">${DEMO?'前三章试玩，共 60 项专项。可导出存档转入本体。':'十章生涯，共 200 项专项。'}入职后难度固定，姓名可改。${g?'确认报到后替换原生涯，保留图鉴及剧情。':''}</p>`}
  <div class="row">${b('close','取消','grow')}${b(rename?'rename':'join',rename?'保存姓名':'领取工牌 '+I('next'),'hot grow')}</div>`)
 }

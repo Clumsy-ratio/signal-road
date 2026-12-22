@@ -19,7 +19,7 @@ const quota=c=>trail().all?20:(life().hard?11:4)+c
 const chapterExam=c=>exams.findIndex(x=>x[1]===c)
 function pendingChapter(){
  const c=chapter(),i=chapterExam(c)
- if(completeCount(c)<quota(c))return '本章专项 '+completeCount(c)+' / '+quota(c)
+ if(trail().all&&completeCount(c)<quota(c))return '本章专项 '+completeCount(c)+' / '+quota(c)
  if(trail().office[c]===-1)return '待处理团队事件'
  if(i!==-1&&!examPassed(i))return '待通过'+exams[i][0]+'考试'
  return ''
@@ -50,12 +50,12 @@ function hub(c=Math.min(chapter(),chapterCap-1),filter=0,restore=false){
  const cond=c===curr&&canWork
  box('任务中心',`<div class="dispatchTop"><span class="label">${DEMO?'三章试玩':'完整生涯'}　/　${t.marks.slice(0,chapterCap*20).filter(v=>v>0).length} / ${chapterCap*20} 单</span>${b('papers','专项考试','btnS')}</div>
  <div class="chapterNav">${chapterNames.slice(0,chapterCap).map((n,i)=>b('ch:'+i,pad(i+1)+' '+n,'btnS '+(i===c?'selected':''),i>curr)).join('')}</div>
- <div class="caseScore"><div class="spread"><b>${chapterNames[c]}</b><span>${count} / 20　·　交单要求 ${needed}</span></div>${meterLine(count,20)}</div>
- <small>首次达标可获得报酬。每完成 4 项推进一天。做错可复盘再试，不重复计数。${cond?'达到要求后回到工作台，完成主线工单。':'可补做和复习，生涯结束或试玩完成后不再结算资源。'}</small>
+ <div class="caseScore"><div class="spread"><b>${chapterNames[c]}</b><span>${count} / 20　·　${t.all?'全勤要求':'推荐'} ${needed}</span></div>${meterLine(count,20)}</div>
+ <small>首次达标可获得报酬。每完成 4 项推进一天。做错可复盘再试，不重复计数。${cond?'分析工单独立结算。只有全勤挑战需要完成全部专项。':'可补做和复习，生涯结束或试玩完成后不再结算资源。'}</small>
  <div class="row caseActions">
  ${cond&&t.office[c]<0?b('office','团队事件','btnS'):''}
  ${cond&&ex>=0&&!examPassed(ex)?b('paper:'+ex,exams[ex][0]+'考试','btnS'):''}
- ${pending?b('case:'+pending.id,'下一张工单 '+I('next'),'hot btnS'):''}
+ ${pending?b('case:'+pending.id,'下一项任务 '+I('next'),'hot btnS'):''}
  ${b('returnDesk',canWork?'返回工作台':mode==='demo'?'返回转存页':'返回结局','btnS')}</div>
  <div class="row">${['全部','未完成','待重试'].map((n,i)=>b('filterCase:'+i,n,'btnS '+(i===filter?'selected':'clean'))).join('')}</div>
  <div class="caseList">${list.map(x=>{
@@ -81,8 +81,8 @@ function renderCase(){
   return b('pickCase:'+j,(rank<0?'○　':x.type==='>'?rank+1+'　':'✓　')+x.opts[j],'option '+(rank>=0?'on':''))
  }).join('')
  box(x.title,`<div class="label">WORK ORDER ${String(x.id+1).padStart(3,'0')}　·　${typeLabels[x.type]}</div>
- <p>${x.text}</p><small>${x.type==='>'?'按执行顺序点击三步，再次点击可撤销。':x.type==='+'?'请选择两个核查项。':x.type==='#'?'支持小数和负数。':'选择最合适的处理方式。'}</small>
- ${form}<div class="row space">${b('backHub','返回列表','grow')+b('caseDone','确认处理','hot grow',x.type!=='#'&&picks.length!==n)}</div>`)
+ ${sceneSlice(x.ch,places[caseSite(x)].name)}<p>${x.text}</p><small>${x.type==='>'?'按执行顺序点击三步，再次点击可撤销。':x.type==='+'?'请选择两个核查项。':x.type==='#'?'支持小数和负数。':'选择最合适的处理方式。'}</small>
+ ${form}<div class="row space">${b('ticket:'+caseSite(x),'当地工单','btnS')+b('backHub' ,'返回列表','grow')+b('caseDone','确认处理','hot grow',x.type!=='#'&&picks.length!==n)}</div>`)
 }
 function pickCase(k){
  const x=dispatches[dispatchUI.active],a=dispatchUI.picks,i=a.indexOf(k)
@@ -101,7 +101,7 @@ function settleCase(value){
  if(!x)return
  const t=trail(),old=t.marks[id],ok=matches(x,value)
  const answer=x.type==='#'?x.opts.join(' '):x.opts.slice(0,x.type==='>'?3:x.type==='+'?2:1).join(x.type==='>'?' → ':'、')
- let effect='已结算过的工单可以反复练习。'
+ let effect='已结算过的任务可以反复练习。'
  if(old<=0){
   t.marks[id]=ok?(old===0?3:2):-1
   if(g.phase==='work'&&mode!=='demo'){
@@ -118,9 +118,12 @@ function settleCase(value){
   save();refreshCareerUI()
  }
  const pending=dispatches.find(y=>y.ch===x.ch&&t.marks[y.id]<=0&&y.id!==id)
- box(ok?'工单通过':'退回复核',`<div class="label">${x.title}</div>
+ const call=ok&&old<=0&&milestone(x)
+ if(call){journey().live={id:12+x.ch,step:'case'};save();cue('alert')}else cue(ok?'success':'error')
+ box(ok?'任务通过':'退回复核',`<div class="label">${x.title}</div>
  <p>${answer}</p><div class="notice">${x.why}</div><p class="hint">${effect}</p>
- <div class="row">${b('backHub','返回列表','grow')+(!ok?b('case:'+id,'重新处理','hot grow'):pending?b('case:'+pending.id,'下一单','hot grow'):b('returnDesk','完成','hot grow'))}</div>`)
+ ${!call?b('ticket:'+caseSite(x),'本地分析工单 · 独立进度','clean btnS'):''}
+ <div class="row">${call?b('caseCall',I('phone')+'紧急来电 · 接听','hot grow'):b('backHub','返回列表','grow')+(!ok?b('case:'+id,'重新处理','hot grow'):pending?b('case:'+pending.id,'下一项','hot grow'):b('returnDesk','完成','hot grow'))}</div>`,call)
  dispatchUI.active=-2
  return ok
 }

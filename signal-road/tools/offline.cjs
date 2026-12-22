@@ -12,7 +12,7 @@ function bundle(demo=false){
     if(demo&&file==='main')return source.replace('const DEMO=false','const DEMO=true');
     return source;
   }
-  const style = read('game.css').replace('./art/cover.webp',image('cover')).replace('./art/story.webp',image('story'));
+  const style = read('game.css').replace('./art/cover.webp',image('cover')).replace('./art/story.webp',image('story')).replace('./art/journey.webp',image('journey')).replace('./art/contacts.webp',image('contacts'));
   return read('index.html')
     .replace('<link rel="stylesheet" href="./game.css">',()=>'<style>\n'+style+'\n</style>')
     .replace('<link rel="icon" href="./art/signal.svg">','')

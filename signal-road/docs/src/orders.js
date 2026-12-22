@@ -54,6 +54,7 @@ function planPick(k){
 }
 function jobAdvice(id){
  const address=[0,5,10,10,0,20,25,30,35,42,43,49][id],p=places[address]
+ if(id>=6)return `<details class="reviewNote"><summary>分析措施 · ${jobs[id][1]}</summary><p>现场　${jobs[id][3]}</p><p>措施　${jobs[id][5][jobs[id][6]]}</p><p>验证　${jobs[id][7]}</p></details>`
  return `<details class="reviewNote"><summary>分析措施 · ${p.name}</summary><p>现象　${p.evidence}</p><p>判断　${p.cause}</p><p>措施　${p.action}</p><p>复测　${p.check}</p></details>`
 }
 Object.assign(A,{inbox:(k=0)=>inbox(+k),ticket:id=>ticket(+id),plan:i=>planPick(+i),undoPlan:()=>{planDraft.picks.pop();showPlan()}})

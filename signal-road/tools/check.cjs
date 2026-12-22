@@ -7,13 +7,15 @@ const files=[...original.matchAll(/<script src="\.\/(src\/\w+\.js)"><\/script>/g
 const originals=files.map(file=>read(file));
 const inlines=[...packaged.matchAll(/<script>\n'use strict';\n([\s\S]*?)\n<\/script>/g)].map(m=>m[1]);
 require('node:assert').deepEqual(inlines,originals);
-require('node:assert').equal(files.length,18);
+require('node:assert').equal(files.length,24);
 require('node:assert')(!packaged.includes('./art/')&&!packaged.includes('./src/'));
 const setup=`const assert=require('node:assert')
 const store=new Map()
 const localStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}
-const noop=()=>{},setTimeout=noop,setInterval=noop,clearInterval=noop,clearTimeout=noop
-const el={classList:{toggle:noop},querySelector:()=>null,getContext:()=>null,style:{},focus:noop}
+let clock=0,tickRoad=null
+const noop=()=>{},setTimeout=fn=>fn(),setInterval=fn=>{tickRoad=fn;return 1},clearInterval=()=>{tickRoad=null},clearTimeout=noop
+const performance={now:()=>clock},innerWidth=1024
+const el={classList:{toggle:noop},querySelector:()=>null,getContext:()=>null,getBoundingClientRect:()=>({top:0}),style:{},focus:noop}
 const els=new Map()
 const document={querySelector:s=>{if(!els.has(s))els.set(s,{...el});return els.get(s)},querySelectorAll:()=>[],addEventListener:noop,documentElement:el,body:el},window={scrollTo:noop}
 let seed=72
@@ -30,8 +32,8 @@ function snapshot(){
 }
 let good=true
 const futures=new Set()
-assert.equal(ends.length,12)
-assert.equal(BadgeBook.items.length,40)
+assert.equal(ends.length,18)
+assert.equal(BadgeBook.items.length,46)
 assert(validName('阿澄-17'));assert(!validName('<script>'))
 registration()
 const branches=[[0,0,0,0],[1,1,1,1],[0,2,0,1],[2,2,2,2],[0,1,1,0],[0,0,0,0]]
@@ -129,7 +131,7 @@ g.w.route=[1,3,5];g.w.scanned=true;g.w.quiz=job()[6];submit(reviewData(0)[2])
 assert.equal(g.w.tries,1)
 g.w.route=[0,1,2];submit(reviewData(0)[2]);assert(medalById('rescue').open)
 assert.equal(medalCount(),40);assert(valid(g));assert(!BadgeBook.update(g,gallery).length)
-const legacy=JSON.parse(JSON.stringify(g));delete legacy.honors;delete legacy.trail;delete legacy.life;delete legacy.retakes;delete legacy.lessons
+const legacy=JSON.parse(JSON.stringify(g));delete legacy.honors;delete legacy.journey;delete legacy.trail;delete legacy.life;delete legacy.retakes;delete legacy.lessons
 assert(valid(legacy));BadgeBook.update(legacy,[0],true)
 assert.equal(legacy.honors.earned.first,0)
 const broken=JSON.parse(JSON.stringify(g));broken.life.name='<img>';assert(!valid(broken))
@@ -138,7 +140,7 @@ assert.equal(BadgeBook.merge(legacy.honors,g.honors).labs.length,3)
 loadCareer({game:legacy,gallery:[0]});assert.equal(medalCount(),40);assert.equal(heroName(),'林川')
 assert(valid(g));assert.equal(life().legacy,true)
 for(const item of BadgeBook.items){showMedal(item.id)}
-console.log('All 40 achievements verified, including training, rework and v1.0 migration')
+console.log('Original 40 achievements verified, including training, rework and v1.0 migration')
 `,context);
 
 
@@ -163,14 +165,38 @@ function solveCase(x){
  if(x.type==='#')$('#answerNumber').value=x.opts[0]
  else for(const p of x.type==='>'?[0,1,2]:x.type==='+'?[1,0]:[0])A.pickCase(p)
  assert(A.caseDone())
+ if(journey().live){A.caseCall();A.respond(0)}
  assert(trail().marks[x.id]>0)
 }
-function doChapters(first,last,strategies){
+function doChapters(first,last,strategies,regional=false){
  for(let id=first;id<last;id++){
   assert.equal(g.task,id);assert.equal(mode,'film')
   leaveFilm();assert.equal(g.phase,'work')
   const c=chapter(),t=trail(),ex=chapterExam(c)
   assert.equal(c,jobChapter[id])
+  if(regional){
+   const state=journey()
+   assert.equal(geoLevel(),Math.floor(c/2));assert.equal(places.filter(p=>siteUnlocked(p.id)).length,(c+1)*5)
+   for(let i=0;i<crew.length;i++)if(crew[i][2]<=c&&state.called[i]!==c&&state.contacts[i]<3){
+    A.contacts();A.talk(i);A.reply(i,0)
+    const after=JSON.stringify(g);A.reply(i,0);assert.equal(after,JSON.stringify(g))
+   }
+   A.atlas();assert(dialog.innerHTML.includes(districts[geoLevel()][1]))
+   for(const p of places.filter(x=>x.ch===c)){
+    if(state.samples[p.id])continue
+    if(g.s.hp<35)resting()
+    const old=totalCases()
+    A.visit(p.id);A.survey(p.id)
+    assert(state.samples[p.id]>0);assert.equal(state.tickets[p.id],-1)
+    A.inbox();A.ticket(p.id);A.plan(p.id);A.plan(p.id);A.plan(p.id)
+    assert.equal(state.tickets[p.id],2);assert.equal(zoneStatus(p.id),'已核验')
+    const money=g.cash;A.survey(p.id);A.ticket(p.id);assert.equal(g.cash,money)
+    assert.equal(totalCases(),old);assert(valid(g))
+   }
+   if(id===2)A.equip(1,4,-1)
+   if(id===7)for(const k of [1,2,3])A.equip(0,k,-1)
+   closeBox()
+  }
   if(t.office[c]===-1){
    A.dispatch();assert(dialog.innerHTML.includes(chapterNames[c]))
    A.filterCase(1);A.filterCase(2);A.filterCase(0)
@@ -209,11 +235,24 @@ function doChapters(first,last,strategies){
   }
   assert.equal(pendingChapter(),'')
   closeBox()
-  if(id<3){g.w.route=strategies[id].slice();g.w.period=id;g.w.scanned=true}
+  if(id<3){
+   g.w.route=strategies[id].slice();g.w.period=id
+   if(regional){
+    A.bigField();A.bigDrive();clock+=5000;tickRoad()
+    assert.equal(journey().live.step,'road')
+    assert(valid(g));route();assert(dialog.innerHTML.includes('紧急来电'))
+    A.respond(trust(hotCalls[id][4])?2:0);clock+=5000;tickRoad()
+    assert(g.w.scanned);assert(!journey().live)
+   }else g.w.scanned=true
+  }
   else g.w.v=strategies[id].slice()
   if(g.s.hp<sim().hp)resting()
   assert(sim().perfect)
-  A.question();A.answer(job()[6]);A.submit();A.review(reviewData(id)[2])
+  if(regional&&id>2){
+   listenPlan()
+   if(journey().live){assert.equal(journey().live.step,'plan');A.respond(trust(hotCalls[id][4])?2:0)}
+  }
+  A.question();if(journey().live)A.respond(regional&&trust(hotCalls[id][4])?2:0);A.answer(job()[6]);A.submit();A.review(reviewData(id)[2])
   assert.equal(g.phase,'result');assert(valid(g))
   A.after()
   if(g.phase==='crossroad')A.fork(0)
@@ -237,7 +276,7 @@ A.home();A.resume();assert.equal(mode,'demo')
 A.gallery();assert(!dialog.innerHTML.includes('replay:3'));A.close()
 A.dispatch();assert(!dialog.innerHTML.includes('ch:3'));A.returnDesk()
 A.replay(3);assert.equal(mode,'demo');assert(!film)
-console.log('Demo verified, 3 chapters with 60 distinct orders and a transferable save')
+console.log('Legacy demo verified, 3 chapters with 60 distinct orders and a transferable save')
 `,web)
 context.demoSave=vm.runInContext('JSON.stringify({game:g,gallery})',web)
 vm.runInContext(runChapters+`
@@ -259,3 +298,40 @@ newGame('硬核',true,false);assert.equal(quota(0),11);assert.equal(quota(9),20)
 console.log('Transfer, 10 chapters, 200 distinct orders, 3 exams, office politics, bar, SPA and difficulty checks passed')
 `,context)
 
+
+vm.runInContext(`
+assert.equal(places.length,50)
+for(const field of ['name','evidence','cause','action','check'])assert.equal(new Set(places.map(x=>x[field])).size,50)
+assert.equal(hotCalls.length,22)
+newGame('测量员',false,false);leaveFilm()
+assert(!siteUnlocked(5));assert(siteUnlocked(4))
+A.officePick(0);assert(!pendingChapter());assert.equal(totalCases(),0)
+A.ticket(0);A.plan(1);A.undoPlan();A.plan(0);A.plan(1);A.plan(2);assert.equal(journey().tickets[0],0)
+A.ticket(0);A.plan(0);A.plan(0);A.plan(0);assert.equal(journey().tickets[0],1)
+assert.equal(totalCases(),0);assert.equal(surveyCount(),0)
+let balanceBefore=g.cash
+A.equip(1,5,-1);assert.equal(g.cash,balanceBefore)
+g.w.route=[0,1,2];const baseTrip=routePlan()
+A.gear(0);A.equip(0,1,-1);assert(routePlan().minutes<baseTrip.minutes)
+assert(tripSpeed(routePlan())<tripSpeed(baseTrip));assert.equal(g.cash,balanceBefore-720)
+A.equip(0,1,-1);assert.equal(g.cash,balanceBefore-720)
+assert(travelPlan(20,3,1,4).minutes<travelPlan(20,3,1,1).minutes)
+assert(travelPlan(2,3,0,1).minutes<travelPlan(2,3,0,4).minutes)
+const invalidAsset=JSON.parse(JSON.stringify(g))
+invalidAsset.journey.ride=5;assert(!valid(invalidAsset))
+newGame('踏遍山河',true,true)
+doChapters(0,12,strategies,true)
+assert.equal(g.phase,'select');assert.equal(geoReach(),5)
+assert.equal(surveyCount(),50);assert.equal(solvedCount(),50);assert.equal(totalCases(),200)
+assert(regionalRules().every(r=>r[0]),JSON.stringify(regionalRules()))
+assert.equal(journey().alerts.filter(x=>x>=0).length,22);assert(valid(g))
+for(let i=12;i<18;i++){
+ assert(requirements()[i][0]);A.end(i)
+ while(film)advance()
+ assert.equal(g.ending,i);assert.equal(g.phase,'end')
+ assert(root.innerHTML.includes(ends[i][0]));assert(valid(g));A.rethink()
+}
+assert.equal(medalCount(),46);assert.equal(gallery.length,30)
+assert.equal(Array.from({length:30},(_,i)=>story(i).length-2).reduce((s,n)=>s+n,0),96)
+console.log('Verified 50 surveys and incident reports, 22 calls, 6 partners, shop, 18 endings, 46 medals and 96 shots')
+`,context);

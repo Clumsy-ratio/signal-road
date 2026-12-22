@@ -478,3 +478,99 @@ button.go:disabled{opacity:.64}
  .foot .right{gap:5px}
  .foot .ic{display:none}
 }
+
+/* Regional operations and portable field console */
+:root{--journey:url("./art/journey.webp");--portraits:url("./art/contacts.webp")}
+.newScene i{background-image:var(--journey);background-size:302% 403%;background-position:var(--x) var(--y)}
+.portrait{flex:none;display:inline-block;width:62px;aspect-ratio:1;border-radius:50%;background:var(--portraits) var(--px) var(--py)/302% 202%;box-shadow:0 0 0 2px #68939888}
+.speaker .portrait{width:42px;vertical-align:middle}
+.speaker:has(.portrait):before{display:none}
+.phoneBook,.siteGrid,.storeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.phoneBook button,.orderList button{text-align:left;justify-content:flex-start;padding:13px;gap:14px}
+.phoneBook button span,.orderList button span{flex:1}
+.phoneBook button small,.siteGrid button small,.orderList small,.regionTabs small{display:block;font-size:12px;font-weight:normal;line-height:1.55;letter-spacing:0}
+.phoneBook button b{font-size:13px;color:var(--gold);text-align:right}
+.phoneBook button:disabled{opacity:.6}
+.callFace{display:flex;align-items:center;gap:16px;margin:5px 0 15px}
+.bubble{padding:15px 18px;background:#26425a;border-radius:4px 16px 16px;line-height:1.75}
+.goods{display:flex;flex-direction:column;gap:8px;padding:15px;border:1px solid var(--stroke);border-radius:10px;background:linear-gradient(115deg,#1d3650,#102137)}
+.goods.worn{background:#193a43;border-color:#479a91}
+.goods b .ic{color:var(--teal);margin-right:6px}
+.goods span{font-size:13px;color:var(--gold)}
+.goods button{width:100%;margin-top:auto;min-height:38px}
+.goods.worn button{color:#bcffe9;opacity:1;border-color:#64c5b366}
+.tripInfo{display:flex;flex-direction:column;gap:5px;margin:10px 0;background:#102035;border:1px solid #2e485b;border-radius:9px;padding:13px}
+.tripInfo span{font-size:14px;color:#bad0dc}.tripInfo b{color:var(--teal)}
+.expeditionStats{display:grid;grid-template-columns:repeat(6,1fr);align-items:center;gap:4px;margin:12px 0;padding:12px 8px;border:1px solid #3a5062;border-radius:8px;background:#102135;color:#abc3d6;font-size:12px;text-align:center}
+.expeditionStats b{display:block;color:var(--teal);font:700 16px/1.6 var(--mono)}
+.epilogue .expeditionStats{grid-template-columns:repeat(3,1fr)}
+.geoTools,.fieldActions,.regionTabs{display:grid;gap:9px;margin-bottom:12px}
+.geoTools{grid-template-columns:1.5fr 1fr 1fr 1fr}
+.geoTools button{color:#cfe0ed;min-height:43px}
+.geoTools button .ic{color:var(--gold)}
+.geoTools .geoPrimary{background:linear-gradient(110deg,#215267,#173648);border-color:#529aa2;color:#c2f8e9}
+.geoPrimary .ic{color:var(--teal)!important}
+.fieldActions{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 7px}
+.fieldActions button:last-child{margin-left:auto;color:var(--gold)}
+.tripLine{display:block;margin-bottom:10px;color:#c4dbea}
+.field .mapView,.netGrid .mapView{min-height:clamp(360px,50vh,590px);aspect-ratio:1.48}
+.mapView .car{color:#142234;display:grid;place-items:center;background:#fff1c5;width:31px;height:31px}
+@media(min-width:1300px){.desk .wrap{width:min(94%,1460px)}.playgrid:has(.field){grid-template-columns:1.9fr 1fr}}
+.box.wide.atlasDialog{width:min(1350px,98vw);max-height:96dvh}
+.atlasDialog .boxBody{padding:15px 20px 24px}
+.atlasDialog .mapView{aspect-ratio:auto;height:clamp(320px,60dvh,710px)}
+.regionTabs{grid-template-columns:repeat(5,1fr);margin-bottom:9px}
+.regionTabs .btnS{font-size:16px;gap:12px}
+.regionTabs .selected small{color:var(--gold)}
+.geoHead{padding-bottom:12px}.geoHead .row{gap:5px}
+.geoHead b small{margin-left:7px;font-weight:400}
+.geoHead button{min-width:40px;font-family:var(--mono);font-size:15px}
+.mapPort{overflow:auto;max-height:min(61dvh,710px);width:100%;border-radius:10px;isolation:isolate;border:1px solid #426174;background:#0f2a3d;cursor:grab;overscroll-behavior:contain;user-select:none;touch-action:pan-x pan-y}
+.mapPort:active{cursor:grabbing}
+.atlasCanvas{width:calc(100% * var(--zoom));min-width:calc(740px * var(--zoom));aspect-ratio:1.94;position:relative}
+.atlasCanvas>svg{width:100%;height:100%;position:absolute;inset:0}
+.geoPin{position:absolute;transform:translate(-50%,-50%);--mark:#ffc17f}
+.geoPin button{background:#182837;border:2px solid var(--mark);border-radius:50%;color:var(--mark);width:42px;height:42px;padding:0;font-size:16px;box-shadow:0 0 0 5px #19293fab,0 0 0 6px #bfeaff35}
+.geoPin button strong{position:absolute;top:calc(100% + 7px);font-size:13px;background:#071426e8;color:#f3f7f9;white-space:nowrap;padding:2px 7px;border-radius:4px;text-shadow:0 2px 3px #08172c}
+.geoPin button:disabled{opacity:.8;--mark:#95a6b7;background:#283749}
+.geoPin.green{--mark:#7bf5c7}.geoPin.blue{--mark:#90d8ff}
+.geoLegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13px;margin:8px 0 15px;color:var(--gold)}
+.geoLegend span:nth-child(2){color:#90d8ff}.geoLegend span:nth-child(3){color:#7bf5c7}
+.geoLegend small{margin-left:auto}
+.atlasDialog .siteGrid{grid-template-columns:repeat(5,1fr)}
+.siteGrid button{flex-wrap:wrap;gap:4px 12px;min-height:42px}
+.orderList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.orderList button strong{font-size:13px}
+.orderList small{margin-top:6px}
+.scanTrack{position:relative;height:40px;border-bottom:2px dashed #496a86;margin:12px 18px 12px 0}
+.scanTrack i{position:absolute;bottom:5px;left:0;color:var(--teal);animation:roadtrip var(--time) linear both}
+@keyframes roadtrip{0%{left:0}29%,34%{left:32%}60%,69%{left:65%}98%,100%{left:98%}}
+@media(max-width:810px){
+ .field .mapView,.netGrid .mapView{aspect-ratio:auto;min-height:0;height:clamp(320px,48dvh,480px)}
+ .expeditionStats{grid-template-columns:repeat(3,1fr);row-gap:9px}
+ .geoTools{grid-template-columns:repeat(2,1fr);gap:6px}
+ .geoTools button{padding:10px 5px;gap:5px;font-size:13px}
+ .phoneBook,.orderList{grid-template-columns:1fr}
+ .goods{padding:12px;gap:6px}.goods b{font-size:14px}
+ .atlasDialog .boxBody{padding:12px}
+ .geoHead b small{display:none}
+ .geoLegend small{margin-left:0}
+ .atlasDialog .siteGrid{grid-template-columns:repeat(2,1fr)}
+ .regionTabs{gap:5px}.regionTabs .btnS{display:block;padding:6px 2px;font-size:14px}
+ .regionTabs small{font-size:11px}.geoHead .btnS{padding:6px}
+ .box.wide.atlasDialog{width:100%}.backdrop:has(.atlasDialog){padding:6px}
+ .film .tools{gap:4px}.film .tools .btnS{padding-inline:7px}
+}
+@media(max-width:580px){
+ .box.wide.atlasDialog .boxTitle{padding-block:8px}
+ .atlasDialog .mapView{height:clamp(300px,58dvh,575px)}
+ .geoLegend{gap:2px 10px;font-size:12px}
+ .storeGrid{gap:7px}.goods{padding:9px}
+ .goods small,.goods span{font-size:12px}.goods button{padding:6px 3px}
+ .fieldActions .btnS{padding:7px;gap:4px;font-size:12px}
+ .film .heading{flex-wrap:wrap;gap:8px}.film .tools{margin-left:auto}
+ .film .sceneCaption{top:22%}.speaker .portrait{width:34px}
+ .mapView .node .point{padding:6px}.mapView .node strong{font-size:12px}
+ .phoneBook .portrait{width:48px}
+}
+@media(max-width:375px){.fieldActions button:last-child .ic{display:none}.storeGrid{grid-template-columns:1fr}}

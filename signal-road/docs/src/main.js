@@ -33,8 +33,8 @@ const scopeId=document.querySelector('meta[name=road-user]')?.content||''
 const KEY='signal-road/career/v1'+(scopeId?'/'+scopeId:'')
 function get(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch(e){canSave=false;return d}}
 function put(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){canSave=false;return false}}
-let pref={sound:false,auto:true,speed:1,reduce:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...get('-config',{})}
-let gallery=get('-movies',[]);if(!Array.isArray(gallery))gallery=[];else gallery=gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<24)
+let pref={sound:false,effects:true,voice:false,auto:true,speed:1,reduce:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...get('-config',{})}
+let gallery=get('-movies',[]);if(!Array.isArray(gallery))gallery=[];else gallery=gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<30)
 let newMedals=[]
 function persist(){if(g)put('',g);put('-movies',gallery);if(g)window.queueRoadSave?.()}
 function save(){
@@ -51,7 +51,7 @@ function restoreHonors(){
 }
 function loadCareer(data){
  const earlier=g?.honors
- gallery=BadgeBook.union(gallery,data.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<24))
+ gallery=BadgeBook.union(gallery,data.gallery.filter(i=>Number.isInteger(i)&&i>=0&&i<30))
  g=data.game
  g.honors=BadgeBook.merge(g.honors,earlier)
  const added=BadgeBook.update(g,gallery,true)
@@ -68,8 +68,8 @@ function boot(initial){
 const act=()=>Math.floor(g.task/3),job=()=>jobs[g.task]
 function newGame(name='林川',hard=false,all=false){
  locationIndex=2;beforeView=false
- g={version:1,trail:freshTrail(all),life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
- g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一把车钥匙。')
+ g={version:1,journey:newJourney(),trail:freshTrail(all),life:createLife(name,hard),honors:g?.honors||BadgeBook.empty(),lessons:[0,0,0,0],retakes:0,task:0,phase:'show',s:{tech:8,field:3,ops:1,pm:2,rel:15,rep:9,hp:100,team:12,inf:0},day:1,cash:hard?1500:2600,debt:0,recv:[],record:[],log:[],past:[],extra:[],decisions:[],contract:1,event:0,ending:-1,cert:false}
+ g.w=workInit();log('入职迅达通信。领到一台旧电脑、一部测试终端和一辆借来的自行车。')
  save();route()
 }
 function log(t){g.log.unshift('D'+pad(g.day)+'　'+t);if(g.log.length>120)g.log.length=120}
@@ -94,7 +94,7 @@ function home(){
  ${honorEntry()}
  ${transfer?`<div class="resume">已保存进度　·　可导出后在十章本体继续</div>`:current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.3.1</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.4.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -103,7 +103,7 @@ function route(){
  if(DEMO&&g.task>=3)return demoFinish()
  if(g.phase==='show')play(g.task)
  else if(g.phase==='end')endingPage()
- else{desk();if(g.phase!=='work')phaseBox()}
+ else{desk();if(g.phase!=='work')phaseBox();else if(journey().live)presentCall()}
 }
 function box(title,html,mandatory=false,wide=false){
  $('#toast').className='';root.inert=true
@@ -111,7 +111,7 @@ function box(title,html,mandatory=false,wide=false){
  document.body.style.overflow='hidden'
  if(!mandatory)dialog.querySelector('button')?.focus({preventScroll:true})
 }
-function closeBox(){root.inert=false;dialog.innerHTML='';document.body.style.overflow=''}
+function closeBox(){silence();root.inert=false;dialog.innerHTML='';document.body.style.overflow=''}
 function toast(t){clearTimeout(toastId);$('#toast').textContent=t;$('#toast').className='on';toastId=setTimeout(()=>$('#toast').className='',3000)}
 function ask(title,txt,action,label,back='close'){box(title,`<p>${txt}</p><div class="row">${b(back,'取消','grow')}${b(action,label,'grow hot')}</div>`,true)}
 function audioInit(){
@@ -137,19 +137,24 @@ setInterval(()=>{
 function settings(){
  if(scopeId)queueMicrotask(()=>window.showSyncState?.())
  box('设置与存档',`<div class="settingsRow">音乐与音效${b('audio',I(pref.sound?'audio':'mute')+(pref.sound?'开启':'关闭'),'btnS')}</div>
+ <div class="settingsRow">现场音效${b('effects',pref.effects!==false?'开启':'关闭','btnS')}</div>
+ <div class="settingsRow">中文剧情语音${b('voice',!speechAvailable()?'设备不支持':pref.voice?'已开启':'开启并试听','btnS',!speechAvailable())}</div>
+ <p class="hint">语音独立于音乐开关，使用设备中文语音。无可用语音包时保留字幕。现场音效随主声音开关启停。</p>
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.3.1</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.4.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
 `)
 }
 function manual(){
- box('工程手册',`<p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}在「任务中心」完成规定数量的专项、团队事件与本章考试，回到工作台处理主线。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
- <h3>任务中心与下班</h3><p>每章有 20 项专项，标准从 4 项起，硬核从 11 项起，以后每章多 1 项。全勤挑战每章需做完 20 项。做错可重试，已通过的项目只能复习。每章可安排一次下班活动。团队事件中每两次选择个人私利，增加 1 次职业风险。${DEMO?'第三章有网络安全考试。':'第三、六、九章分别考网络安全、仿真规划、外派交付。'}</p>
- <h3>成就与称号</h3><p>标题页和工作台可查看 40 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p> <h3>成长与压力</h3><p>在成长页分配专长点，查看各个去向的条件。压力满 70 会增加健康消耗，休整可以降低压力。每幕末的选择会留下长期记录，三次高风险选择可能丢掉岗位。上岗时可以选择硬核难度，起始资金更少，项目账期增加两天，第二次整改后才允许团队收尾。</p>
+ box('工程手册',`<p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}先处理团队事件与本章考试，再交主线。专项与分析工单各自独立，只有全勤挑战需要完成全部专项。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ <h3>任务中心与下班</h3><p>每章有 20 项专项，标准推荐从 4 项起，硬核推荐从 11 项起，以后每章多 1 项。全勤挑战每章需做完 20 项。做错可重试，已通过的项目只能复习。每章可安排一次下班活动。团队事件中每两次选择个人私利，增加 1 次职业风险。${DEMO?'第三章有网络安全考试。':'第三、六、九章分别考网络安全、仿真规划、外派交付。'}</p>
+ <h3>地图、设备与人脉</h3><p>第 1、3、5、7、9 章依次开放区、县、市、省、全国。每章新增 5 个地址，可独立巡测和分析工单。同一站址采样与分析都完成会变绿。各地先抵达驻点，再按当地路程计时。地图可放大、拖动，也能从地址列表定位。</p>
+ <p>商店可换终端、步行、骑自行车或电动车、租车及买车。城区停车慢，山路对车辆有额外影响。采样前可看时间、花费和健康。每章都能联系已结识的伙伴，信任达到 3 点会获得专长加成和紧急支援。设置里可独立开启中文语音。</p>
+ <h3>成就与称号</h3><p>标题页和工作台可查看 46 项成就。点选未解锁的徽章可追踪进度，点选已解锁的徽章能佩戴称号。重新启程时保留获得的成就、场景训练、事件收集与合同记录。单局挑战重新计数。调优训练在「全网」中，也可从成就图鉴进入。</p> <h3>成长与压力</h3><p>在成长页分配专长点，查看各个去向的条件。压力满 70 会增加健康消耗，休整可以降低压力。每幕末的选择会留下长期记录，三次高风险选择可能丢掉岗位。上岗时可以选择硬核难度，起始资金更少，项目账期增加两天，第二次整改后才允许团队收尾。</p>
  <h3>技术复核速查</h3><p>同频 A3 简化判定中，邻区领先量应严格大于偏置与迟滞之和，并持续满足触发时长。LTE 的 RSRQ（dB）等于 10 log₁₀(N) + RSRP（dBm）− RSSI（dBm）。汇总资源利用率要按可用资源加权，最低抽检站数向上取整。复核题会在结算页给出解释，历史工单也可以回看。</p>
  <h3>Ⅰ　路测与定点</h3><p>DT 是沿路采样，CQT 是定点测试。选时段，在地图上依次点三个点。先看任务要求，再读采样日志。RSRP 表示参考信号强度，负数越接近零越强。SINR 越高通常越好。PCI 用于识别物理小区，结合站点位置和邻区表判断切换。</p>
  <h3>Ⅱ　后台优化</h3><p>对照红色指标调整参数，绿色表示达到本单目标。A3 偏置和触发时长影响切换时机。PRB 利用率反映资源占用。电调可以远程操作，机械调整需要现场配合。改动超出窗口会增加成本。</p>

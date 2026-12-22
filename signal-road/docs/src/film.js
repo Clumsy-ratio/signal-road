@@ -1,11 +1,11 @@
 const movies=[
-['车钥匙和旧电脑','迅达通信 · 入职第一天',
+['自行车和旧电脑','迅达通信 · 入职第一天',
  ['sun','林川','毕业那年，江城在建 4G 和 5G 融合网。我进了迅达通信。算上我，一共三个人。'],
- ['office','老周','资质挂在别人那儿，活儿咱自己干。电脑有点旧，扫频仪是借的。来，接钥匙。'],
+ ['office','老周','资质挂在别人那儿，活儿咱自己干。电脑有点旧，扫频仪是借的。院里那辆自行车归你骑，车得提前约。'],
  ['office','林川','我问培训在哪儿上。老周指了指窗外，顺手把一张油票塞进我手里。'],
  ['drive','老周','桥西有个卖豆浆的大姐，说她的电话走进东巷就断。你去听一听。干完就结！']],
 ['方向反了','港北 · 12:10',
- ['drive','林川','那台车的方向盘有点偏。开到水塔下面，仪表上的方向好像也偏了。'],
+ ['drive','林川','路上绕了个远。开到水塔下面，仪表上的方向好像也偏了。'],
  ['office','小满 · 测试搭档','我在站台，你去水塔。图纸上你那儿是 72，我这儿是 73。'],
  ['scan','林川','两边信号都满格。可我们各自报出屏幕上的号码后，电话里忽然静了。']],
 ['过桥以后','江城大桥 · 18:20',
@@ -13,7 +13,7 @@ const movies=[
  ['drive','林川','车窗外的楼一栋栋往后退，屏幕上的主服务小区却没有换。'],
  ['scan','小满','隔着四公里的 301，还不肯把你交给桥边的 88。记下断点，我来录信令。']],
 ['第一次夜班','联创网络 · 00:16',
- ['office','老周','联创要人了。车给我，你把那张桥头报告带上。那是你挣的。'],
+ ['office','老周','联创要人了。工具交给我，你把那张桥头报告带上。那是你挣的。'],
  ['omc','陆工 · 值班长','欢迎到后台。桌上那张单子，应该算是你的老熟人。'],
  ['clock','林川','零点三十分，江桥割接窗口。鼠标落下去之前，陆工问了我三个字。'],
  ['omc','陆工','怎么退？先留基线和回退预案，再去补你找到的那条邻区。']],
@@ -64,7 +64,7 @@ function play(id,replay=false){
  closeBox();scrollTopNow();mode='film';film={id,replay,i:0,t:0,seq:story(id),paused:!pref.auto,mul:pref.speed};hold=false
  root.innerHTML=`<section class="film"><div class="frame" id="stage"></div>
  <div class="filmShade"></div><div class="heading"><span class="filmTag"><i></i>${id<12?'第 '+(jobChapter[id]+1)+' 章　/　'+chapterNames[jobChapter[id]]:'尾声　/　'+ends[id-12][0]}</span>
- <div class="tools">${icon('audio',pref.sound?'audio':'mute','声音')}${b('fast',film.mul+'×','glass btnS')}${b('pause',I(film.paused?'play':'pause'),'glass btnS',false,film.paused?'自动播放':'暂停自动播放')}${b('skip','跳过 '+I('more'),'glass btnS')}</div></div>
+ <div class="tools">${icon('audio',pref.sound?'audio':'mute','声音')}${b('voice',pref.voice?'语音开':'语音关','glass btnS',!speechAvailable())}${b('fast',film.mul+'×','glass btnS')}${b('pause',I(film.paused?'play':'pause'),'glass btnS',false,film.paused?'自动播放':'暂停自动播放')}${b('skip','跳过 '+I('more'),'glass btnS')}</div></div>
  <div class="sceneCaption"><div class="label">${film.seq[1]}</div><h2>${film.seq[0]}</h2></div>
  <div class="dialogue"><div id="dub"></div><div class="spread"><div class="strips"></div>${b('next','继续 '+I('next'),'clean')}</div></div>
  <div class="transition"></div></section>`
@@ -74,11 +74,12 @@ function shot(){
  const f=film,[k,who,txt]=f.seq[f.i+2]
  fxType=k;f.t=0;f.duration=clamp(3350+txt.length*89,4850,8600)
  const base={scan:'omc',clock:'omc',globe:'board',paper:'meeting',rain:'meeting',drive:'sun'}[k]||k
- $('#stage').innerHTML=art(base,'zoom')+(!['sun',...artNames].includes(k)?`<div class="night ${k}"></div>`:'')
- $('#dub').innerHTML=`<div class="speaker">${who==="林川"?displayName():who}</div><p class="speak">${txt}</p>`
+ $('#stage').innerHTML=filmImage(f,k,base)+(!['sun',...artNames].includes(k)?`<div class="night ${k}"></div>`:'')
+ $('#dub').innerHTML=`<div class="speaker">${actorIndex(who)>=0?portrait(actorIndex(who)):""}${who==="林川"?displayName():who}</div><p class="speak">${txt}</p>`
  $('.strips').innerHTML=f.seq.slice(2).map((_,i)=>`<i><u style="width:${i<f.i?100:0}%" ${i===f.i?'id="playing"':''}></u></i>`).join('')
  $('.sceneCaption').classList.toggle('tiny',f.i!==0)
  $('.dialogue [data-act=next]').innerHTML=(f.i===f.seq.length-3?(f.replay?'结束回放':f.id>=12?'查看履历':'进入工单'):'继续')+I('next')
+ speakLine(txt,actorIndex(who))
  if(f.i)tone(k==='clock'?55:67,0,.5,.09)
 }
 function advance(){
@@ -88,7 +89,7 @@ function advance(){
 }
 function leaveFilm(){
  if(!film)return
- const {id,replay}=film;film=null;fxType=''
+ silence();const {id,replay}=film;film=null;fxType=''
  if(replay){home();galleryPage();return}
  unlock(id)
  if(id>=12){g.phase='end';route();return}
@@ -113,7 +114,7 @@ function tick(now){
  if(now-oldTime<1000/32)return
  let dt=Math.min(85,now-oldTime);oldTime=now
  if(document.hidden)return
- if(film&&!film.paused){film.t+=dt*film.mul;const p=$('#playing');if(p)p.style.width=clamp(film.t/film.duration*100)+'%';if(film.t>=film.duration)advance()}
+ if(film&&!film.paused){film.t+=dt*film.mul;const p=$('#playing');if(p)p.style.width=clamp(film.t/film.duration*100)+'%';if(film.t>=film.duration&&(!voicing||film.t>=film.duration+12000))advance()}
  if(fxType!==prevFX){localT=0;cx.clearRect(0,0,fw,fh);prevFX=fxType}
  if(!fxType)return
  const sp=film?.mul||1;fxT+=dt*.001;localT+=dt*.001*sp

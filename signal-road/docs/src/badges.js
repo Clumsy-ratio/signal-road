@@ -32,6 +32,7 @@ const BadgeBook=(()=>{
   ...['行业巅峰','失业','返乡建网','金牌讲师','独立稽核员','休整一年','异世界网优师'].map((t,i)=>['end'+(5+i),t,'解锁「'+t+'」结局并完成尾声。',['trophy','case','pin','book','file','moon','globe'][i],1]),
   ['veteran','逆风满格','硬核模式中获得全部 36 颗星。','star',36],
   ['peer','复核专家','在一轮生涯中答对全部 12 道技术复核题。','book',12],
+  ...['跨省巡测队长','乡村通信守望者','网络故障鉴定师','合伙人工作室','无线仪表研发师','城市应急指挥官'].map((t,i)=>['end'+(12+i),t,'解锁「'+t+'」结局并完成尾声。',['route','mast','file','team','phone','bolt'][i],1]),
   ['magic','水晶塔亮了','在异世界序章中接通第零号小区。','bolt',1]
  ]
  const items=collection.map(([id,name,desc,icon,max],index)=>({id,name,desc,icon,max,index,group:Math.min(5,Math.floor(index/6))}))
@@ -87,7 +88,7 @@ const BadgeBook=(()=>{
    peer:r.filter(x=>x.review===true).length,magic:game.life?.otherworld===true
   }
   endings.forEach((yes,i)=>out['end'+i]=yes)
-  for(let i=5;i<12;i++)out['end'+i]=gallery.includes(i+12)||game.phase==='end'&&game.ending===i
+  for(let i=5;i<18;i++)out['end'+i]=gallery.includes(i+12)||game.phase==='end'&&game.ending===i
   return out
  }
  function progress(game,gallery=[]){

@@ -2,7 +2,7 @@ const periods=['早高峰','午间','晚高峰']
 const configs=()=>act()===1?tuning[g.task-3]:act()===2?scheme:act()===3?design:[]
 function workInit(){return {period:0,route:[],v:configs().map(x=>x[4]),scanned:false,quiz:-1,tries:0,trained:false}}
 const round=n=>Math.round(n*10)/10
-const duration=()=>g.w.route.reduce((v,id,i)=>{let [px,py]=i?coords[g.w.route[i-1]]:[22,128];return v+Math.ceil(Math.hypot(coords[id][0]-px,coords[id][1]-py)/12)+6},0)
+const duration=()=>routePlan().minutes
 function readings(id){
  const f=fieldData[g.task],r=f.data[id],n=g.w.period-f.time
  return [r[0]-Math.abs(n),r[1]-Math.max(0,n)*2,r[2]]
@@ -14,9 +14,9 @@ function sim(v=g.w.v,k=g.task){
  const test=(name,n,target,unit='',less=false)=>goal.push({name,n:round(n),target,unit,less,pass:less?round(n)<=target:round(n)>=target})
  if(!chapter){
  const F=fieldData[k],hit=F.need.filter(i=>g.w.route.includes(i)).length
- minutes=duration();cost=80+2*minutes
+ const route=routePlan();minutes=route.minutes;cost=route.cost;hp+=route.hp
  test('目标点',hit,F.need.length,' 处');test('测试时段',+(F.time===g.w.period),1);test('路线耗时',minutes,[68,80,82][k],' 分',true)
- head='采样要求';brief='选满 3 个点，顺序决定车程。再次点击可取消。';extra='油费与仪表费'
+ head='采样要求';brief='选满 3 个点，顺序、出行方式与终端共同决定耗时。再次点击可取消。';extra='交通与采集费'
  }else if(chapter===1){
  if(k===3){
  let risk=Math.abs(x-2)+Math.abs(y-160)/80
@@ -33,7 +33,7 @@ function sim(v=g.w.v,k=g.task){
  minutes=8+x/5+y*6+z*8
  alert='体育馆 5G · 高负荷 / 上行干扰';brief='主层需要分流，备用层也有上限。按需开载波，同时检查干扰源。'
  }
- minutes=Math.max(1,minutes-level(0));head='OMC 预演';cost=minutes*16+(k===4?Math.abs(z)*430:0);extra='变更成本'
+ minutes=Math.max(1,minutes-level(0)-(trust(2)?3:0));head='OMC 预演';cost=minutes*16+(k===4?Math.abs(z)*430:0);extra='变更成本'
  test('维护窗口',minutes,30,' 分',true)
  if(minutes>30){hp+=5;days++}
  }else if(chapter===2){
@@ -44,7 +44,7 @@ function sim(v=g.w.v,k=g.task){
  cost=field*(x*480+y*355)+z*20+450+x*150
  test('交付工期',days,limit,' 天',true);test('验收质量',rate,quality,' 分');test('预计毛利率',100*(income-cost)/income,18,'%')
  head='项目排期';brief='每队每日 2 站。抽检低于 70% 用 1 天，其余用 2 天。分包便宜，但会增加返工风险。';extra='垫付成本'
- vals=[n,field,audit,Math.max(1,contract[2]-(g.s.rel>=50?1:0)-(level(1)>=2?1:0)+(life().hard?2:0))];alert=contract[0]+'　·　'+n+' 站　·　签字 '+vals[3]+' 天后到账'
+ vals=[n,field,audit,Math.max(1,contract[2]-(trust(3)?1:0)-(g.s.rel>=50?1:0)-(level(1)>=2?1:0)+(life().hard?2:0))];alert=contract[0]+'　·　'+n+' 站　·　签字 '+vals[3]+' 天后到账'
  if(days>limit)hp+=4
  }else{
  let [a,b1,c,d,limit]=targets[k-9],capex=3*x+4*y+2*z+u*2
@@ -52,7 +52,7 @@ function sim(v=g.w.v,k=g.task){
  head='投标沙盘';brief='每组低频、中频、室分分别投入 3、4、2 百万元。每期培训再投入 2 百万元，培养一个本地班组。';extra='投标差旅'
  let revenue=round(((goal[0].n-41)*.21+(goal[1].n-28)*.29+(goal[2].n-34)*.24+u*.7)*1.43)
  vals=[capex,revenue,capex?round(100*(revenue-capex)/capex):0]
- cost=600-level(2)*100+u*180+(x+y+z)*85;alert='投资上限 '+limit+' 百万元　·　'+['公路优先','室内优先','综合评审'][k-9]
+ cost=600-(trust(4)?240:0)-level(2)*100+u*180+(x+y+z)*85;alert='投资上限 '+limit+' 百万元　·　'+['公路优先','室内优先','综合评审'][k-9]
  }
  hp=Math.max(3,hp+(life().hard?4:0)+(life().stress>=70?4:0)-level(3)*2)
  score=goal.filter(q=>q.pass).length
@@ -84,14 +84,14 @@ function mapBoard(overview=false){
  ${coords.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="74" fill="url(#range)"/><circle cx="${x}" cy="${y}" r="53" stroke="#78dcca40" fill="none" stroke-dasharray="6 5"/>`).join('')}
  ${overview?'':`<polyline points="${line}" fill="none" stroke="#111f35" stroke-width="7"/><polyline points="${line}" fill="none" stroke="#ffad52" stroke-width="3.5" stroke-dasharray="10 5" class="trail"/><circle cx="22" cy="128" r="6" fill="#ffac49" stroke="#fff" stroke-width="2"/>`}
  <text x="370" y="275" fill="#71abc8" font-size="12" transform="rotate(-67 370 275)">江　水</text></svg>
- ${marks}<div class="mapName">${I('pin')} 江城</div>${overview?'':'<span class="car" hidden></span>'}</div>`
+ ${marks}<div class="mapName">${I('pin')} ${districts[geoLevel()][1]} · 江城路线</div>${overview?'':'<span class="car" hidden>⦿</span>'}</div>`
 }
 function fieldPanel(){
  const w=g.w,s=w.scanned
  const sample=s?`<div class="table"><div><span>采样点</span><span>RSRP</span><span>SINR</span><span>PCI</span></div>
  ${w.route.map(i=>{let [p,q,k]=readings(i);return `<div><b>${points[i]}</b><span class="${p<=-105?'R':'G'}">${p} dBm</span><span class="${q<3?'R':''}">${q} dB</span><span>${k}</span></div>`}).join('')}</div>
  <p class="hint">${['对比巷内与街口的电平。数值越负，信号越弱。','图纸规划　水塔 72 / 站台 73。实测时终端固定在主瓣方向。','桥头邻区 PCI 88 为 −94 dBm，服务小区 301 的邻区列表中未发现 88。'][g.task]}</p>`:`<div class="stripInfo" id="carLog">${I('signal')} GPS 已定位 · 终端就绪 · 等待采样</div>`
- return block('信号地图','DT / CQT',mapBoard()+`<div class="spread mapRoute"><span class="flex"><i class="led"></i>${w.route.length?w.route.map(i=>points[i]).join(' → '):'点击地图，规划三个采样点'}</span>${b('resetRoute',I('redo')+'重选','clean btnS',!w.route.length)}</div>`+sample,'field')
+ return block('路测地图','DT / CQT',fieldTools()+mapBoard()+`<div class="spread mapRoute"><span class="flex"><i class="led"></i>${w.route.length?w.route.map(i=>points[i]).join(' → '):'点击地图，规划三个采样点'}</span>${b('resetRoute',I('redo')+'重选','clean btnS',!w.route.length)}</div>`+sample,'field')
 }
 function trend(data,color='#70dfcb'){
  let d=data.map((p,i)=>(i?'L':'M')+(i*500/(data.length-1)).toFixed(1)+' '+(115-clamp(p)*.98).toFixed(1)).join(' ')
@@ -153,13 +153,19 @@ function working(){
  return `<div class="playgrid">${act()?opsPanel(S):fieldPanel()}${actionPanel(S)}</div>`
 }
 function refreshWork(){save();$('#work').innerHTML=working()}
-function startDrive(){
+function startDrive(startAt=0){
  if(g.w.route.length!==3)return
  const el=$('.car'),pts=[[22,128],...g.w.route.map(i=>coords[i])]
  if($('.mapView').getBoundingClientRect().top<0)$('.mapView').scrollIntoView({block:'center',behavior:pref.reduce?'instant':'smooth'})
- el.hidden=false;hold=true;let start=performance.now(),stage=-1
+ const plan=routePlan(),ms=pref.reduce?60:tripSpeed(plan)/3
+ el.innerHTML=I(rideIcons[plan.ride]);el.hidden=false;hold=true;let start=performance.now(),stage=-1
+ cue(plan.ride===0?'walk':plan.ride===1?'bike':'motor')
  runId=setInterval(()=>{
- let p=Math.min(3,(performance.now()-start)/(pref.reduce?45:760)),i=Math.min(2,Math.floor(p))
+ let p=Math.min(3,startAt+(performance.now()-start)/ms),i=Math.min(2,Math.floor(p))
+ if(p>=2&&g.task<3&&journey().alerts[g.task]===-1){
+  clearInterval(runId);hold=false;el.hidden=true
+  raiseCall(g.task,'road');return
+ }
  if(stage!==i){tone(69+i*4,0,.25,.09);stage=i}
  let a=pts[i],d=pts[i+1]
  el.style.left=(a[0]+(d[0]-a[0])*(p-i))/6.2+'%';el.style.top=(a[1]+(d[1]-a[1])*(p-i))/3.1+'%'
@@ -171,7 +177,7 @@ Object.assign(A,{point:i=>{i=+i;let w=g.w,j=w.route.indexOf(i);if(j>=0)w.route.s
  w.scanned=false;refreshWork()},
  resetRoute:()=>{g.w.route=[];g.w.scanned=false;refreshWork()},
  period:i=>{if(+i!==g.w.period){g.w.period=+i;g.w.scanned=false;refreshWork()}},drive:startDrive,
- switch:i=>{g.w.v[i]=1-g.w.v[i];refreshWork()},resetParams:()=>{g.w.v=configs().map(x=>x[4]);refreshWork()},
+ switch:i=>{g.w.v[i]=1-g.w.v[i];refreshWork();listenPlan()},resetParams:()=>{g.w.v=configs().map(x=>x[4]);refreshWork()},
  tip:()=>life().hard?box('师傅提示',`<p>硬核难度不直接提供参数。${sim().brief}</p><p>你还需要检查　${sim().goal.filter(x=>!x.pass).map(x=>x.name).join('、')||'目标全部达标，准备复核。'}</p>${b('manual','工程手册','hot')}`):box('师傅提示',`<p>${['选早高峰，路线可以按街口、水塔、东巷的顺序跑。留意信号最弱的位置。','午间从水塔经东巷去站台，记下水塔和站台的 PCI，跟图纸对比。','晚高峰依次经过东巷、桥头和体育馆，检查强邻区是否接管。','补双向邻区，A3 试 2 dB，触发时长试 160 ms。','电下倾调到 4°，功率加 2 dB，保持机械角不变。','先开备用载波，处理干扰，再把分流比例调到 30%。','调 3 支自有队，不需要分包，抽检 50%。','4 支自有队与 1 支分包队协作，抽检 70%。','试试 4 支自有队与 1 支分包队，抽检 90%。','低频 3 组，中频 2 组，室内 1 组，培训 1 期。','低频 2 组，中频 3 组，室内 3 组，培训 3 期。','低频 3 组，中频 3 组，室内 3 组，培训 3 期。'][g.task]}</p><p class="hint">本单答题要点　${job()[7]}</p>${b('close','回到现场','hot')}`)})
 document.addEventListener('input',e=>{
  const i=e.target.dataset.slide;if(i==null||mode!=='desk')return

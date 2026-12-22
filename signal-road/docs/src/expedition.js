@@ -117,8 +117,28 @@ function reply(i,k){
  t.called[i]=chapter();t.contacts[i]=Math.min(3,n+1)
  log('联系'+crew[i][0]+' · '+(k?'咖啡时间':'联合排查')+'，信任 '+t.contacts[i])
  save();refreshCareerUI()
- const line=crew[i][4][Math.min(n+1,2)]
+ const line=n===2?crew[i][4][2]:['我来标出上次掉线的位置，你复核时间。','票据我留了一份，月末一起核对。','交接记录收到了，我再查一遍基线。','我来找签字的人，别让班组白跑。','下次评审我会给你留十分钟。','收到。小安也会来参加复盘。'][i]
  box('收到回复',`<div class="callFace">${portrait(i)}<b>${crew[i][0]}　·　${t.contacts[i]} / 3</b></div>
  <p class="bubble">${line}</p>${trust(i)?'<div class="notice">'+crew[i][3]+'</div>':''}${b('contacts','通讯录','go hot')}`);speakLine(line,i)
 }
 Object.assign(A,{contacts,talk:i=>talk(+i),reply:(i,k)=>reply(+i,+k),gear:(kind=0,site=-1)=>equipment(+kind,+site),equip:(k,i,s)=>equip(+k,+i,+s)})
+
+function expeditionStats(){
+ const t=journey()
+ return `<div class="expeditionStats"><span>区域足迹 <b>${geoReach()}/5</b></span><span>地址采样 <b>${surveyCount()}/50</b></span><span>工单归档 <b>${solvedCount()}/50</b></span>
+ <span>专项 <b>${totalCases()}/200</b></span><span>伙伴 <b>${t.contacts.filter(x=>x>=3).length}/6</b></span><span>支援 <b>${t.assists} 次</b></span></div>`
+}
+function fieldTools(){
+ const p=routePlan()
+ return `<div class="fieldActions">${b('gear:1',I(rideIcons[p.ride])+rides[p.ride][0],'btnS')+b('gear:0',I('phone')+devices[p.kit][0],'btnS')+b('bigField',I('full')+'放大','btnS')}</div>
+ <small class="tripLine">${p.km} km · 路程 ${p.travel} 分＋采集 ${p.sample} 分　${cash(p.cost)}</small>`
+}
+function bigField(){
+ if(act()!==0||!isActive())return
+ const names=g.w.route.map(i=>points[i])
+ box('路测路线',`<p>${job()[3]}</p>${mapBoard().replaceAll('data-act="point:','data-act="bigPoint:')}
+ <div class="spread space"><b>${names.join(' → ')||'选取三处采样点'}</b><span>${duration()} 分</span></div>
+ <div class="row">${b('bigReset','重置','grow')+b('close','保留路线','grow')+b('bigDrive','开始测试','hot grow',names.length!==3)}</div>`,false,true)
+ dialog.querySelector('.box')?.classList.add('atlasDialog')
+}
+Object.assign(A,{bigField,bigPoint:i=>{A.point(i);bigField()},bigReset:()=>{A.resetRoute();bigField()},bigDrive:()=>{closeBox();g.w.scanned=false;refreshWork();startDrive()}})

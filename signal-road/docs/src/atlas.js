@@ -61,9 +61,9 @@ function atlasBoard(level){
 function atlas(level=geoLevel(),focus=-1){
  if(level<0||level>geoLevel()||!Number.isInteger(level))return
  if(level!==atlasLevel)atlasZoom=1
- atlasLevel=level;atlasFocus=focus
+ cue('map');atlasLevel=level;atlasFocus=focus
  const sites=places.filter(p=>p.level===level&&siteUnlocked(p.id)),t=journey()
- box('信号地图',`<div class="regionTabs">${districts.map(([name,, ,],i)=>b('atlas:'+i,name+'<small>'+[1,3,5,7,9][i]+' 章</small>','btnS '+(i===level?'selected':''),i>geoLevel())).join('')}</div>
+ box('信号地图',`<div class="regionTabs">${districts.map(([name],i)=>b('atlas:'+i,name+'<small>'+[1,3,5,7,9][i]+' 章</small>','btnS '+(i===level?'selected':''),i>geoLevel())).join('')}</div>
  <div class="spread geoHead"><b>${districts[level][1]} <small>${districts[level][2]}</small></b>
  <div class="row">${b('magnify:-1','−','btnS',atlasZoom<=1)+b('magnify:0',Math.round(100*atlasZoom)+'%','btnS')+b('magnify:1','＋','btnS',atlasZoom>=2.5)}</div></div>
  ${atlasBoard(level)}
@@ -110,7 +110,7 @@ function visit(id){
  <div class="row space">${!code&&can?b('gear:1:'+id,'换装备','grow')+b('survey:'+id,'开始巡测 +'+cash(260+50*p.level),'hot grow',g.s.hp<=s.hp||g.cash<s.cost):''}</div>
  ${!code&&can&&(g.s.hp<=s.hp||g.cash<s.cost)?'<p class="R">体力或现金不足，先休整或选更省钱的出行方式。</p>':''}
  ${b('ticket:'+id,(done?'查阅':'处理')+'分析工单　'+I('next'),'go')}
- <h3>附近专项任务</h3><div class="siteGrid">${dispatches.slice(4*id,4*id+4).map(x=>b('localCase:'+x.id,(t.marks[x.id]>0?'✓ ':'')+x.title,'btnS')).join('')}</div>
+ <h3>附近专项任务</h3><div class="siteGrid">${dispatches.slice(4*id,4*id+4).map(x=>b('localCase:'+x.id,(trail().marks[x.id]>0?'✓ ':'')+x.title,'btnS')).join('')}</div>
  ${b('atlas:'+p.level+':'+id,'返回地图','go')}`)
 }
 function survey(id){

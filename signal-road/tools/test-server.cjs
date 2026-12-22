@@ -54,7 +54,13 @@ async function test(mode){
    upgraded.game.trail={marks:Array(200).fill(0),certs:[-1,-1,-1],paper:null,office:Array(10).fill(-1),evenings:Array(10).fill(-1),all:false};
    upgraded.game.trail.marks[1]=3;upgraded.game.trail.office[0]=0;upgraded.game.trail.evenings[0]=1;
    upgraded.game.honors.title='first';upgraded.game.honors.pin='streak';
+   upgraded.game.journey={devices:[0,1],rides:[0,1,3],kit:1,ride:1,contacts:[1,0,0,0,0,0],called:[0,-1,-1,-1,-1,-1],tickets:Array(50).fill(-1),samples:Array(50).fill(0),alerts:Array(22).fill(-1),live:null,minutes:23,spent:720,assists:0};
+   upgraded.game.journey.samples[0]=8;upgraded.game.journey.tickets[0]=2;
+   upgraded.gallery.push(29);
    const bad=structuredClone(upgraded);
+   bad.game.journey.ride=5;
+   await client('/api/save',a,{uid,rev:1,data:bad},400);
+   bad.game.journey=structuredClone(upgraded.game.journey);
    bad.game.trail.marks.pop();
    await client('/api/save',a,{uid,rev:1,data:bad},400);
    bad.game.trail=structuredClone(upgraded.game.trail);

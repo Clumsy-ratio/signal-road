@@ -27,7 +27,7 @@ const officeCosts=[{day:1,rep:4,pm:2},{team:6,rel:2,hp:-4},{cash:550,team:-7,rep
 function officeEvent(){
  const c=chapter(),q=disputes[c]
  if(g.phase!=='work'||trail().office[c]>=0)return
- box(q[0],`<div class="label">团队事件　/　${chapterNames[c]}</div><p>${q[1]}</p>
+ cue('office');box(q[0],`${sceneSlice(c,chapterNames[c])}<div class="label">团队事件　/　${chapterNames[c]}</div><p>${q[1]}</p>
  ${q.slice(2).map((t,i)=>b('officePick:'+i,t+'<small>'+delta(officeCosts[i])+'　压力 '+signed([3,-2,9][i])+(i===2?'　·　每两次私利选择增加 1 次风险':'')+'</small>','option')).join('')}`)
 }
 function officePick(i){
@@ -52,7 +52,7 @@ function relax(i){
  if(g.phase!=='work'||t.evenings[c]!==-1||g.cash<-(cost.cash||0))return
  const [title,story]=i===2?['安静的一晚','你把手机放到书桌上。醒来时，窗帘边透进清晨的第一束光。']:eveningStories[c].slice(i*2,i*2+2)
  t.evenings[c]=i;apply(cost);pressure(-[16,28,10][i]);log('下班以后 · '+title);save();desk()
- box(title,`<p>${story}</p><div class="notice">健康 ${g.s.hp}　·　压力 ${life().stress}　·　团队 ${g.s.team}</div>${b('close','回到工作台','go hot')}`)
+ cue('night');box(title,`${sceneSlice(i===1?11:i===0?10:0,['街角酒吧','SPA 二楼','回家'][i])}<p>${story}</p><div class="notice">健康 ${g.s.hp}　·　压力 ${life().stress}　·　团队 ${g.s.team}</div>${b('close','回到工作台','go hot')}`)
 }
 Object.assign(A,{office:officeEvent,officePick:i=>officePick(+i),social:evening,relax:i=>relax(+i)})
 function officeHistory(){
