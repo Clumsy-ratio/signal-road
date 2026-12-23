@@ -7,7 +7,7 @@ const files=[...original.matchAll(/<script src="\.\/(src\/\w+\.js)"><\/script>/g
 const originals=files.map(file=>read(file));
 const inlines=[...packaged.matchAll(/<script>\n'use strict';\n([\s\S]*?)\n<\/script>/g)].map(m=>m[1]);
 require('node:assert').deepEqual(inlines,originals);
-require('node:assert').equal(files.length,27);
+require('node:assert').equal(files.length,28);
 require('node:assert')(!packaged.includes('./art/')&&!packaged.includes('./src/'));
 const setup=`const assert=require('node:assert')
 const store=new Map()
@@ -381,5 +381,16 @@ assert(dialog.innerHTML.includes('本机最佳已保存'))
 A.ranking();assert(dialog.innerHTML.includes('四组个人最佳'));assert(!dialog.innerHTML.includes('保存本机最佳成绩'))
 assert(!dialog.innerHTML.includes('chatgpt.site'));assert.equal(JSON.stringify(g),JSON.stringify(oldCareer.game))
 console.log('Tutorial and local best verified, with no external network access')
+const saveBeforeForum=JSON.stringify({g,gallery})
+A.forum();assert(dialog.innerHTML.includes('官方留言区'));assert(dialog.innerHTML.includes('/issues/1'))
+A.forumCompose();assert(dialog.innerHTML.includes('反馈内容'));assert(dialog.innerHTML.includes('GitHub 登录'))
+const feedbackURL=PlayerForum.makeURL({category:'玩法建议',title:'地图与任务',body:'建议增加道路巡测。<script>test</script>'})
+assert(feedbackURL.startsWith('https://github.com/Clumsy-ratio/signal-road/issues/new?'))
+assert(feedbackURL.includes('%5B%E7%8E%A9%E5%AE%B6%E5%8F%8D%E9%A6%88%5D'))
+assert(feedbackURL.includes('%3Cscript%3E'));assert(!feedbackURL.includes('<script>'))
+assert.throws(()=>PlayerForum.makeURL({category:'玩法建议',title:'',body:'测试'}))
+assert(PlayerForum.issueLike({number:1,title:'[玩家反馈]建议'}));assert(!PlayerForum.issueLike({number:1,title:'[玩家反馈]PR',pull_request:{}}))
+assert.equal(JSON.stringify({g,gallery}),saveBeforeForum)
+console.log('Player forum, safe prefilled issue links and career isolation verified')
 `,context)
 module.exports=JSON.parse(vm.runInContext('standardClear',context))

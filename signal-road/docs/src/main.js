@@ -25,7 +25,7 @@ lock:'M7 10V8a5 5 0 0 1 10 0v2M5 10h14v11H5zM12 14v3',redo:'M4 11a8 8 0 1 1 2 7M
 function I(k){return k==='mast'?'<svg class="ic" viewBox="0 0 40 40"><use href="#mast"/></svg>':`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${k==='pause'||k==='signal'?3:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.next}"/></svg>`}
 function b(a,t,c='',dis=false,title=''){return `<button type="button" class="${c}" data-act="${a}" ${title?'title="'+title+'" aria-label="'+title+'"':''} ${dis?'disabled':''}>${t}</button>`}
 function icon(a,k,t,c=''){return b(a,I(k),'sqr '+c,false,t)}
-const tools=()=>`<div class="tools">${icon('audio',pref.sound?'audio':'mute',pref.sound?'关闭声音':'开启声音')}${document.fullscreenEnabled?icon('full','full','切换全屏'):''}${icon('settings','gear','设置与存档')}</div>`
+const tools=()=>`<div class="tools">${icon('forum','team','玩家论坛')}${icon('audio',pref.sound?'audio':'mute',pref.sound?'关闭声音':'开启声音')}${document.fullscreenEnabled?icon('full','full','切换全屏'):''}${icon('settings','gear','设置与存档')}</div>`
 const brand=()=>`<div class="brand">${I('mast')}SIGNAL ROAD</div>`
 const money=()=>g.recv.reduce((s,x)=>s+x.value,0)
 let g=null,mode='',hold=false,toastId,audioCtx,mix,beat=0,fxType='',canSave=true,film=null,runId,sub='work',cutTimer=null
@@ -94,9 +94,10 @@ function home(){
  <div class="pair onboard">${b('tutorial',I('route')+'新手教程','glass')}${b('ranking',I('chart')+(scopeId?'通关榜':'本地成绩'),'glass')}</div>
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
  ${honorEntry()}
+ ${b('forum',I('team')+'玩家论坛 · 游戏建议','glass wide')}
  ${transfer?`<div class="resume">已保存进度　·　可导出后在十章本体继续</div>`:current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.5.1</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.6.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -146,7 +147,7 @@ function settings(){
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
  ${!film?'<hr><div class="row">'+b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+(scopeId?'通关榜':'本地成绩'),'grow')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.5.1</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.6.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>

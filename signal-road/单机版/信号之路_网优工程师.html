@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="game-version" content="1.5.0">
+<meta name="game-version" content="1.6.0">
 <meta name="theme-color" content="#101c2c">
 <title>信号之路：网优工程师</title>
 <meta name="description" content="从江城路测员到无线架构师，规划测试路线、排查切换故障、带队验收。可在手机或电脑上游玩的中文单机游戏。">
@@ -659,6 +659,10 @@ button.go:disabled{opacity:.64}
 @media(max-width:365px){.divisionBar{grid-template-columns:1fr 1fr}.sampleLesson>*{font-size:13px}}
 @media(max-height:600px) and (orientation:portrait){.home{min-height:575px}.homeMain .menu{gap:6px}.menu .pair button{height:39px}}
 
+
+/* Player forum: small-screen friendly, plain text only. */
+.forumPanel{display:grid;gap:12px;min-width:0}.forumPanel p{margin:5px 0;line-height:1.6;overflow-wrap:anywhere}.forumIntro{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.forumIntro h3{margin:6px 0}.forumLink{color:#8de9ec;text-decoration:underline;text-underline-offset:3px}.forumRows{display:grid;gap:10px}.forumPost{padding:13px 15px;background:rgba(16,35,53,.82);border:1px solid rgba(143,200,220,.2);border-radius:13px;min-width:0}.forumPost .spread{gap:10px;flex-wrap:wrap}.forumPost b{overflow-wrap:anywhere}.forumPost small{opacity:.82}.forumText{white-space:pre-wrap}.forumField{display:grid;gap:6px;font-weight:600}.forumField input,.forumField textarea,.forumField select{width:100%;box-sizing:border-box;background:#0e2032;color:#f1f4f7;border:1px solid #355467;border-radius:9px;padding:10px;font:inherit}.forumField textarea{resize:vertical;min-height:120px}.forumActions{flex-wrap:wrap}.forumPanel .divisionBar{flex-wrap:wrap}.forumPanel .spread{flex-wrap:wrap;gap:8px}
+
 </style>
 
 </head>
@@ -953,7 +957,7 @@ lock:'M7 10V8a5 5 0 0 1 10 0v2M5 10h14v11H5zM12 14v3',redo:'M4 11a8 8 0 1 1 2 7M
 function I(k){return k==='mast'?'<svg class="ic" viewBox="0 0 40 40"><use href="#mast"/></svg>':`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${k==='pause'||k==='signal'?3:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.next}"/></svg>`}
 function b(a,t,c='',dis=false,title=''){return `<button type="button" class="${c}" data-act="${a}" ${title?'title="'+title+'" aria-label="'+title+'"':''} ${dis?'disabled':''}>${t}</button>`}
 function icon(a,k,t,c=''){return b(a,I(k),'sqr '+c,false,t)}
-const tools=()=>`<div class="tools">${icon('audio',pref.sound?'audio':'mute',pref.sound?'关闭声音':'开启声音')}${document.fullscreenEnabled?icon('full','full','切换全屏'):''}${icon('settings','gear','设置与存档')}</div>`
+const tools=()=>`<div class="tools">${icon('forum','team','玩家论坛')}${icon('audio',pref.sound?'audio':'mute',pref.sound?'关闭声音':'开启声音')}${document.fullscreenEnabled?icon('full','full','切换全屏'):''}${icon('settings','gear','设置与存档')}</div>`
 const brand=()=>`<div class="brand">${I('mast')}SIGNAL ROAD</div>`
 const money=()=>g.recv.reduce((s,x)=>s+x.value,0)
 let g=null,mode='',hold=false,toastId,audioCtx,mix,beat=0,fxType='',canSave=true,film=null,runId,sub='work',cutTimer=null
@@ -1022,9 +1026,10 @@ function home(){
  <div class="pair onboard">${b('tutorial',I('route')+'新手教程','glass')}${b('ranking',I('chart')+(scopeId?'通关榜':'本地成绩'),'glass')}</div>
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
  ${honorEntry()}
+ ${b('forum',I('team')+'玩家论坛 · 游戏建议','glass wide')}
  ${transfer?`<div class="resume">已保存进度　·　可导出后在十章本体继续</div>`:current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.5.1</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.6.0</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -1074,7 +1079,7 @@ function settings(){
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
  ${!film?'<hr><div class="row">'+b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+(scopeId?'通关榜':'本地成绩'),'grow')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.5.1</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ <hr><div class="label">SAVE DATA　/　v1.6.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
@@ -3883,6 +3888,103 @@ const rankings=(()=>{
   unrank:()=>show(division,'remove')
  })
  return {show}
+})()
+
+</script>
+<script>
+'use strict';
+// GitHub Issues is the forum's only shared data store. No write token is shipped.
+const PlayerForum=(()=>{
+ const repo='https://github.com/Clumsy-ratio/signal-road',api='https://api.github.com/repos/Clumsy-ratio/signal-road'
+ const version='1.6.0',prefix='[玩家反馈]',categories=['BUG / 故障','玩法建议','界面体验','剧情与数值','其他']
+ let seq=0,cache=[],commentCache=new Map(),filter='open',memoryDraft=null
+ const official=repo+'/issues/1'
+ const link=(url,label)=>'<a class="forumLink" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'
+ const date=v=>typeof v==='string'?v.slice(0,10):''
+ const shorten=(v,n)=>Array.from(String(v??'')).slice(0,n).join('')
+ const issueLike=x=>x&&Number.isSafeInteger(x.number)&&x.number>0&&!x.pull_request&&typeof x.title==='string'&&x.title.startsWith(prefix)
+ function draft(){
+  const d=memoryDraft||get('-forum-draft',{})
+  return {category:categories.includes(d?.category)?d.category:categories[0],title:shorten(d?.title,60),body:shorten(d?.body,700)}
+ }
+ function makeURL(d){
+  const t=d.title.trim(),body=d.body.trim()
+  if(!t||!body)throw Error('请填写标题和反馈内容。')
+  if(!categories.includes(d.category)||Array.from(t).length>60||Array.from(body).length>700)throw Error('请检查分类和字数。')
+  const message='分类：'+d.category+'\n游戏版本：v'+version+'\n\n'+body
+  const url=repo+'/issues/new?title='+encodeURIComponent(prefix+' '+t)+'&body='+encodeURIComponent(message)
+  if(url.length>7800)throw Error('内容太长，请缩短后重试。')
+  return url
+ }
+ function readDraft(){
+  const old=draft()
+  return {category:$('#forumCategory')?.value||old.category,title:$('#forumTitle')?.value??old.title,body:$('#forumBody')?.value??old.body}
+ }
+ function saveDraft(){const d=readDraft();memoryDraft=d;return put('-forum-draft',d)}
+ function compose(status='',publish=''){
+  const d=draft()
+  box('玩家论坛 · 发表建议',`<div id="forumPanel" class="forumPanel"><div class="notice">反馈会公开显示在 GitHub Issues。请勿填写真实身份、密码、客户数据或上传完整存档。提交前请检查内容；游戏不会上传生涯数据。</div>
+   <label class="forumField">分类<select id="forumCategory">${categories.map(x=>'<option'+(x===d.category?' selected':'')+'>'+esc(x)+'</option>').join('')}</select></label>
+   <label class="forumField">标题<input id="forumTitle" maxlength="60" value="${esc(d.title)}" placeholder="例如：优化路测地图"></label>
+   <label class="forumField">反馈内容<textarea id="forumBody" maxlength="700" rows="6" placeholder="描述问题、复现步骤或希望增加的功能">${esc(d.body)}</textarea></label>
+   <p class="hint">最多 700 字。填写后可存本地草稿；发表时由 GitHub 登录和提交，确认后才会出现在论坛。</p>
+   <div class="row forumActions">${b('forum','返回论坛','btnS')}${b('forumSave','保存草稿','btnS')}${b('forumPrepare','前往 GitHub 发表','hot')}</div>
+   <p role="status">${esc(status)}</p>${publish?'<div class="notice">草稿已准备。'+link(publish,'打开已填写的 GitHub Issue')+'，在 GitHub 确认创建。返回论坛刷新即可查看，未提交不算发布。</div>':''}
+   </div>`,false,true)
+ }
+ function display(status=''){
+  const shown=cache.filter(x=>filter==='all'||x.state===filter)
+  box('玩家论坛',`<div id="forumPanel" class="forumPanel"><div class="forumIntro"><div><span class="label">SIGNAL ROAD / COMMUNITY</span><h3>一起把信号之路做得更好</h3><p>BUG、玩法、界面、剧情和数值建议均可参与。每天 08:00（北京时间）整理反馈，评估并推进版本迭代。</p></div>${b('forumCompose','＋ 发表建议','hot')}</div>
+   <div class="notice"><b>官方留言区</b><p>玩家可通过 GitHub 登录发表或回复，确认提交后同步到公开仓库。无需额外服务器。</p>${link(official,'打开官方反馈帖 · 留言')}　${link(repo+'/issues','查看所有 GitHub Issues')}</div>
+   <div class="spread"><div class="divisionBar">${[['open','待处理'],['closed','已关闭'],['all','全部']].map(([k,v])=>b('forumFilter:'+k,v,filter===k?'selected':'')).join('')}</div>${b('forumRefresh','刷新论坛','btnS')}</div>
+   <p role="status">${esc(status)}</p>
+   <div class="forumRows">${shown.length?shown.map(x=>`<article class="forumPost"><div class="spread"><b>${esc(shorten(x.title.replace(prefix,''),120))}</b><small class="${x.state==='closed'?'G':'O'}">${x.state==='closed'?'已关闭':'待处理'}</small></div><p>${esc(shorten(x.body,150))||'（暂无正文）'}</p><div class="spread"><small> #${x.number} · ${esc(shorten(x.user?.login||'玩家',50))} · ${date(x.updated_at)} · ${Number.isSafeInteger(x.comments)?x.comments:0} 条留言</small>${b('forumThread:'+x.number,'查看留言','btnS')}</div></article>`).join(''):'<p class="hint">点击刷新读取最新反馈。未联网时仍可撰写草稿。</p>'}</div>
+   </div>`,false,true)
+ }
+ async function json(path){
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000)
+  try{
+   const res=await fetch(api+path,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'}})
+   if(!res.ok)throw Error('GitHub 暂不可用（'+res.status+'）')
+   return await res.json()
+  }finally{clearTimeout(timer)}
+ }
+ function current(id){return id===seq&&!!dialog.querySelector('#forumPanel')}
+ async function refresh(){
+  const id=++seq;display('正在读取 GitHub 最新反馈…')
+  try{
+   const data=await json('/issues?state=all&sort=updated&direction=desc&per_page=50')
+   if(!Array.isArray(data))throw Error('论坛数据格式异常')
+   if(!current(id))return
+   cache=data.filter(issueLike);display('最近更新的反馈帖：'+cache.length+' 个')
+  }catch{if(current(id))display('无法读取 GitHub。请检查网络，或打开官方留言区；已有内容与草稿不受影响。')}
+ }
+ function threadView(x,comments,status=''){
+  box('玩家论坛 · 帖子详情',`<div id="forumPanel" class="forumPanel"><article class="forumPost"><h3>${esc(shorten(x.title,150))}</h3><small>#${x.number} · ${esc(shorten(x.user?.login||'玩家',50))} · ${date(x.created_at)}</small><p class="forumText">${esc(shorten(x.body,3000))}</p></article><div class="spread"><h3>评论区</h3>${link(repo+'/issues/'+x.number,'去 GitHub 留言 / 回复')}</div><p role="status">${esc(status)}</p>
+   ${comments.map(c=>`<article class="forumPost"><small>${esc(shorten(c.user?.login||'玩家',50))} · ${date(c.created_at)}</small><p class="forumText">${esc(shorten(c.body,2000))}</p></article>`).join('')||'<p class="hint">暂无显示的评论。</p>'}
+   ${b('forum','返回论坛','btnS')}</div>`,false,true)
+ }
+ async function thread(number){
+  const n=Number(number),x=cache.find(v=>v.number===n)
+  if(!x)return display('帖子不存在，请刷新。')
+  const id=++seq;threadView(x,commentCache.get(n)||[],'正在读取留言…')
+  try{
+   const data=await json('/issues/'+n+'/comments?per_page=100')
+   if(!Array.isArray(data))throw Error('留言数据异常')
+   if(!current(id))return
+   commentCache.set(n,data.filter(c=>c&&typeof c.body==='string'));threadView(x,commentCache.get(n),'显示最多 100 条公开留言')
+  }catch{if(current(id))threadView(x,commentCache.get(n)||[],'读取失败，可在 GitHub 查看完整评论。')}
+ }
+ Object.assign(A,{
+  forum:()=>{seq++;display();if(typeof fetch==='function'&&window.location?.protocol==='https:')refresh();},forumRefresh:refresh,forumFilter:k=>{if(['open','closed','all'].includes(k)){seq++;filter=k;display()}},
+  forumCompose:()=>{seq++;compose()},forumThread:thread,
+  forumSave:()=>{const ok=saveDraft();compose(ok?'本地草稿已保存。':'本地存储不可用，请先复制保存内容。')},
+  forumPrepare:()=>{try{const d=readDraft(),url=makeURL(d);saveDraft();compose('请在 GitHub 登录并确认创建。',url)}catch(e){saveDraft();compose(e.message)}}
+ })
+ // Autosave only the feedback field contents locally, never the game save or an identity token.
+ document.addEventListener('input',e=>{if(['forumTitle','forumBody','forumCategory'].includes(e.target?.id))saveDraft()})
+ document.addEventListener('change',e=>{if(e.target?.id==='forumCategory')saveDraft()})
+ return {makeURL,issueLike}
 })()
 
 </script>

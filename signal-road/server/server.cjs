@@ -92,12 +92,12 @@ function openGame({mode,dir,origin}){
    run('INSERT INTO sessions VALUES (?,?,?)',digest(token),user.id,Date.now()+7*86400000);
    return token;
  }
- const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/journey.webp','art/contacts.webp','art/signal.svg',...['badges','schema','data','main','film','desk','work','net','honors','lab','career','reviews','futures','realm','cases','licenses','dispatch','social','expedition','regions','atlas','orders','incidents','studio','tutorial','finish','ranking'].map(x=>'src/'+x+'.js')]);
+ const allowed=new Set(['game.css','art/cover.webp','art/story.webp','art/journey.webp','art/contacts.webp','art/signal.svg',...['badges','schema','data','main','film','desk','work','net','honors','lab','career','reviews','futures','realm','cases','licenses','dispatch','social','expedition','regions','atlas','orders','incidents','studio','tutorial','finish','ranking','forum'].map(x=>'src/'+x+'.js')]);
  const server=http.createServer(async(req,res)=>{
    res.setHeader('Cache-Control','no-store');
    res.setHeader('X-Content-Type-Options','nosniff');
    res.setHeader('Referrer-Policy','no-referrer');
-   res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+   res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
    const send=(type,data,status=200)=>{res.writeHead(status,{'Content-Type':type});res.end(data)};
    const json=(value,status)=>send('application/json; charset=utf-8',JSON.stringify(value),status);
    const file=p=>send(mime[path.extname(p)],fs.readFileSync(p));
