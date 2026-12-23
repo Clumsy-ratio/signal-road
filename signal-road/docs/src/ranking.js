@@ -1,39 +1,22 @@
-// An offline file never contacts the public service. Account servers use their own board.
+// GitHub Pages and offline copies use device-local results; explicitly self-hosted account servers use their own board.
 const rankings=(()=>{
- const publicSite='https://signal-road-ranks.solarteal16385.chatgpt.site'
- const gameSite='https://clumsy-ratio.github.io/signal-road/'
  const account=document.querySelector('meta[name=road-mode]')?.content==='online'&&!!scopeId
- const web=!scopeId&&window.location?.origin==='https://clumsy-ratio.github.io'
- const service=account?'':publicSite
  const rules=FinishRules
  const title='通关排行榜'
- const link=(url,label)=>`<a class="boardLink" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
  let division=0,serial=0,board=null,writing=false
- function key(make=false){
-  let code=get('-rank-key','')
-  if(/^[a-f0-9]{64}$/.test(code))return code
-  if(!make)return ''
-  code=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
-  if(!put('-rank-key',code)||get('-rank-key','')!==code)throw Error('浏览器无法保存撤榜凭据，请先允许本地存储。')
-  return code
- }
  async function api(group,action,alias){
-  const url=service+'/api/clears?division='+group
+  if(!account)throw Error('当前版本不连接排名服务器。')
+  const url='/api/clears?division='+group
   let data
-  if(account){
-   if(action!=='read'){
-    const rev=action==='post'?await window.syncForRanking():undefined
-    data={action,uid:scopeId,rev,alias}
-   }
-  }else if(web){
-   const code=key(action==='post')
-   if(code)data={action,key:code,alias,proof:action==='post'?rules.proof(g):undefined}
-  }else throw Error('请在联网版本中打开通关榜。')
-  const headers=account?{'Content-Type':'application/json','X-Road-Client':'1'}:{'Content-Type':'text/plain'}
+  if(action!=='read'){
+   const rev=action==='post'?await window.syncForRanking():undefined
+   data={action,uid:scopeId,rev,alias}
+  }
+  const headers={'Content-Type':'application/json','X-Road-Client':'1'}
   const call=new AbortController(),timer=setTimeout(()=>call.abort(),12000)
   let response,value
   try{
-   response=await fetch(url,{cache:'no-store',credentials:account?'same-origin':'omit',referrerPolicy:account?'same-origin':'no-referrer',
+   response=await fetch(url,{cache:'no-store',credentials:'same-origin',referrerPolicy:'same-origin',
     signal:call.signal,...(data?{method:'POST',headers,body:JSON.stringify(data)}:{})})
    value=await response.json()
   }catch{throw Error('暂时连不上排名服务器。请检查网络后刷新，生涯进度不受影响。')}
@@ -62,7 +45,7 @@ const rankings=(()=>{
    if(mine)actions+=b('rankRemove','撤下本组成绩','btnS')
   }
   box(title,`<div id="clearBoard" data-load="${serial}">
-   <div class="spread boardTop"><b>${I('globe')} ${account?'本服':'公开服'}　·　${board?board.count+' 人':'服务器排名'}</b>${b('rankRefresh',I('redo')+'刷新','btnS',writing)}</div>
+   <div class="spread boardTop"><b>${I('globe')} 本服　·　${board?board.count+' 人':'服务器排名'}</b>${b('rankRefresh',I('redo')+'刷新','btnS',writing)}</div>
    <div class="divisionBar">${buttons}</div>
    <div class="boardSelf"><div>${here?'本次通关　':''}${progress}</div>
    ${mine?'我在本组排第 '+mine.place+' 名　·　'+esc(mine.alias)+'<small>'+line(mine)+'</small>':''}
@@ -70,18 +53,26 @@ const rankings=(()=>{
    <div role="status" class="${error?'R':'G'}">${esc(status)}</div>
    ${board?board.rows.length?`<div class="rankRows">${board.rows.map(row).join('')}</div>`:
     '<div class="clearEmpty">'+I('trophy')+'<b>这个组别还没有通关记录</b>第一位上榜的工程师会是谁？</div>':''}
-   <div class="hint">前 50 名按星数、复核答对数从高到低排列，同分时游戏天数少者优先，完全相同则先提交者在前。每${account?'个账号':'个浏览器'}每组只保留最佳。仅供交流。</div>
-   ${web?link(publicSite,'在独立页面查看排行榜'):''}
+   <div class="hint">前 50 名按星数、复核答对数从高到低排列，同分时游戏天数少者优先，完全相同则先提交者在前。每个账号每组只保留最佳。仅供交流。</div>
   </div>`,false,true)
+ }
+ function savedBest(){
+  const all=get('-local-clear-best',{})
+  return all&&typeof all==='object'&&!Array.isArray(all)?all:{}
+ }
+ function localBoard(status=''){
+  const records=savedBest(),actual=rules.score(rules.proof(g))
+  const valid=x=>x&&Number.isInteger(x.ending)&&x.ending>=0&&x.ending<rules.endings.length&&Number.isInteger(x.stars)&&x.stars>=0&&x.stars<=36&&Number.isInteger(x.checks)&&x.checks>=0&&x.checks<=12&&Number.isInteger(x.days)&&x.days>0
+  box('本地通关成绩',`<div class="notice"><b>仅本机成绩 · 非公共排行榜</b><p>网页版由 GitHub Pages 托管，已停用原公共排名服务，不会联网提交成绩。离线版也可使用本地最佳成绩。</p></div>
+   <div class="boardSelf"><b>本局通关</b><div>${actual?line(actual):'完成十章并选定结局后，可保存本次通关成绩。'}</div>
+   ${actual&&rules.better(actual,valid(records[actual.division])?records[actual.division]:null)?b('localRankSave','保存本机最佳成绩','hot btnS'):''}</div>
+   <div role="status">${esc(status)}</div>
+   <h3>四组个人最佳</h3><div class="rankRows">${rules.divisions.map((label,i)=>`<div class="rankItem"><b>${label}</b><span>${valid(records[i])?line(records[i]):'暂无成绩'}</span></div>`).join('')}</div>
+   <p class="hint">成绩仅保存在该浏览器，不代表全服排名；不同设备、网页版和单机版的本地成绩不自动同步。</p>`,false,true)
  }
  async function show(d=rules.division(g),action='read',alias){
   if(writing)return
-  if(!web&&!account){
-   const priv=!!scopeId
-   box(title,`<div class="clearEmpty">${I('trophy')}<b>${priv?'私人版不公开成绩':'当前为离线或独立副本'}</b></div>
-    <p>${priv?'私人存档不接入公开排行榜。':'从「设置与存档」导出通关存档，再到正式网页版导入。仅在你确认提交后公开昵称和成绩。'}</p>
-    ${priv?'':link(gameSite,'打开正式网页版')+'　'+link(publicSite,'查看服务器榜单')}${g?b('export','导出本局存档','go'):''}`);return
-  }
+  if(!account){localBoard();return}
   const id=++serial
   division=+d;board=null;writing=action!=='read'
   scoreboard(writing?'正在保存…':'正在读取服务器排名…')
@@ -101,18 +92,28 @@ const rankings=(()=>{
   }
  }
  function confirm(){
+  if(!account)return localBoard()
   const actual=rules.score(rules.proof(g))
   if(actual?.division!==division||writing)return
   box('确认公开通关成绩',`<div class="joinCard"><b>${rules.divisions[division]}　·　${line(actual)}</b>
    <label>上榜昵称<input id="rankAlias" maxlength="24" value="${esc(get('-rank-alias',''))}" autocomplete="off" placeholder="取个昵称，无需真实姓名"></label>
    <small>1 至 12 个汉字、字母、数字、间隔号、短横线或下划线。</small></div>
-   <p>${web?'公开榜对所有人可见。上传通关核验数据和随机的本机凭据，不上传角色姓名、工作日志或完整存档。':'仅在本服展示。服务器从你已同步的存档核算成绩。'}公开内容为昵称、组别、结局、星数、复核答对数和游戏天数。</p>
-   <div class="notice">${web?'同一浏览器可随时撤榜。清除网站数据会丢失撤榜凭据，导出的游戏存档不含该凭据。':'可以用同一账号撤榜，进度榜的公开设置不受影响。'}新开生涯会保留已提交的最佳成绩。</div>
+   <p>仅在本服展示。服务器从你已同步的存档核算成绩。公开内容为昵称、组别、结局、星数、复核答对数和游戏天数。</p>
+   <div class="notice">可以用同一账号撤榜，进度榜的公开设置不受影响。新开生涯会保留已提交的最佳成绩。</div>
    <div class="row">${b('rankRefresh','取消','grow')+b('postScore','确认提交','hot grow')}</div>`,true)
  }
  Object.assign(A,{
   ranking:()=>show(),division:d=>show(+d),rankRefresh:()=>show(division),rankConfirm:confirm,
+  localRankSave:()=>{
+   if(account)return
+   const actual=rules.score(rules.proof(g)),best=savedBest()
+   if(!actual)return localBoard('本局尚未完成，无法保存。')
+   if(!rules.better(actual,best[actual.division]))return localBoard('已有同等或更好的本机成绩。')
+   best[actual.division]=actual
+   return localBoard(put('-local-clear-best',best)?'本机最佳已保存。':'浏览器禁止本地存储，保存失败。')
+  },
   postScore:()=>{
+   if(!account)return localBoard()
    const alias=$('#rankAlias')?.value.trim().normalize('NFC')
    if(!rules.aliasOK(alias))return toast('请使用 1 至 12 个字的昵称，避免空格和特殊符号。')
    return show(division,'post',alias)

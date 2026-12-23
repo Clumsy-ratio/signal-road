@@ -91,12 +91,12 @@ function home(){
  <div class="titleText">网优工程师</div></h1>
  <div class="stack menu">
  ${b(current?'resume':'new',I('play')+(transfer?'转入完整版':current?'继续生涯':g?'再次启程':'开始生涯')+I('more'),'big hot')}
- <div class="pair onboard">${b('tutorial',I('route')+'新手教程','glass')}${b('ranking',I('chart')+'通关榜','glass')}</div>
+ <div class="pair onboard">${b('tutorial',I('route')+'新手教程','glass')}${b('ranking',I('chart')+(scopeId?'通关榜':'本地成绩'),'glass')}</div>
  <div class="pair">${b('manual',I('book')+'工程手册','glass')}${b('gallery',I('film')+'剧情回放','glass')}</div>
  ${honorEntry()}
  ${transfer?`<div class="resume">已保存进度　·　可导出后在十章本体继续</div>`:current?`<div class="resume">${displayName()}　·　第 ${g.day} 天　·　${cos[act()]}　/　${roles[act()]}</div>`:g?b('resume','回看结局　'+ends[g.ending][0],'glass btnS'):''}
  </div></div>
- <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.5.0</span></span></footer></section>`
+ <footer class="foot"><span class="flex"><i class="led"></i>${scopeId?'<button class="clean btnS" data-act="lobby">账户中心 · 同步</button>':canSave?'本地自动存档':'临时进度 · 请导出存档'}</span><span class="right flex">${I('pin')}${DEMO?'三章试玩':'十章本体'} <span class="edition">v1.5.1</span></span></footer></section>`
  scrollTopNow()
 }
 function scrollTopNow(){window.scrollTo(0,0)}
@@ -145,15 +145,15 @@ function settings(){
  <div class="settingsRow">过场播放<div class="row">${b('auto',pref.auto?'自动翻页':'手动翻页','btnS')}${b('speed',pref.speed+'× 速度','btnS')}</div></div>
  <div class="settingsRow">减少动态效果${b('motion',pref.reduce?'已开启':'已关闭','btnS')}</div>
  ${scopeId?'<hr><div class="settingsRow"><span id="syncinfo">正在读取存档状态</span>'+b('lobby','账户中心','btnS')+'</div>':''}
- ${!film?'<hr><div class="row">'+b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+'通关榜','grow')+'</div>':''}
- <hr><div class="label">SAVE DATA　/　v1.5.0</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
+ ${!film?'<hr><div class="row">'+b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+(scopeId?'通关榜':'本地成绩'),'grow')+'</div>':''}
+ <hr><div class="label">SAVE DATA　/　v1.5.1</div><h3>${g?displayName()+' · 第 '+g.day+' 天 · '+cos[act()]+' · '+roles[act()]:'尚未开始生涯'}</h3>
  <p class="subtle">${canSave?'本浏览器自动保存进度。更换设备、移动文件或清理缓存前，请导出存档。':'本地存储不可用。关闭网页前，请先导出存档。'}</p>
  <div class="row">${b('export',I('save')+'导出存档','grow',!g)}${b('import',I('file')+'导入存档','grow')}</div>
  <div class="row" style="margin-top:10px">${g?b('renameForm','修改姓名','grow'):''}${mode!=='home'?b('home',I('home')+'回到标题','grow'):''}${g?b('new',I('redo')+'重新开始','grow R'):''}</div>
 `)
 }
 function manual(){
- box('工程手册',`<div class="row">${b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+'通关榜','grow')}</div><p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}先处理团队事件与本章考试，再交主线。专项与分析工单各自独立，只有全勤挑战需要完成全部专项。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
+ box('工程手册',`<div class="row">${b('tutorial',I('route')+'新手教程','grow')+b('ranking',I('chart')+(scopeId?'通关榜':'本地成绩'),'grow')}</div><p>你是刚入行的${displayName()}。${DEMO?'网页版可玩前三章，含 60 项专项任务，第三章后导出存档可转入十章本体。':'十章本体包括 4 幕、12 份主线工单和 200 项专项任务。'}先处理团队事件与本章考试，再交主线。专项与分析工单各自独立，只有全勤挑战需要完成全部专项。主线每单最多获 3 星，实操和报告都正确可获三星，硬核还要答对技术复核。首次未达标会退回整改，仍可补做。进入「全网」切换优化前后的地图与指标。</p>
  <h3>任务中心与下班</h3><p>每章有 20 项专项，标准推荐从 4 项起，硬核推荐从 11 项起，以后每章多 1 项。全勤挑战每章需做完 20 项。做错可重试，已通过的项目只能复习。每章可安排一次下班活动。团队事件中每两次选择个人私利，增加 1 次职业风险。${DEMO?'第三章有网络安全考试。':'第三、六、九章分别考网络安全、仿真规划、外派交付。'}</p>
  <h3>地图、设备与人脉</h3><p>第 1、3、5、7、9 章依次开放区、县、市、省、全国。每章新增 5 个地址，可独立巡测和分析工单。同一站址采样与分析都完成会变绿。各地先抵达驻点，再按当地路程计时。地图可放大、拖动，也能从地址列表定位。</p>
  <p>商店可换终端、步行、骑自行车或电动车、租车及买车。城区停车慢，山路对车辆有额外影响。采样前可看时间、花费和健康。每章都能联系已结识的伙伴，信任达到 3 点会获得专长加成和紧急支援。设置里可独立开启中文语音。</p>
